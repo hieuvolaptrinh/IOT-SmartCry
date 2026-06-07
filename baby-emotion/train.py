@@ -3,22 +3,25 @@
 ║  SmartCry — Baby Cry Classification with PyTorch                ║
 ║  Pipeline: Audio → Mel Spectrogram → MobileNetV2 → Softmax     ║
 ║                                                                  ║
-║  Anti-overfitting strategies:                                    ║
+║  Anti-overfitting strategies (v2 — updated):                     ║
 ║    1. Class merging: scared + lonely → other (7 classes)         ║
-║    2. Undersample hungry → 300 samples                           ║
-║    3. Audio augmentation (time shift, noise, volume, polarity)   ║
+║    2. WeightedRandomSampler (giữ nguyên data, không undersample) ║
+║    3. Audio augmentation: time shift, noise, volume, polarity,   ║
+║       TIME STRETCH (new)                                         ║
 ║    4. SpecAugment (frequency & time masking)                     ║
-║    5. WeightedRandomSampler for balanced batches                 ║
+║    5. MixUp augmentation (new) — cực hiệu quả cho small dataset ║
 ║    6. Focal Loss (γ=2) + Label Smoothing (0.1)                   ║
 ║    7. Two-phase: frozen backbone → fine-tune last 3 blocks       ║
 ║    8. Cosine Annealing LR scheduler                              ║
-║    9. Early Stopping (patience=10)                               ║
+║    9. Early Stopping monitors MACRO F1 (patience=7)              ║
 ║   10. Dropout 0.5 + Weight Decay 1e-4 + Gradient Clipping       ║
+║   11. A/B channel mode: delta vs repeat (configurable)           ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 Usage:
     python train.py                     # Train with default config
     python train.py --predict file.wav  # Predict a single file
+    python train.py --channel repeat    # Train with mel×3 mode
 """
 
 import os
@@ -49,14 +52,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     classification_report,
     confusion_matrix,
-    accuracy_score,
     f1_score,
     precision_score,
     recall_score,
 )
 
 import matplotlib
-matplotlib.use("Agg")  # Non-interactive backend for saving plots
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -97,12 +99,18 @@ class Config:
     DROPOUT = 0.5
     NUM_CLASSES = 7
 
-    # ── Phase 1: Train classifier head (backbone frozen) ──
+    # ── Channel Mode ──
+    # 'delta'  → 3-ch: mel + delta + delta² (richer info, different distribution)
+    # 'repeat' → 3-ch: mel × 3 (same distribution as ImageNet RGB)
+    # → A/B test cả 2, so sánh Macro F1
+    CHANNEL_MODE = "delta"  # "delta" or "repeat"
+
+    # ── Phase 1: Frozen backbone ──
     BATCH_SIZE = 32
     EPOCHS_FROZEN = 30
     LR_FROZEN = 1e-3
 
-    # ── Phase 2: Fine-tune last N blocks ──
+    # ── Phase 2: Fine-tune ──
     EPOCHS_FINETUNE = 20
     LR_FINETUNE = 1e-4
     UNFREEZE_LAYERS = 3
@@ -111,12 +119,15 @@ class Config:
     WEIGHT_DECAY = 1e-4
     LABEL_SMOOTHING = 0.1
     FOCAL_GAMMA = 2.0
-    PATIENCE = 10
+    PATIENCE = 7  # compromise: 5 quá aggressive, 10 quá chậm
     GRAD_CLIP = 1.0
 
+    # ── MixUp ──
+    MIXUP_ALPHA = 0.2  # Beta distribution param, 0 = disabled
+
     # ── Data Balancing ──
-    HUNGRY_MAX_SAMPLES = 300
-    CLASS_MERGE = {"scared": "other", "lonely": "other"}
+    # KHÔNG undersample — giữ nguyên toàn bộ data + WeightedRandomSampler
+    # 7 classes: other/ chứa subfolder lonely/ + scared/
     CLASSES = sorted(
         ["belly_pain", "burping", "cold_hot", "discomfort", "hungry", "other", "tired"]
     )
@@ -129,10 +140,12 @@ class Config:
     AUG_VOLUME_MAX = 1.3
     AUG_FREQ_MASK_PARAM = 15  # max frequency bands to mask
     AUG_TIME_MASK_PARAM = 25  # max time steps to mask
+    AUG_TIME_STRETCH_MIN = 0.9  # slow down
+    AUG_TIME_STRETCH_MAX = 1.1  # speed up
 
     # ── Misc ──
     SEED = 42
-    NUM_WORKERS = 0 if os.name == "nt" else 4  # 0 on Windows for safety
+    NUM_WORKERS = 0 if os.name == "nt" else 4
     AUDIO_EXTENSIONS = {".wav", ".mp3", ".ogg", ".m4a", ".3gp", ".flac"}
 
 
@@ -153,11 +166,11 @@ def set_seed(seed: int):
 
 
 def get_device() -> torch.device:
-    """Chọn GPU nếu có, ngược lại dùng CPU."""
+    """Chọn GPU nếu có."""
     if torch.cuda.is_available():
         device = torch.device("cuda")
         gpu_name = torch.cuda.get_device_name(0)
-        gpu_mem = torch.cuda.get_device_properties(0).total_mem / (1024**3)
+        gpu_mem = torch.cuda.get_device_properties(0).total_memory / (1024**3)
         print(f"🚀 GPU: {gpu_name} ({gpu_mem:.1f} GB)")
     else:
         device = torch.device("cpu")
@@ -166,7 +179,7 @@ def get_device() -> torch.device:
 
 
 def setup_logging(config: Config) -> logging.Logger:
-    """Setup logging to file + console."""
+    """Setup logging."""
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     log_file = config.LOG_DIR / f"train_{timestamp}.log"
@@ -182,7 +195,7 @@ def setup_logging(config: Config) -> logging.Logger:
 
 
 def print_distribution(labels: list, classes: list, title: str = "Distribution"):
-    """In phân bố class dạng bar chart text."""
+    """In phân bố class."""
     counter = Counter(labels)
     total = len(labels)
     print(f"\n📊 {title} (Total: {total})")
@@ -203,11 +216,9 @@ def print_distribution(labels: list, classes: list, title: str = "Distribution")
 def load_file_paths(config: Config):
     """
     Quét thư mục dataset, thu thập đường dẫn file audio và label.
-    Áp dụng class merging: scared + lonely → other.
-
-    Returns:
-        file_paths: List[str]
-        labels: List[int] (encoded)
+    Đọc trực tiếp tên folder = tên class.
+    Scan RECURSIVE để tìm files trong subfolder (vd: other/lonely/, other/scared/).
+    KHÔNG undersample — giữ nguyên toàn bộ data.
     """
     file_paths = []
     labels = []
@@ -220,18 +231,20 @@ def load_file_paths(config: Config):
         if not class_dir.is_dir():
             continue
 
-        # Merge class nếu cần
-        mapped_class = config.CLASS_MERGE.get(class_name, class_name)
-        if mapped_class not in label_to_idx:
+        if class_name not in label_to_idx:
             print(f"  ⚠️ Unknown class '{class_name}' → skipped")
             continue
 
-        label_idx = label_to_idx[mapped_class]
+        label_idx = label_to_idx[class_name]
 
-        for filename in os.listdir(class_dir):
-            ext = Path(filename).suffix.lower()
+        # Scan RECURSIVE — tìm files trong cả subfolder
+        # Vd: other/lonely/*.wav, other/scared/*.wav đều → label 'other'
+        for filepath in class_dir.rglob("*"):
+            if not filepath.is_file():
+                continue
+            ext = filepath.suffix.lower()
             if ext in config.AUDIO_EXTENSIONS:
-                file_paths.append(str(class_dir / filename))
+                file_paths.append(str(filepath))
                 labels.append(label_idx)
             else:
                 skipped += 1
@@ -243,44 +256,9 @@ def load_file_paths(config: Config):
     return file_paths, labels
 
 
-def undersample_class(
-    file_paths: list,
-    labels: list,
-    class_idx: int,
-    max_samples: int,
-    seed: int = 42,
-):
-    """
-    Giảm số lượng samples của 1 class xuống max_samples.
-    Dùng cho hungry (764 → 300).
-    """
-    rng = random.Random(seed)
-
-    target_indices = [i for i, l in enumerate(labels) if l == class_idx]
-    other_indices = [i for i, l in enumerate(labels) if l != class_idx]
-
-    original_count = len(target_indices)
-
-    if original_count <= max_samples:
-        print(f"  ℹ️ Class {class_idx} has {original_count} ≤ {max_samples}, no undersampling needed")
-        return file_paths, labels
-
-    rng.shuffle(target_indices)
-    target_indices = target_indices[:max_samples]
-
-    keep_indices = sorted(other_indices + target_indices)
-
-    new_paths = [file_paths[i] for i in keep_indices]
-    new_labels = [labels[i] for i in keep_indices]
-
-    print(f"  ✂️ Undersampled class {class_idx}: {original_count} → {max_samples}")
-    return new_paths, new_labels
-
-
 def prepare_splits(file_paths: list, labels: list, config: Config):
     """
     Chia dữ liệu thành train/val/test (70/15/15) với stratification.
-    Đảm bảo mỗi split có đủ đại diện từng class.
     """
     # Split 1: train+val (85%) / test (15%)
     train_val_paths, test_paths, train_val_labels, test_labels = train_test_split(
@@ -318,13 +296,17 @@ class BabyCryDataset(Dataset):
 
     Pipeline xử lý mỗi sample:
         1. Load audio (đa format) → mono waveform @ 16kHz
-        2. Pad/trim → đúng 5 giây (80,000 samples)
-        3. [Train] Audio augmentation: time shift, noise, volume, polarity
+        2. [Train] Audio augmentation: time stretch, time shift, noise,
+           volume, polarity
+        3. Pad/trim → đúng 5 giây (80,000 samples)
+           (pad/trim SAU augment vì time_stretch thay đổi độ dài)
         4. Mel Spectrogram (128 mel bins)
         5. Convert sang dB scale
         6. Per-sample normalization (zero mean, unit std)
         7. [Train] SpecAugment: frequency & time masking
-        8. Tạo 3-channel: [mel, delta, delta-delta]
+        8. Tạo 3-channel:
+           - mode 'delta': [mel, delta, delta²]
+           - mode 'repeat': [mel, mel, mel]
         9. Resize → 224×224 cho MobileNetV2
     """
 
@@ -371,7 +353,6 @@ class BabyCryDataset(Dataset):
             waveform, sr = torchaudio.load(path)
         except Exception:
             try:
-                # Fallback cho .3gp, .m4a, v.v. (cần ffmpeg)
                 y, sr = librosa.load(path, sr=self.config.SAMPLE_RATE, mono=True)
                 return torch.FloatTensor(y).unsqueeze(0)
             except Exception as e:
@@ -394,8 +375,7 @@ class BabyCryDataset(Dataset):
     def _pad_or_trim(self, waveform: torch.Tensor) -> torch.Tensor:
         """
         Chuẩn hóa chiều dài audio về đúng N_SAMPLES (5s).
-        - Dài hơn → random crop (train) hoặc center crop (val/test)
-        - Ngắn hơn → zero-padding ở cuối
+        Gọi SAU augment vì time_stretch thay đổi độ dài.
         """
         n = self.config.N_SAMPLES
         length = waveform.shape[1]
@@ -417,32 +397,44 @@ class BabyCryDataset(Dataset):
         """
         Augmentation trên waveform gốc (chỉ dùng cho training).
 
-        1. Time Shift (±10%): dịch chuyển audio, mô phỏng tiếng khóc bắt đầu ở thời điểm khác
-        2. Gaussian Noise: thêm nhiễu, mô phỏng môi trường thực tế
-        3. Volume Change (±30%): thay đổi âm lượng, mô phỏng khoảng cách mic
-        4. Polarity Inversion: đảo phase, không ảnh hưởng mel spectrogram nhiều
-           nhưng tăng diversity
+        1. Time Stretch: thay đổi tốc độ (0.9x-1.1x) — mô phỏng khóc nhanh/chậm
+           ⚠️ Thay đổi chiều dài audio → pad/trim sẽ xử lý sau
+        2. Time Shift: dịch chuyển audio ±10%
+        3. Gaussian Noise: thêm nhiễu môi trường
+        4. Volume Change: thay đổi âm lượng ±30%
+        5. Polarity Inversion: đảo phase
         """
         cfg = self.config
 
-        # 1. Time shift
+        # 1. Time Stretch (NEW) — giá trị nhất cho audio augmentation
+        #    Dùng librosa phase vocoder, thay đổi tốc độ mà giữ pitch
+        if random.random() < 0.3:
+            rate = random.uniform(cfg.AUG_TIME_STRETCH_MIN, cfg.AUG_TIME_STRETCH_MAX)
+            try:
+                waveform_np = waveform.squeeze(0).numpy()
+                stretched = librosa.effects.time_stretch(waveform_np, rate=rate)
+                waveform = torch.FloatTensor(stretched).unsqueeze(0)
+            except Exception:
+                pass  # skip if time_stretch fails
+
+        # 2. Time shift
         if random.random() < 0.5:
             shift_max = int(cfg.AUG_TIME_SHIFT_RATIO * cfg.N_SAMPLES)
             shift = random.randint(-shift_max, shift_max)
             waveform = torch.roll(waveform, shifts=shift, dims=1)
 
-        # 2. Gaussian noise
+        # 3. Gaussian noise
         if random.random() < 0.5:
             noise_level = random.uniform(cfg.AUG_NOISE_MIN, cfg.AUG_NOISE_MAX)
             noise = torch.randn_like(waveform) * noise_level
             waveform = waveform + noise
 
-        # 3. Volume perturbation
+        # 4. Volume perturbation
         if random.random() < 0.5:
             gain = random.uniform(cfg.AUG_VOLUME_MIN, cfg.AUG_VOLUME_MAX)
             waveform = waveform * gain
 
-        # 4. Polarity inversion
+        # 5. Polarity inversion
         if random.random() < 0.3:
             waveform = -waveform
 
@@ -451,25 +443,15 @@ class BabyCryDataset(Dataset):
     # ── Spectrogram-level Augmentation (SpecAugment) ──
 
     def _spec_augment(self, mel_spec: torch.Tensor) -> torch.Tensor:
-        """
-        SpecAugment: mask ngẫu nhiên trên mel spectrogram.
-
-        - Frequency masking: che dải tần số → buộc model không phụ thuộc 1 tần số cụ thể
-        - Time masking: che đoạn thời gian → buộc model học context
-        - Áp dụng 1-2 lần mỗi loại với xác suất
-        """
-        # Frequency mask (1-2 lần)
+        """SpecAugment: frequency & time masking."""
         if random.random() < 0.5:
             mel_spec = self.freq_masking(mel_spec)
         if random.random() < 0.3:
             mel_spec = self.freq_masking(mel_spec)
-
-        # Time mask (1-2 lần)
         if random.random() < 0.5:
             mel_spec = self.time_masking(mel_spec)
         if random.random() < 0.3:
             mel_spec = self.time_masking(mel_spec)
-
         return mel_spec
 
     # ── Main __getitem__ ──
@@ -481,12 +463,13 @@ class BabyCryDataset(Dataset):
         # 1. Load audio
         waveform = self._load_audio(path)
 
-        # 2. Pad/trim to 5s
-        waveform = self._pad_or_trim(waveform)
-
-        # 3. Audio augmentation (train only)
+        # 2. Audio augmentation TRƯỚC pad/trim
+        #    (time_stretch thay đổi chiều dài → pad/trim chuẩn hóa lại)
         if self.augment:
             waveform = self._audio_augment(waveform)
+
+        # 3. Pad/trim to 5s (SAU augment)
+        waveform = self._pad_or_trim(waveform)
 
         # 4-5. Mel Spectrogram → dB
         mel_spec = self.mel_transform(waveform)  # (1, n_mels, time_frames)
@@ -499,12 +482,15 @@ class BabyCryDataset(Dataset):
         if self.augment:
             mel_spec = self._spec_augment(mel_spec)
 
-        # 8. 3-channel: [mel, delta, delta-delta]
-        #    Delta = đạo hàm bậc 1 theo time → capture temporal dynamics
-        #    Delta-delta = đạo hàm bậc 2 → capture acceleration
-        delta = AF.compute_deltas(mel_spec)
-        delta2 = AF.compute_deltas(delta)
-        mel_3ch = torch.cat([mel_spec, delta, delta2], dim=0)  # (3, n_mels, time)
+        # 8. Create 3-channel input
+        if self.config.CHANNEL_MODE == "delta":
+            # mel + delta (velocity) + delta² (acceleration)
+            delta = AF.compute_deltas(mel_spec)
+            delta2 = AF.compute_deltas(delta)
+            mel_3ch = torch.cat([mel_spec, delta, delta2], dim=0)
+        else:
+            # mel × 3 (repeat — closer to ImageNet RGB distribution)
+            mel_3ch = mel_spec.repeat(3, 1, 1)
 
         # 9. Resize to 224×224 for MobileNetV2
         mel_3ch = F.interpolate(
@@ -526,12 +512,6 @@ class BabyCryClassifier(nn.Module):
     """
     MobileNetV2 pretrained (ImageNet) + custom classifier head.
 
-    Architecture:
-        MobileNetV2 features (frozen hoặc partial unfreeze)
-        → AdaptiveAvgPool2d → Flatten
-        → Dropout(0.5) → Linear(1280, 256) → ReLU → BN(256)
-        → Dropout(0.3) → Linear(256, 7)
-
     Two-phase training:
         Phase 1: Freeze toàn bộ backbone, chỉ train classifier head
         Phase 2: Unfreeze 3 inverted residual blocks cuối + classifier
@@ -540,7 +520,6 @@ class BabyCryClassifier(nn.Module):
     def __init__(self, num_classes: int = 7, dropout: float = 0.5):
         super().__init__()
 
-        # Load pretrained MobileNetV2
         self.backbone = models.mobilenet_v2(
             weights=models.MobileNet_V2_Weights.IMAGENET1K_V1
         )
@@ -549,14 +528,14 @@ class BabyCryClassifier(nn.Module):
         for param in self.backbone.parameters():
             param.requires_grad = False
 
-        # Thay thế classifier head
+        # Custom classifier head
         in_features = self.backbone.classifier[1].in_features  # 1280
         self.backbone.classifier = nn.Sequential(
             nn.Dropout(p=dropout),
             nn.Linear(in_features, 256),
             nn.ReLU(inplace=True),
             nn.BatchNorm1d(256),
-            nn.Dropout(p=dropout * 0.6),  # 0.3 — nhẹ hơn ở layer cuối
+            nn.Dropout(p=dropout * 0.6),  # 0.3
             nn.Linear(256, num_classes),
         )
 
@@ -566,17 +545,12 @@ class BabyCryClassifier(nn.Module):
             param.requires_grad = False
 
     def unfreeze_last_n(self, n: int = 3):
-        """
-        Unfreeze N inverted residual blocks cuối cho fine-tuning.
-        MobileNetV2 có 19 feature blocks (indices 0–18).
-        """
+        """Unfreeze N inverted residual blocks cuối."""
         layers = list(self.backbone.features.children())
         total_layers = len(layers)
 
-        # Freeze all first
         self.freeze_backbone()
 
-        # Unfreeze last n
         for layer in layers[total_layers - n :]:
             for param in layer.parameters():
                 param.requires_grad = True
@@ -594,7 +568,6 @@ class BabyCryClassifier(nn.Module):
         return self.backbone(x)
 
     def count_parameters(self):
-        """Đếm số params trainable và total."""
         trainable = sum(p.numel() for p in self.parameters() if p.requires_grad)
         total = sum(p.numel() for p in self.parameters())
         return trainable, total
@@ -607,20 +580,11 @@ class BabyCryClassifier(nn.Module):
 
 class FocalLoss(nn.Module):
     """
-    Focal Loss cho class imbalance.
+    Focal Loss: FL(p_t) = -α_t · (1 - p_t)^γ · log(p_t)
 
-    FL(p_t) = -α_t · (1 - p_t)^γ · log(p_t)
-
-    Tại sao dùng Focal Loss?
-    ─────────────────────────
-    - CrossEntropy thường: mọi sample đóng góp bằng nhau vào loss
-    - Focal Loss: giảm loss cho samples dễ (đã classify đúng), tăng cho samples khó
-    - γ=2: sample dễ (p_t=0.9) → loss giảm 100×; sample khó (p_t=0.1) → giữ nguyên
+    - γ=2: giảm loss 100× cho samples dễ, giữ nguyên cho samples khó
     - α: weight theo class, bù cho imbalance
-
-    Kết hợp Label Smoothing:
-    - Thay target [0, 0, 1, 0, ...] → [0.014, 0.014, 0.9, 0.014, ...]
-    - Ngăn model quá tự tin → giảm overfit
+    - label_smoothing: ngăn overconfident predictions
     """
 
     def __init__(
@@ -644,19 +608,15 @@ class FocalLoss(nn.Module):
             self.alpha = None
 
     def forward(self, inputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-        # CrossEntropy with label smoothing (built-in PyTorch ≥ 1.10)
         ce_loss = F.cross_entropy(
             inputs,
             targets,
             reduction="none",
             label_smoothing=self.label_smoothing,
         )
-
-        # Focal modulating factor: (1 - p_t)^γ
         pt = torch.exp(-ce_loss)
         focal_loss = ((1 - pt) ** self.gamma) * ce_loss
 
-        # Class weighting
         if self.alpha is not None:
             alpha_t = self.alpha[targets]
             focal_loss = alpha_t * focal_loss
@@ -669,82 +629,147 @@ class FocalLoss(nn.Module):
 
 
 # ╔══════════════════════════════════════════════════════════════╗
-# ║  7. EARLY STOPPING                                          ║
+# ║  7. EARLY STOPPING — monitors Macro F1 (higher is better)   ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 
 class EarlyStopping:
     """
-    Dừng training khi val_loss không cải thiện sau `patience` epochs.
-    Tự động lưu best model checkpoint.
+    Dừng training khi metric không cải thiện.
+
+    v2: Monitor MACRO F1 thay vì val_loss.
+    Macro F1 phản ánh performance trên TẤT CẢ classes đồng đều,
+    không bị bias bởi class lớn như accuracy.
+
+    mode='max': metric cao hơn = tốt hơn (F1, accuracy)
+    mode='min': metric thấp hơn = tốt hơn (loss)
     """
 
     def __init__(
         self,
-        patience: int = 10,
+        patience: int = 7,
         min_delta: float = 1e-4,
         path: str = "best_model.pth",
         verbose: bool = True,
+        mode: str = "max",  # 'max' for F1, 'min' for loss
     ):
         self.patience = patience
         self.min_delta = min_delta
         self.path = path
         self.verbose = verbose
+        self.mode = mode
         self.counter = 0
-        self.best_loss = None
+        self.best_metric = None
         self.early_stop = False
         self.best_epoch = 0
 
-    def __call__(self, val_loss: float, model: nn.Module, epoch: int = 0):
-        if self.best_loss is None:
-            self.best_loss = val_loss
-            self.best_epoch = epoch
-            self._save(model)
-        elif val_loss > self.best_loss - self.min_delta:
-            self.counter += 1
-            if self.verbose:
-                print(
-                    f"   ⏳ EarlyStopping: {self.counter}/{self.patience} "
-                    f"(best: {self.best_loss:.4f} @ epoch {self.best_epoch + 1})"
-                )
-            if self.counter >= self.patience:
-                self.early_stop = True
+    def _is_improvement(self, metric: float) -> bool:
+        """Check if metric improved."""
+        if self.best_metric is None:
+            return True
+        if self.mode == "max":
+            return metric > self.best_metric + self.min_delta
         else:
-            self.best_loss = val_loss
+            return metric < self.best_metric - self.min_delta
+
+    def __call__(self, metric: float, model: nn.Module, epoch: int = 0):
+        if self._is_improvement(metric):
+            self.best_metric = metric
             self.best_epoch = epoch
             self._save(model)
             self.counter = 0
+        else:
+            self.counter += 1
+            if self.verbose:
+                metric_name = "F1" if self.mode == "max" else "loss"
+                print(
+                    f"   ⏳ EarlyStopping: {self.counter}/{self.patience} "
+                    f"(best {metric_name}: {self.best_metric:.4f} @ epoch {self.best_epoch + 1})"
+                )
+            if self.counter >= self.patience:
+                self.early_stop = True
 
     def _save(self, model: nn.Module):
         if self.verbose:
-            print(f"   💾 Saved best model (val_loss: {self.best_loss:.4f})")
+            metric_name = "F1" if self.mode == "max" else "loss"
+            print(f"   💾 Saved best model ({metric_name}: {self.best_metric:.4f})")
         torch.save(model.state_dict(), self.path)
 
     def reset(self):
-        """Reset cho phase mới (giữ best_loss làm tham chiếu)."""
+        """Reset cho phase mới."""
         self.counter = 0
         self.early_stop = False
 
 
 # ╔══════════════════════════════════════════════════════════════╗
-# ║  8. TRAINING & EVALUATION FUNCTIONS                         ║
+# ║  8. MIXUP                                                   ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+
+def mixup_data(x: torch.Tensor, y: torch.Tensor, alpha: float = 0.2):
+    """
+    MixUp augmentation — trộn 2 samples trong batch.
+
+    Cách hoạt động:
+        x_mixed = λ * x_a + (1-λ) * x_b
+        loss = λ * Loss(pred, y_a) + (1-λ) * Loss(pred, y_b)
+
+    Tại sao hiệu quả?
+    - Buộc model học decision boundary SMOOTH thay vì memorize
+    - Tạo "virtual samples" giữa 2 class → tăng diversity
+    - Regularization mạnh, đặc biệt hiệu quả cho small dataset
+    - Với audio: trộn tiếng khóc hungry 70% + tired 30% → sample mới hợp lý
+
+    Args:
+        x: input tensor (batch_size, C, H, W)
+        y: label tensor (batch_size,)
+        alpha: Beta distribution param. Nhỏ → λ gần 1 (ít trộn). Lớn → trộn nhiều.
+
+    Returns:
+        mixed_x, y_a, y_b, lambda
+    """
+    if alpha <= 0:
+        return x, y, y, 1.0
+
+    lam = np.random.beta(alpha, alpha)
+    batch_size = x.size(0)
+    index = torch.randperm(batch_size, device=x.device)
+
+    mixed_x = lam * x + (1 - lam) * x[index]
+    y_a = y
+    y_b = y[index]
+
+    return mixed_x, y_a, y_b, lam
+
+
+def mixup_criterion(
+    criterion: nn.Module,
+    pred: torch.Tensor,
+    y_a: torch.Tensor,
+    y_b: torch.Tensor,
+    lam: float,
+) -> torch.Tensor:
+    """Compute MixUp loss: weighted sum of losses for both labels."""
+    return lam * criterion(pred, y_a) + (1 - lam) * criterion(pred, y_b)
+
+
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  9. TRAINING & EVALUATION FUNCTIONS                         ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 
 def create_weighted_sampler(labels: list) -> WeightedRandomSampler:
     """
     Tạo WeightedRandomSampler để cân bằng class trong mỗi batch.
+    KHÔNG undersample — dùng sampler thay vì bỏ data.
 
-    Cách hoạt động:
-    - Class ít samples → weight cao → được chọn nhiều hơn
-    - Class nhiều samples → weight thấp → được chọn ít hơn
-    - Kết quả: mỗi batch có phân bố class gần đều
+    Class ít samples (other: 49) → weight cao → được chọn nhiều/batch
+    Class nhiều (hungry: 764) → weight thấp → được chọn ít/batch
     """
     counter = Counter(labels)
     total = len(labels)
     num_classes = len(counter)
 
-    # Weight = total / (num_classes × count)
     class_weights = {
         cls: total / (num_classes * count) for cls, count in counter.items()
     }
@@ -753,12 +778,15 @@ def create_weighted_sampler(labels: list) -> WeightedRandomSampler:
     sampler = WeightedRandomSampler(
         weights=sample_weights,
         num_samples=len(sample_weights),
-        replacement=True,  # cho phép lặp lại (cần thiết cho class nhỏ)
+        replacement=True,
     )
 
     print("  ⚖️ WeightedRandomSampler weights:")
     for cls_idx in sorted(counter.keys()):
-        print(f"    Class {cls_idx}: count={counter[cls_idx]:4d}, weight={class_weights[cls_idx]:.3f}")
+        print(
+            f"    Class {cls_idx}: "
+            f"count={counter[cls_idx]:4d}, weight={class_weights[cls_idx]:.3f}"
+        )
 
     return sampler
 
@@ -771,8 +799,12 @@ def train_one_epoch(
     device: torch.device,
     epoch: int,
     total_epochs: int,
+    mixup_alpha: float = 0.2,
 ) -> tuple:
-    """Train 1 epoch, return (loss, accuracy)."""
+    """
+    Train 1 epoch với MixUp augmentation.
+    Return (loss, accuracy).
+    """
     model.train()
     running_loss = 0.0
     correct = 0
@@ -790,20 +822,32 @@ def train_one_epoch(
         labels = labels.to(device, non_blocking=True)
 
         optimizer.zero_grad()
-        outputs = model(inputs)
-        loss = criterion(outputs, labels)
+
+        # ── MixUp ──
+        if mixup_alpha > 0:
+            mixed_inputs, y_a, y_b, lam = mixup_data(inputs, labels, mixup_alpha)
+            outputs = model(mixed_inputs)
+            loss = mixup_criterion(criterion, outputs, y_a, y_b, lam)
+
+            # Accuracy: dùng label gốc (y_a) cho tracking
+            _, predicted = outputs.max(1)
+            total += labels.size(0)
+            correct += (lam * predicted.eq(y_a).float()
+                        + (1 - lam) * predicted.eq(y_b).float()).sum().item()
+        else:
+            outputs = model(inputs)
+            loss = criterion(outputs, labels)
+            _, predicted = outputs.max(1)
+            total += labels.size(0)
+            correct += predicted.eq(labels).sum().item()
+
         loss.backward()
 
-        # Gradient clipping — ngăn exploding gradients
+        # Gradient clipping
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-
         optimizer.step()
 
         running_loss += loss.item() * inputs.size(0)
-        _, predicted = outputs.max(1)
-        total += labels.size(0)
-        correct += predicted.eq(labels).sum().item()
-
         pbar.set_postfix(
             {"loss": f"{loss.item():.4f}", "acc": f"{100.0 * correct / total:.1f}%"}
         )
@@ -817,9 +861,13 @@ def evaluate(
     loader: DataLoader,
     criterion: nn.Module,
     device: torch.device,
+    num_classes: int = 7,
     desc: str = "Val",
 ) -> tuple:
-    """Evaluate model, return (loss, accuracy, predictions, true_labels)."""
+    """
+    Evaluate model. Return (loss, accuracy, macro_f1, predictions, true_labels).
+    Macro F1 được dùng làm metric chính cho Early Stopping.
+    """
     model.eval()
     running_loss = 0.0
     correct = 0
@@ -844,11 +892,18 @@ def evaluate(
         all_preds.extend(predicted.cpu().numpy())
         all_labels.extend(labels.cpu().numpy())
 
+    preds = np.array(all_preds)
+    labels_arr = np.array(all_labels)
+
+    # Compute Macro F1 — metric chính
+    macro_f1 = f1_score(labels_arr, preds, average="macro", zero_division=0)
+
     return (
         running_loss / total,
         correct / total,
-        np.array(all_preds),
-        np.array(all_labels),
+        macro_f1,
+        preds,
+        labels_arr,
     )
 
 
@@ -863,9 +918,12 @@ def train_phase(
     device: torch.device,
     num_epochs: int,
     phase_name: str = "Phase",
+    mixup_alpha: float = 0.2,
+    num_classes: int = 7,
 ) -> dict:
     """
     Train model cho 1 phase (frozen hoặc fine-tune).
+    Early stopping monitors MACRO F1 (higher is better).
     Returns training history dict.
     """
     history = {
@@ -873,25 +931,31 @@ def train_phase(
         "train_acc": [],
         "val_loss": [],
         "val_acc": [],
+        "val_f1": [],
         "lr": [],
     }
 
     trainable, total = model.count_parameters()
-    print(f"\n{'═' * 60}")
+    print(f"\n{'═' * 65}")
     print(f"  {phase_name}")
     print(f"  Trainable: {trainable:,} / {total:,} ({100 * trainable / total:.1f}%)")
-    print(f"{'═' * 60}")
+    if mixup_alpha > 0:
+        print(f"  MixUp: α={mixup_alpha}")
+    print(f"{'═' * 65}")
 
     for epoch in range(num_epochs):
         current_lr = optimizer.param_groups[0]["lr"]
 
-        # Train
+        # Train (with MixUp)
         train_loss, train_acc = train_one_epoch(
-            model, train_loader, criterion, optimizer, device, epoch, num_epochs
+            model, train_loader, criterion, optimizer, device,
+            epoch, num_epochs, mixup_alpha,
         )
 
-        # Validate
-        val_loss, val_acc, _, _ = evaluate(model, val_loader, criterion, device)
+        # Validate (NO MixUp, computes Macro F1)
+        val_loss, val_acc, val_f1, _, _ = evaluate(
+            model, val_loader, criterion, device, num_classes,
+        )
 
         # Step scheduler
         scheduler.step()
@@ -901,25 +965,28 @@ def train_phase(
         history["train_acc"].append(train_acc)
         history["val_loss"].append(val_loss)
         history["val_acc"].append(val_acc)
+        history["val_f1"].append(val_f1)
         history["lr"].append(current_lr)
 
-        # Print
+        # Overfitting indicator
         gap = train_acc - val_acc
-        gap_indicator = "🟢" if gap < 0.1 else ("🟡" if gap < 0.2 else "🔴")
+        gap_icon = "🟢" if gap < 0.1 else ("🟡" if gap < 0.2 else "🔴")
+
         print(
             f"  Epoch {epoch + 1:3d}/{num_epochs} │ "
             f"LR: {current_lr:.2e} │ "
-            f"Train: {train_loss:.4f} / {100 * train_acc:.1f}% │ "
-            f"Val: {val_loss:.4f} / {100 * val_acc:.1f}% │ "
-            f"Gap: {100 * gap:.1f}% {gap_indicator}"
+            f"Train: {train_loss:.4f}/{100 * train_acc:.1f}% │ "
+            f"Val: {val_loss:.4f}/{100 * val_acc:.1f}% │ "
+            f"F1: {val_f1:.4f} │ "
+            f"Gap: {100 * gap:.1f}% {gap_icon}"
         )
 
-        # Early stopping
-        early_stopping(val_loss, model, epoch)
+        # Early stopping on MACRO F1 (mode='max')
+        early_stopping(val_f1, model, epoch)
         if early_stopping.early_stop:
             print(f"\n  🛑 Early stopping @ epoch {epoch + 1}")
             print(
-                f"     Best val_loss: {early_stopping.best_loss:.4f} "
+                f"     Best Macro F1: {early_stopping.best_metric:.4f} "
                 f"@ epoch {early_stopping.best_epoch + 1}"
             )
             break
@@ -928,63 +995,70 @@ def train_phase(
     model.load_state_dict(
         torch.load(early_stopping.path, map_location=device, weights_only=True)
     )
-    print(f"  ✅ Loaded best model from epoch {early_stopping.best_epoch + 1}")
+    print(f"  ✅ Loaded best model (F1={early_stopping.best_metric:.4f}) "
+          f"from epoch {early_stopping.best_epoch + 1}")
 
     return history
 
 
 # ╔══════════════════════════════════════════════════════════════╗
-# ║  9. VISUALIZATION                                           ║
+# ║  10. VISUALIZATION                                          ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 
 def plot_training_history(history_p1: dict, history_p2: dict, save_path: str):
-    """Vẽ training curves cho cả 2 phase."""
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+    """Vẽ training curves cho cả 2 phase, bao gồm Macro F1."""
+    fig, axes = plt.subplots(2, 2, figsize=(16, 12))
 
     n_p1 = len(history_p1["train_loss"])
     total = n_p1 + len(history_p2["train_loss"])
+    epochs = range(1, total + 1)
 
-    # Merge histories
     all_train_loss = history_p1["train_loss"] + history_p2["train_loss"]
     all_val_loss = history_p1["val_loss"] + history_p2["val_loss"]
     all_train_acc = [a * 100 for a in history_p1["train_acc"] + history_p2["train_acc"]]
     all_val_acc = [a * 100 for a in history_p1["val_acc"] + history_p2["val_acc"]]
+    all_val_f1 = history_p1["val_f1"] + history_p2["val_f1"]
     all_lr = history_p1["lr"] + history_p2["lr"]
 
-    epochs = range(1, total + 1)
-
     # Loss
-    axes[0].plot(epochs, all_train_loss, label="Train", linewidth=2, color="#2196F3")
-    axes[0].plot(epochs, all_val_loss, label="Val", linewidth=2, color="#FF5722")
-    axes[0].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
-    axes[0].set_xlabel("Epoch")
-    axes[0].set_ylabel("Loss")
-    axes[0].set_title("Loss")
-    axes[0].legend()
-    axes[0].grid(True, alpha=0.3)
+    axes[0, 0].plot(epochs, all_train_loss, label="Train", linewidth=2, color="#2196F3")
+    axes[0, 0].plot(epochs, all_val_loss, label="Val", linewidth=2, color="#FF5722")
+    axes[0, 0].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
+    axes[0, 0].set_title("Loss")
+    axes[0, 0].legend()
+    axes[0, 0].grid(True, alpha=0.3)
 
     # Accuracy
-    axes[1].plot(epochs, all_train_acc, label="Train", linewidth=2, color="#2196F3")
-    axes[1].plot(epochs, all_val_acc, label="Val", linewidth=2, color="#FF5722")
-    axes[1].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
-    axes[1].set_xlabel("Epoch")
-    axes[1].set_ylabel("Accuracy (%)")
-    axes[1].set_title("Accuracy")
-    axes[1].legend()
-    axes[1].grid(True, alpha=0.3)
+    axes[0, 1].plot(epochs, all_train_acc, label="Train", linewidth=2, color="#2196F3")
+    axes[0, 1].plot(epochs, all_val_acc, label="Val", linewidth=2, color="#FF5722")
+    axes[0, 1].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
+    axes[0, 1].set_title("Accuracy (%)")
+    axes[0, 1].legend()
+    axes[0, 1].grid(True, alpha=0.3)
+
+    # Macro F1 — PRIMARY METRIC
+    axes[1, 0].plot(epochs, all_val_f1, label="Val Macro F1", linewidth=2.5, color="#4CAF50")
+    axes[1, 0].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
+    best_f1_idx = int(np.argmax(all_val_f1))
+    axes[1, 0].scatter([best_f1_idx + 1], [all_val_f1[best_f1_idx]], color="red", s=100,
+                        zorder=5, label=f"Best: {all_val_f1[best_f1_idx]:.4f}")
+    axes[1, 0].set_title("Macro F1 (Primary Metric) ⭐")
+    axes[1, 0].legend()
+    axes[1, 0].grid(True, alpha=0.3)
 
     # Learning Rate
-    axes[2].plot(epochs, all_lr, linewidth=2, color="#4CAF50")
-    axes[2].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
-    axes[2].set_xlabel("Epoch")
-    axes[2].set_ylabel("Learning Rate")
-    axes[2].set_title("LR Schedule (Cosine Annealing)")
-    axes[2].legend()
-    axes[2].grid(True, alpha=0.3)
-    axes[2].set_yscale("log")
+    axes[1, 1].plot(epochs, all_lr, linewidth=2, color="#9C27B0")
+    axes[1, 1].axvline(x=n_p1, color="gray", linestyle="--", alpha=0.6, label="Fine-tune ↓")
+    axes[1, 1].set_title("Learning Rate (Cosine Annealing)")
+    axes[1, 1].legend()
+    axes[1, 1].grid(True, alpha=0.3)
+    axes[1, 1].set_yscale("log")
 
-    plt.suptitle("SmartCry Training Curves", fontsize=14, fontweight="bold")
+    for ax in axes.flat:
+        ax.set_xlabel("Epoch")
+
+    plt.suptitle("SmartCry Training Curves", fontsize=16, fontweight="bold")
     plt.tight_layout()
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
@@ -1023,18 +1097,12 @@ def plot_confusion_matrix(y_true, y_pred, classes: list, save_path: str):
 
 
 # ╔══════════════════════════════════════════════════════════════╗
-# ║  10. PREDICTION                                             ║
+# ║  11. PREDICTION                                             ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 
 def load_model(checkpoint_path: str, device: str = "cpu"):
-    """
-    Load model từ checkpoint (.pth) để predict.
-
-    Usage:
-        model, cfg = load_model('checkpoints/smartcry_checkpoint.pth')
-        pred_class, probs = predict_single(model, 'audio.wav', Config(), device)
-    """
+    """Load model từ checkpoint (.pth)."""
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model_cfg = checkpoint["config"]
 
@@ -1058,19 +1126,11 @@ def predict_single(
     """
     Predict class cho 1 file audio.
 
-    Args:
-        model: Trained BabyCryClassifier
-        audio_path: Đường dẫn file audio
-        config: Config object
-        device: torch.device
-
     Returns:
-        predicted_class (str): Tên class được dự đoán
-        probabilities (dict): {class_name: probability}
+        predicted_class (str), probabilities (dict)
     """
     model.eval()
 
-    # Transforms (tạo mới để predict standalone)
     mel_transform = AT.MelSpectrogram(
         sample_rate=config.SAMPLE_RATE,
         n_fft=config.N_FFT,
@@ -1093,7 +1153,7 @@ def predict_single(
         y, _ = librosa.load(audio_path, sr=config.SAMPLE_RATE, mono=True)
         waveform = torch.FloatTensor(y).unsqueeze(0)
 
-    # Pad/trim (center crop for inference)
+    # Pad/trim (center crop for inference — no augment)
     n = config.N_SAMPLES
     if waveform.shape[1] > n:
         start = (waveform.shape[1] - n) // 2
@@ -1101,14 +1161,17 @@ def predict_single(
     elif waveform.shape[1] < n:
         waveform = F.pad(waveform, (0, n - waveform.shape[1]))
 
-    # Mel spectrogram → dB → normalize
+    # Mel → dB → normalize
     mel_spec = amp_to_db(mel_transform(waveform))
     mel_spec = (mel_spec - mel_spec.mean()) / (mel_spec.std() + 1e-8)
 
-    # 3-channel
-    delta = AF.compute_deltas(mel_spec)
-    delta2 = AF.compute_deltas(delta)
-    mel_3ch = torch.cat([mel_spec, delta, delta2], dim=0)
+    # 3-channel (respect config mode)
+    if config.CHANNEL_MODE == "delta":
+        delta = AF.compute_deltas(mel_spec)
+        delta2 = AF.compute_deltas(delta)
+        mel_3ch = torch.cat([mel_spec, delta, delta2], dim=0)
+    else:
+        mel_3ch = mel_spec.repeat(3, 1, 1)
 
     # Resize
     mel_3ch = F.interpolate(
@@ -1131,35 +1194,32 @@ def predict_single(
 
 
 # ╔══════════════════════════════════════════════════════════════╗
-# ║  11. MAIN TRAINING PIPELINE                                 ║
+# ║  12. MAIN TRAINING PIPELINE                                 ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 
-def main():
+def main(channel_mode: str = None):
     # ── Setup ──
     config = Config()
+    if channel_mode:
+        config.CHANNEL_MODE = channel_mode
     set_seed(config.SEED)
     logger = setup_logging(config)
     device = get_device()
     config.SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("\n" + "═" * 60)
-    print("  🍼 SmartCry — Baby Cry Classification Training")
-    print("═" * 60)
+    print("\n" + "═" * 65)
+    print("  🍼 SmartCry — Baby Cry Classification Training (v2)")
+    print(f"  Channel mode: {config.CHANNEL_MODE}")
+    print(f"  MixUp alpha:  {config.MIXUP_ALPHA}")
+    print("═" * 65)
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    # STEP 1: Load & prepare data
+    # STEP 1: Load data (NO undersample — giữ nguyên toàn bộ)
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    print("\n📂 Step 1: Loading dataset...")
+    print("\n📂 Step 1: Loading dataset (giữ nguyên, không undersample)...")
     file_paths, labels = load_file_paths(config)
-    print_distribution(labels, config.CLASSES, "Original (after class merge)")
-
-    # Undersample hungry
-    hungry_idx = config.CLASSES.index("hungry")
-    file_paths, labels = undersample_class(
-        file_paths, labels, hungry_idx, config.HUNGRY_MAX_SAMPLES, config.SEED
-    )
-    print_distribution(labels, config.CLASSES, "After undersampling 'hungry'")
+    print_distribution(labels, config.CLASSES, "Full Dataset (after class merge)")
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # STEP 2: Split train/val/test
@@ -1182,7 +1242,7 @@ def main():
     val_dataset = BabyCryDataset(val_paths, val_labels, config, augment=False)
     test_dataset = BabyCryDataset(test_paths, test_labels, config, augment=False)
 
-    # Weighted sampler
+    # WeightedRandomSampler — cân bằng class thay vì undersample
     train_sampler = create_weighted_sampler(train_labels)
 
     train_loader = DataLoader(
@@ -1227,11 +1287,10 @@ def main():
     print(f"  Trainable params: {trainable:>10,}")
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    # STEP 5: Setup loss function
+    # STEP 5: Setup Focal Loss
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     print("\n⚖️  Step 5: Setting up Focal Loss...")
 
-    # Compute alpha (class weights) tỉ lệ nghịch với số samples
     class_counts = Counter(train_labels)
     total_train = len(train_labels)
     alpha = []
@@ -1239,7 +1298,6 @@ def main():
         count = class_counts.get(i, 1)
         alpha.append(total_train / (config.NUM_CLASSES * count))
 
-    # Normalize để tổng = NUM_CLASSES
     alpha_sum = sum(alpha)
     alpha = [a / alpha_sum * config.NUM_CLASSES for a in alpha]
 
@@ -1269,6 +1327,7 @@ def main():
     early_stopping = EarlyStopping(
         patience=config.PATIENCE,
         path=best_model_path,
+        mode="max",  # monitor Macro F1 (higher = better)
     )
 
     history_p1 = train_phase(
@@ -1282,6 +1341,8 @@ def main():
         device=device,
         num_epochs=config.EPOCHS_FROZEN,
         phase_name="🔒 Phase 1: Train Classifier Head (Backbone Frozen)",
+        mixup_alpha=config.MIXUP_ALPHA,
+        num_classes=config.NUM_CLASSES,
     )
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1310,21 +1371,24 @@ def main():
         device=device,
         num_epochs=config.EPOCHS_FINETUNE,
         phase_name="🔓 Phase 2: Fine-tune Last 3 Blocks",
+        mixup_alpha=config.MIXUP_ALPHA,
+        num_classes=config.NUM_CLASSES,
     )
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # STEP 8: Evaluate on test set
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    print("\n" + "═" * 60)
+    print("\n" + "═" * 65)
     print("  📋 Step 8: Evaluation on Test Set")
-    print("═" * 60)
+    print("═" * 65)
 
-    test_loss, test_acc, test_preds, test_true = evaluate(
-        model, test_loader, criterion, device, desc="Test"
+    test_loss, test_acc, test_f1, test_preds, test_true = evaluate(
+        model, test_loader, criterion, device, config.NUM_CLASSES, desc="Test"
     )
 
     print(f"\n  Test Loss:     {test_loss:.4f}")
     print(f"  Test Accuracy: {100 * test_acc:.2f}%")
+    print(f"  Test Macro F1: {test_f1:.4f} ⭐")
 
     # Classification report
     report = classification_report(
@@ -1336,25 +1400,26 @@ def main():
     )
     print(f"\n{report}")
 
-    # Overall metrics
+    # Per-class recall — quan trọng!
     f1_macro = f1_score(test_true, test_preds, average="macro", zero_division=0)
     f1_weighted = f1_score(test_true, test_preds, average="weighted", zero_division=0)
     prec_macro = precision_score(test_true, test_preds, average="macro", zero_division=0)
     rec_macro = recall_score(test_true, test_preds, average="macro", zero_division=0)
 
-    print(f"  Macro F1:      {f1_macro:.4f}")
-    print(f"  Weighted F1:   {f1_weighted:.4f}")
-    print(f"  Macro Prec:    {prec_macro:.4f}")
-    print(f"  Macro Recall:  {rec_macro:.4f}")
+    print(f"  ⭐ Macro F1:      {f1_macro:.4f} (primary metric)")
+    print(f"  Weighted F1:      {f1_weighted:.4f}")
+    print(f"  Macro Precision:  {prec_macro:.4f}")
+    print(f"  Macro Recall:     {rec_macro:.4f}")
+    print(f"  Channel mode:     {config.CHANNEL_MODE}")
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # STEP 9: Save everything
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    print("\n" + "═" * 60)
+    print("\n" + "═" * 65)
     print("  💾 Step 9: Saving results")
-    print("═" * 60)
+    print("═" * 65)
 
-    # Training curves
+    # Training curves (now includes F1 plot)
     plot_training_history(
         history_p1, history_p2, str(config.SAVE_DIR / "training_curves.png")
     )
@@ -1372,7 +1437,7 @@ def main():
         json.dump(class_mapping, f, indent=2, ensure_ascii=False)
     print(f"  📝 Class mapping → {mapping_path}")
 
-    # Full checkpoint (for loading & predicting later)
+    # Full checkpoint
     checkpoint = {
         "model_state_dict": model.state_dict(),
         "config": {
@@ -1387,6 +1452,7 @@ def main():
             "f_max": config.F_MAX,
             "img_size": config.IMG_SIZE,
             "dropout": config.DROPOUT,
+            "channel_mode": config.CHANNEL_MODE,
         },
         "metrics": {
             "test_accuracy": test_acc,
@@ -1407,36 +1473,46 @@ def main():
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # STEP 10: Sample prediction
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    print("\n" + "═" * 60)
-    print("  🔮 Step 10: Sample Prediction")
-    print("═" * 60)
+    print("\n" + "═" * 65)
+    print("  🔮 Step 10: Sample Predictions")
+    print("═" * 65)
 
-    sample_idx = random.randint(0, len(test_paths) - 1)
-    sample_path = test_paths[sample_idx]
-    true_class = config.CLASSES[test_labels[sample_idx]]
+    # Predict 3 random test samples
+    n_samples = min(3, len(test_paths))
+    sample_indices = random.sample(range(len(test_paths)), n_samples)
 
-    pred_class, probs = predict_single(model, sample_path, config, device)
+    for i, idx in enumerate(sample_indices):
+        sample_path = test_paths[idx]
+        true_class = config.CLASSES[test_labels[idx]]
+        pred_class, probs = predict_single(model, sample_path, config, device)
 
-    print(f"\n  File:      {Path(sample_path).name}")
-    print(f"  True:      {true_class}")
-    print(f"  Predicted: {pred_class} {'✅' if pred_class == true_class else '❌'}")
-    print(f"\n  Probabilities:")
-    for cls, prob in sorted(probs.items(), key=lambda x: -x[1]):
-        bar = "█" * int(prob * 30)
-        print(f"    {cls:>12s}: {prob:.4f} {bar}")
+        status = "✅" if pred_class == true_class else "❌"
+        print(f"\n  Sample {i + 1}: {Path(sample_path).name}")
+        print(f"    True: {true_class} → Predicted: {pred_class} {status}")
+        top3 = sorted(probs.items(), key=lambda x: -x[1])[:3]
+        for cls, prob in top3:
+            bar = "█" * int(prob * 20)
+            print(f"    {cls:>12s}: {prob:.4f} {bar}")
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    print("\n" + "═" * 60)
+    print("\n" + "═" * 65)
     print("  ✅ Training complete!")
-    print(f"  📁 Results saved to: {config.SAVE_DIR}")
-    print(f"  🎯 Best test accuracy: {100 * test_acc:.2f}%")
+    print(f"  📁 Results: {config.SAVE_DIR}")
     print(f"  🎯 Macro F1: {f1_macro:.4f}")
-    print("═" * 60 + "\n")
+    print(f"  📊 Accuracy: {100 * test_acc:.2f}%")
+    print(f"  🔧 Channel:  {config.CHANNEL_MODE}")
+    print("═" * 65)
+    print("\n  💡 Tip: chạy A/B test channel mode:")
+    print("     python train.py --channel delta")
+    print("     python train.py --channel repeat")
+    print("     So sánh Macro F1 của 2 lần chạy!\n")
 
 
-def predict_cli(audio_path: str):
+def predict_cli(audio_path: str, channel_mode: str = None):
     """CLI predict cho 1 file audio."""
     config = Config()
+    if channel_mode:
+        config.CHANNEL_MODE = channel_mode
     device = get_device()
 
     ckpt_path = config.SAVE_DIR / "smartcry_checkpoint.pth"
@@ -1446,9 +1522,15 @@ def predict_cli(audio_path: str):
         sys.exit(1)
 
     print(f"📦 Loading model from {ckpt_path}...")
-    model, _ = load_model(str(ckpt_path), device)
+    model, model_cfg = load_model(str(ckpt_path), device)
+
+    # Use channel mode from checkpoint if available
+    saved_mode = model_cfg.get("channel_mode", "delta")
+    if not channel_mode:
+        config.CHANNEL_MODE = saved_mode
 
     print(f"🎵 Predicting: {audio_path}")
+    print(f"   Channel mode: {config.CHANNEL_MODE}")
     pred_class, probs = predict_single(model, audio_path, config, device)
 
     print(f"\n🔮 Prediction: {pred_class}")
@@ -1459,16 +1541,23 @@ def predict_cli(audio_path: str):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="SmartCry — Baby Cry Classifier")
+    parser = argparse.ArgumentParser(description="SmartCry — Baby Cry Classifier (v2)")
     parser.add_argument(
         "--predict",
         type=str,
         default=None,
         help="Path to audio file for prediction (skip training)",
     )
+    parser.add_argument(
+        "--channel",
+        type=str,
+        default=None,
+        choices=["delta", "repeat"],
+        help="Channel mode: 'delta' (mel+delta+delta²) or 'repeat' (mel×3)",
+    )
     args = parser.parse_args()
 
     if args.predict:
-        predict_cli(args.predict)
+        predict_cli(args.predict, args.channel)
     else:
-        main()
+        main(args.channel)
