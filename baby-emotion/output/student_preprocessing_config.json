@@ -1,0 +1,34 @@
+{
+  "architecture": "DS-CNN",
+  "classes": [
+    "belly_pain",
+    "burping",
+    "cold_hot",
+    "discomfort",
+    "hungry",
+    "other",
+    "tired"
+  ],
+  "sample_rate": 16000,
+  "duration_seconds": 5,
+  "feature": "MFCC",
+  "n_mfcc": 20,
+  "n_fft": 1024,
+  "hop_length": 256,
+  "center": false,
+  "input_shape": [
+    20,
+    309,
+    1
+  ],
+  "normalization": "per-coefficient z-score per sample",
+  "input_quantization": [
+    0.05164531245827675,
+    1
+  ],
+  "output_quantization": [
+    0.0005193910910747945,
+    -52
+  ],
+  "int8_bytes": 18328
+}

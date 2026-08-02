@@ -1,0 +1,463 @@
+{
+  "created_utc": "2026-08-02T10:00:05.677326+00:00",
+  "data": {
+    "raw": 1608,
+    "clean": 625,
+    "split_counts": {
+      "train": 377,
+      "validation": 123,
+      "test": 125
+    }
+  },
+  "teacher_mobile": {
+    "accuracy": 0.392,
+    "balanced_accuracy": 0.4888888888888889,
+    "macro_f1": 0.4227547220668321,
+    "weighted_f1": 0.41005650398707505,
+    "macro_precision": 0.5398314269282012,
+    "macro_recall": 0.4888888888888889,
+    "confusion_matrix": [
+      [
+        10,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        7,
+        1,
+        0,
+        0
+      ],
+      [
+        17,
+        1,
+        0,
+        27,
+        22,
+        0,
+        10
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        5,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        2,
+        1,
+        0,
+        1
+      ]
+    ],
+    "classification_report": {
+      "belly_pain": {
+        "precision": 0.30303030303030304,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.4444444444444444,
+        "support": 12.0
+      },
+      "burping": {
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1-score": 0.7692307692307693,
+        "support": 7.0
+      },
+      "cold_hot": {
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1-score": 0.5714285714285714,
+        "support": 4.0
+      },
+      "discomfort": {
+        "precision": 0.1891891891891892,
+        "recall": 0.7,
+        "f1-score": 0.2978723404255319,
+        "support": 10.0
+      },
+      "hungry": {
+        "precision": 0.7096774193548387,
+        "recall": 0.2857142857142857,
+        "f1-score": 0.4074074074074074,
+        "support": 77.0
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 0.2222222222222222,
+        "f1-score": 0.36363636363636365,
+        "support": 9.0
+      },
+      "tired": {
+        "precision": 0.07692307692307693,
+        "recall": 0.16666666666666666,
+        "f1-score": 0.10526315789473684,
+        "support": 6.0
+      },
+      "accuracy": 0.392,
+      "macro avg": {
+        "precision": 0.5398314269282012,
+        "recall": 0.4888888888888889,
+        "f1-score": 0.4227547220668321,
+        "support": 125.0
+      },
+      "weighted avg": {
+        "precision": 0.6250796422409327,
+        "recall": 0.392,
+        "f1-score": 0.41005650398707505,
+        "support": 125.0
+      }
+    },
+    "group_bootstrap_95_ci": {
+      "accuracy": [
+        0.3064516129032258,
+        0.48183413078149917
+      ],
+      "balanced_accuracy": [
+        0.3763323616152608,
+        0.6592764092134398
+      ],
+      "macro_f1": [
+        0.3007196537786654,
+        0.5157271977882404
+      ],
+      "macro_recall": [
+        0.3755892699687359,
+        0.6533856591923967
+      ]
+    }
+  },
+  "student_float32": {
+    "accuracy": 0.616,
+    "balanced_accuracy": 0.14285714285714285,
+    "macro_f1": 0.10891089108910891,
+    "weighted_f1": 0.4696237623762376,
+    "macro_precision": 0.088,
+    "macro_recall": 0.14285714285714285,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        77,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ]
+    ],
+    "classification_report": {
+      "belly_pain": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 12.0
+      },
+      "burping": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "cold_hot": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 4.0
+      },
+      "discomfort": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 10.0
+      },
+      "hungry": {
+        "precision": 0.616,
+        "recall": 1.0,
+        "f1-score": 0.7623762376237624,
+        "support": 77.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 9.0
+      },
+      "tired": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "accuracy": 0.616,
+      "macro avg": {
+        "precision": 0.088,
+        "recall": 0.14285714285714285,
+        "f1-score": 0.10891089108910891,
+        "support": 125.0
+      },
+      "weighted avg": {
+        "precision": 0.379456,
+        "recall": 0.616,
+        "f1-score": 0.4696237623762376,
+        "support": 125.0
+      }
+    },
+    "group_bootstrap_95_ci": {
+      "accuracy": [
+        0.4701018715944089,
+        0.7480967959702965
+      ],
+      "balanced_accuracy": [
+        0.14285714285714285,
+        0.16666666666666666
+      ],
+      "macro_f1": [
+        0.09136428669423595,
+        0.14265439800374297
+      ],
+      "macro_recall": [
+        0.14285714285714285,
+        0.16666666666666666
+      ]
+    }
+  },
+  "student_int8": {
+    "accuracy": 0.616,
+    "balanced_accuracy": 0.14285714285714285,
+    "macro_f1": 0.10891089108910891,
+    "weighted_f1": 0.4696237623762376,
+    "macro_precision": 0.088,
+    "macro_recall": 0.14285714285714285,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        77,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ]
+    ],
+    "classification_report": {
+      "belly_pain": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 12.0
+      },
+      "burping": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "cold_hot": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 4.0
+      },
+      "discomfort": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 10.0
+      },
+      "hungry": {
+        "precision": 0.616,
+        "recall": 1.0,
+        "f1-score": 0.7623762376237624,
+        "support": 77.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 9.0
+      },
+      "tired": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "accuracy": 0.616,
+      "macro avg": {
+        "precision": 0.088,
+        "recall": 0.14285714285714285,
+        "f1-score": 0.10891089108910891,
+        "support": 125.0
+      },
+      "weighted avg": {
+        "precision": 0.379456,
+        "recall": 0.616,
+        "f1-score": 0.4696237623762376,
+        "support": 125.0
+      }
+    },
+    "group_bootstrap_95_ci": {
+      "accuracy": [
+        0.4701018715944089,
+        0.7480967959702965
+      ],
+      "balanced_accuracy": [
+        0.14285714285714285,
+        0.16666666666666666
+      ],
+      "macro_f1": [
+        0.09136428669423595,
+        0.14265439800374297
+      ],
+      "macro_recall": [
+        0.14285714285714285,
+        0.16666666666666666
+      ]
+    }
+  },
+  "student_int8_minus_float32": {
+    "accuracy": 0.0,
+    "balanced_accuracy": 0.0,
+    "macro_f1": 0.0,
+    "macro_recall": 0.0
+  },
+  "test_usage": "final_evaluation_only"
+}

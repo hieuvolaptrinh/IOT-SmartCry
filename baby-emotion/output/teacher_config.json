@@ -1,0 +1,20 @@
+{
+  "architecture": "MobileNetV3-Small",
+  "classes": [
+    "belly_pain",
+    "burping",
+    "cold_hot",
+    "discomfort",
+    "hungry",
+    "other",
+    "tired"
+  ],
+  "sample_rate": 16000,
+  "duration_seconds": 5,
+  "input": "224x224 mel+delta+delta2",
+  "temperature": 1.24105513435775,
+  "best_validation": {
+    "score": 0.4509609218410202,
+    "epoch": "frozen_head:16"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "emotion_teacher.pth": {
+    "bytes": 4449576,
+    "sha256": "89c00eded6951cfb47b031a0adf03f1d04c84dfc826eb6fa203d62b2ca9dbb14"
+  },
+  "emotion_teacher_torchscript.pt": {
+    "bytes": 4806273,
+    "sha256": "1de85a8c935a53249e9ba03b5f5fc3ecfd392e1f559707f02a8072e0cf8dbc2b"
+  },
+  "emotion_teacher.onnx": {
+    "bytes": 4322149,
+    "sha256": "feb70d450d8f910c589128c63f678fa3c9d729bfad9bfe9186480b6841988865"
+  },
+  "teacher_config.json": {
+    "bytes": 400,
+    "sha256": "b66c5a97a96865d612c4e45ce0dff2fec3d99a1e6e54d10886973b3398836a17"
+  },
+  "emotion_student.keras": {
+    "bytes": 165691,
+    "sha256": "594532e7f91f7e5d3c6ceb1269c590edfa35cd525e08b45aa3ac5f4234e3fb8c"
+  },
+  "emotion_student_int8.tflite": {
+    "bytes": 18328,
+    "sha256": "f9442b176f6f3b707d98f9f7e50e21e807acb022dce281f369db7a9858bdd520"
+  },
+  "emotion_student_data.h": {
+    "bytes": 114752,
+    "sha256": "b26ee4622f993ac6a26ec4c6f92283f51d5fab6b403af6ed2d597841dbc7c4b4"
+  },
+  "student_preprocessing_config.json": {
+    "bytes": 588,
+    "sha256": "7b11cf4350b139c18489e05235a9400a6189e63ede325c38a4681f19f9851ad4"
+  },
+  "metrics.json": {
+    "bytes": 8911,
+    "sha256": "323b8e267a95bd8b2ada9defdaf2ee26e2361804f1f1ab840875ee12d263d86c"
+  },
+  "class_mapping.json": {
+    "bytes": 124,
+    "sha256": "c046b31554cdac2c18bc33382bfec7b4e7215a0ef13d7d6c94df33b865f1ab18"
+  },
+  "teacher_training_history.csv": {
+    "bytes": 78,
+    "sha256": "1ff687f46498add60e1417f1df92ada23a1da191758bc2bfb408ebdc106e4cc1"
+  },
+  "student_training_history.csv": {
+    "bytes": 757,
+    "sha256": "a6581ee860ed2c2ad0ad2042cb40c98d1161cd1f670fa97fbdd549e1d376c5c4"
+  },
+  "data_manifest.csv": {
+    "bytes": 404822,
+    "sha256": "89453c383f4b2d9950c5793d645f6cabd17138bb824eaccc0d3471ca47c9cd67"
+  },
+  "clean_split_manifest.csv": {
+    "bytes": 175466,
+    "sha256": "ce734d58d9d1ddfaa6d5c4d61dec5227a632363af33db5a37b553e7a30987aef"
+  },
+  "model_comparison.png": {
+    "bytes": 109031,
+    "sha256": "91ee4fc5373b9c30fcaf773a86b44676c78f2db7ae979744a499dec1cd4b9037"
+  }
+}

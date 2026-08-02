@@ -1,0 +1,42 @@
+{
+  "best_model.keras": {
+    "bytes": 150144,
+    "sha256": "3a2ce7b8a3f33d2356af25cc5f26750d785c7c1f40b6eea40344dc78880073b2"
+  },
+  "model_float32.tflite": {
+    "bytes": 30176,
+    "sha256": "863e6c40ee321cf722b72544c187cc85b3fc0c5d915b09d46647c4c1d139768a"
+  },
+  "model_int8.tflite": {
+    "bytes": 13424,
+    "sha256": "23ebb9012959db96fc81ec76163a54e1ce22c7b42dcb73f3f2796b4e4d62b95a"
+  },
+  "model_data.h": {
+    "bytes": 84078,
+    "sha256": "2b8dd8239cfb93136713b02fda1c8225312cd21122b50e3428c6f493c210c8b3"
+  },
+  "preprocessing_config.json": {
+    "bytes": 509,
+    "sha256": "c926e7fabf42bca7abbe5a9188dbfb452fe33d2b8d73728be59e5b69565cc24b"
+  },
+  "metrics.json": {
+    "bytes": 4231,
+    "sha256": "da720d5053caf85c5dcafd2284d0ba3cc7d6395bf530df70daea83e689778557"
+  },
+  "training_history.json": {
+    "bytes": 6892,
+    "sha256": "027d95ee4b20678bd695210febbe96f3b343f866af452bc0681dece1ce95da96"
+  },
+  "data_manifest.csv": {
+    "bytes": 69192,
+    "sha256": "0a9c98a89158f255708bcbe3ad7f8b68bbcb2ef0bb797a773776f56e184b7357"
+  },
+  "clean_split_manifest.csv": {
+    "bytes": 72073,
+    "sha256": "fab92689b9cab5c2b35f8603f49f75de0561bbf99d101f4d106c12f0339c12a0"
+  },
+  "evaluation.png": {
+    "bytes": 72339,
+    "sha256": "3a0fed65235bc6a60eef2a6cd3221ddc6a262082ed2379406fffdc6bb0ce6d86"
+  }
+}

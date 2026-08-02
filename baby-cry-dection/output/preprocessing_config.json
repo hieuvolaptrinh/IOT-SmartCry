@@ -1,0 +1,30 @@
+{
+  "sample_rate": 16000,
+  "duration_seconds": 1.0,
+  "n_samples": 16000,
+  "feature": "MFCC",
+  "n_mfcc": 20,
+  "n_fft": 512,
+  "hop_length": 320,
+  "win_length": 480,
+  "center": false,
+  "input_shape": [
+    49,
+    20,
+    1
+  ],
+  "normalization": "per-coefficient z-score per sample",
+  "classes": [
+    "non_cry",
+    "cry"
+  ],
+  "threshold": 0.815,
+  "input_quantization": [
+    0.04698575660586357,
+    -16
+  ],
+  "output_quantization": [
+    0.00390625,
+    -128
+  ]
+}

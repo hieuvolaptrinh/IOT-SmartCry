@@ -1,0 +1,2 @@
+phase,epoch,train_loss,val_macro_f1,lr
+completed_run,1,,0.4509609218410202,
