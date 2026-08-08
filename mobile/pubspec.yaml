@@ -1,0 +1,61 @@
+name: focus_up
+description: "Reusable Flutter base project with Dio and Drift."
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management / value equality.
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.7
+  # đa ngôn ngữ
+  easy_localization: ^3.0.8
+
+  # Network layer.
+  dio: ^5.9.0
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+
+  # Local database layer. Drift plays the same role as Room on Android.
+  drift: ^2.26.1
+  sqlite3_flutter_libs: ^0.5.32
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # UI helpers.
+  google_fonts: ^6.2.1
+  google_mobile_ads: ^9.0.0
+  flutter_dotenv: ^5.2.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.4
+
+  # Code generation for Drift tables, DAOs, and database classes.
+  drift_dev: 2.34.0
+  build_runner: ^2.15.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - asset/images/
+    - asset/translations/
+
+  fonts:
+    - family: Lato
+      fonts:
+        - asset: asset/font/Lato-Regular.ttf
+        - asset: asset/font/Lato-Italic.ttf
+          style: italic
+        - asset: asset/font/Lato-Bold.ttf
+          weight: 700
+        - asset: asset/font/Lato-BoldItalic.ttf
+          weight: 700
+          style: italic
