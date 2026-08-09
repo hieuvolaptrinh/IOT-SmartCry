@@ -1,55 +1,64 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
-import 'device_viewmodel.dart';
-import 'wifi_config_viewmodel.dart';
+import '../data/database/app_database.dart';
+import '../data/repository/child_repository.dart';
+import '../data/repository/device_repository.dart';
+import '../data/repository/event_repository.dart';
+import '../services/baby_cry_device_adapter.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel(this._deviceViewModel, this._wifiViewModel) {
-    _deviceViewModel.addListener(_forwardChange);
-    _wifiViewModel.addListener(_forwardChange);
+  HomeViewModel(
+    ChildRepository children,
+    DeviceRepository devices,
+    EventRepository events,
+    this._adapter,
+  ) {
+    _subscriptions.add(
+      children.watchAll().listen((value) {
+        childCount = value.length;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
+      devices.watchAll().listen((value) {
+        savedDevices = value;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
+      events.watchAll().listen((value) {
+        cryEvents = value;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
+      _adapter.connectionChanges.listen((_) => notifyListeners()),
+    );
   }
 
-  final DeviceViewModel _deviceViewModel;
-  final WifiConfigViewModel _wifiViewModel;
+  final BabyCryDeviceAdapter _adapter;
+  final List<StreamSubscription<Object?>> _subscriptions = [];
+  int childCount = 0;
+  List<Device> savedDevices = const [];
+  List<CryEvent> cryEvents = const [];
 
-  bool get isConnected => _deviceViewModel.isConnected;
-  bool get isConfigured => _wifiViewModel.isSuccess;
-  String get deviceName =>
-      _deviceViewModel.connectedDevice?.name ?? 'Chưa có thiết bị';
-  String? get assignedIp => _wifiViewModel.assignedIp;
-
-  int get completedSteps {
-    if (isConfigured) return 3;
-    if (isConnected) return 2;
-    if (_deviceViewModel.devices.isNotEmpty) return 1;
-    return 0;
-  }
-
-  String get headline {
-    if (isConfigured) return 'ESP32 đã sẵn sàng';
-    if (isConnected) return 'Hãy cấu hình Wi-Fi';
-    return 'Bắt đầu thiết lập ESP32';
-  }
-
-  String get description {
-    if (isConfigured) {
-      return 'Thiết bị mẫu đã nhận cấu hình và kết nối mạng thành công.';
-    }
-    if (isConnected) {
-      return 'Kết nối BLE mẫu đang hoạt động. Tiếp tục nhập thông tin mạng.';
-    }
-    return 'Tìm một thiết bị ở gần để bắt đầu quy trình cấu hình.';
-  }
-
-  int get nextTabIndex => isConnected ? 2 : 1;
-  String get nextActionLabel => isConnected ? 'Cấu hình Wi-Fi' : 'Tìm thiết bị';
-
-  void _forwardChange() => notifyListeners();
+  int get deviceCount => savedDevices.length;
+  int get unreadCount => cryEvents.where((event) => !event.isRead).length;
+  int get unassignedCount =>
+      cryEvents.where((event) => event.childId == null).length;
+  CryEvent? get latestEvent => cryEvents.firstOrNull;
+  bool get isConnected => _adapter.connectedIdentifier != null;
+  Device? get connectedDevice => savedDevices
+      .where((device) => device.bleIdentifier == _adapter.connectedIdentifier)
+      .firstOrNull;
 
   @override
   void dispose() {
-    _deviceViewModel.removeListener(_forwardChange);
-    _wifiViewModel.removeListener(_forwardChange);
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
     super.dispose();
   }
 }

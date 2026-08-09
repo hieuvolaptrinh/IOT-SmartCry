@@ -1,44 +1,70 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_dependencies.dart';
 import 'config/app_config.dart';
 import 'theme/app_theme.dart';
-import 'viewmodels/device_viewmodel.dart';
-import 'viewmodels/home_viewmodel.dart';
-import 'viewmodels/wifi_config_viewmodel.dart';
 import 'ui/pages/main_shell.dart';
+import 'viewmodels/children_viewmodel.dart';
+import 'viewmodels/configuration_viewmodel.dart';
+import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/monitoring_viewmodel.dart';
+import 'viewmodels/navigation_viewmodel.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const Esp32SetupBootstrap());
+  final dependencies = await AppDependencies.create();
+  runApp(BabyCryBootstrap(dependencies: dependencies));
 }
 
-class Esp32SetupBootstrap extends StatelessWidget {
-  const Esp32SetupBootstrap({super.key});
+class BabyCryBootstrap extends StatelessWidget {
+  const BabyCryBootstrap({required this.dependencies, super.key});
+
+  final AppDependencies dependencies;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => DeviceViewModel()),
-        ChangeNotifierProvider(
-          create: (context) =>
-              WifiConfigViewModel(context.read<DeviceViewModel>()),
+        ChangeNotifierProvider<NavigationViewModel>.value(
+          value: dependencies.navigation,
         ),
         ChangeNotifierProvider(
-          create: (context) => HomeViewModel(
-            context.read<DeviceViewModel>(),
-            context.read<WifiConfigViewModel>(),
+          create: (_) => HomeViewModel(
+            dependencies.children,
+            dependencies.devices,
+            dependencies.events,
+            dependencies.adapter,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MonitoringViewModel(
+            dependencies.events,
+            dependencies.devices,
+            dependencies.settings,
+            dependencies.adapter,
+            dependencies.notifications,
+            dependencies.children,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              ChildrenViewModel(dependencies.children, dependencies.events),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ConfigurationViewModel(
+            dependencies.devices,
+            dependencies.adapter,
           ),
         ),
       ],
-      child: const Esp32SetupApp(),
+      child: const BabyCryApp(),
     );
   }
 }
 
-class Esp32SetupApp extends StatelessWidget {
-  const Esp32SetupApp({super.key});
+class BabyCryApp extends StatelessWidget {
+  const BabyCryApp({super.key});
 
   @override
   Widget build(BuildContext context) {

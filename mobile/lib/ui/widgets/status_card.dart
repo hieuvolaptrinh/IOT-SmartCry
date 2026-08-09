@@ -72,10 +72,7 @@ class StatusCard extends StatelessWidget {
               ?trailing,
             ],
           ),
-          if (child != null) ...[
-            const SizedBox(height: 18),
-            child!,
-          ],
+          if (child != null) ...[const SizedBox(height: 18), child!],
         ],
       ),
     );

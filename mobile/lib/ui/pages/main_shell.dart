@@ -1,39 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
-import 'device_page.dart';
+import '../../viewmodels/home_viewmodel.dart';
+import '../../viewmodels/navigation_viewmodel.dart';
+import 'children_page.dart';
+import 'configuration_page.dart';
 import 'home_page.dart';
-import 'wifi_config_page.dart';
+import 'monitoring_page.dart';
 
-class MainShell extends StatefulWidget {
+class MainShell extends StatelessWidget {
   const MainShell({super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
-  int _currentIndex = 0;
-
-  void _navigateTo(int index) => setState(() => _currentIndex = index);
-
-  @override
   Widget build(BuildContext context) {
+    final navigation = context.watch<NavigationViewModel>();
+    final unread = context.select<HomeViewModel, int>((vm) => vm.unreadCount);
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          HomePage(onNavigate: _navigateTo),
-          const DevicePage(),
-          const WifiConfigPage(),
+        index: navigation.index,
+        children: const [
+          HomePage(),
+          MonitoringPage(),
+          ChildrenPage(),
+          ConfigurationPage(),
         ],
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96),
+            color: Colors.white.withValues(alpha: 0.97),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.border),
             boxShadow: const [
@@ -51,25 +49,47 @@ class _MainShellState extends State<MainShell> {
               elevation: 0,
               backgroundColor: Colors.transparent,
               indicatorColor: AppColors.primarySoft,
-              selectedIndex: _currentIndex,
-              onDestinationSelected: _navigateTo,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_rounded),
-                  selectedIcon: Icon(Icons.home_rounded, color: AppColors.primary),
+              selectedIndex: navigation.index,
+              onDestinationSelected: navigation.goTo,
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(
+                    Icons.home_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'Trang chủ',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.bluetooth_rounded),
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: const Icon(Icons.monitor_heart_outlined),
+                  ),
+                  selectedIcon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: const Icon(
+                      Icons.monitor_heart_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  label: 'Theo dõi',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.child_care_outlined),
                   selectedIcon: Icon(
-                    Icons.bluetooth_rounded,
+                    Icons.child_care_rounded,
                     color: AppColors.primary,
                   ),
-                  label: 'Thiết bị',
+                  label: 'Trẻ',
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.wifi_rounded),
-                  selectedIcon: Icon(Icons.wifi_rounded, color: AppColors.primary),
+                const NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(
+                    Icons.settings_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'Cấu hình',
                 ),
               ],
