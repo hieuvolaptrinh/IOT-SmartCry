@@ -1,3 +1,9 @@
+
+
+
+
+
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -6,8 +12,8 @@ plugins {
 }
 
 android {
-    namespace = "com.example.tu_vi_viet"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.example.esp32_setup"
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -15,17 +21,21 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
+    packaging {
+        jniLibs.pickFirsts.add("**/libonnxruntime.so")
+        jniLibs.pickFirsts.add("**/libc++_shared.so")
     }
 
+    kotlinOptions { jvmTarget = JavaVersion.VERSION_17.toString() }
+
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.tu_vi_viet"
+        // TODO: Specify your own unique Application ID
+        // (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.example.esp32_setup"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -39,6 +49,6 @@ android {
     }
 }
 
-flutter {
-    source = "../.."
+flutter { 
+    source = "../.." 
 }
