@@ -18,10 +18,10 @@
     "non_cry",
     "cry"
   ],
-  "threshold": 0.815,
+  "threshold": 0.26999999999999996,
   "input_quantization": [
-    0.04698575660586357,
-    -16
+    0.04330065846443176,
+    -27
   ],
   "output_quantization": [
     0.00390625,
