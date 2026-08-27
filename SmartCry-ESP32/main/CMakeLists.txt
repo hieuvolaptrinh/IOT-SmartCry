@@ -6,6 +6,7 @@ idf_component_register(
         "mfcc.cpp"
         "inference.cpp"
         "alarm.cpp"
+        "battery.cpp"
 
     INCLUDE_DIRS "."
 

@@ -7,8 +7,20 @@
 extern "C" {
 #endif
 
+typedef enum {
+	EMOTION_UNKNOWN = -1,
+	EMOTION_BELLY_PAIN = 0,
+	EMOTION_BURPING,
+	EMOTION_COLD_HOT,
+	EMOTION_DISCOMFORT,
+	EMOTION_HUNGRY,
+	EMOTION_OTHER,
+	EMOTION_TIRED,
+} emotion_state_t;
+
 bool inference_init(void);
-bool inference_run(const int16_t *audio, uint32_t samples);
+bool inference_run(const int16_t *audio, uint32_t samples,
+				   emotion_state_t *state);
 
 #ifdef __cplusplus
 }

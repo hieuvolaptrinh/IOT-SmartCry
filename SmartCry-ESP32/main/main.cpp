@@ -8,6 +8,8 @@ extern "C"
 }
 
 #include "inference.h"
+#include "alarm.h"
+#include "battery.h"
 
 extern "C" void app_main(void)
 {
@@ -36,8 +38,27 @@ extern "C" void app_main(void)
         }
     }
 
+    // Connect audio_play_pcm callback to MAX98357A I2S transmit channel
+    if (!alarm_init(audio_play_pcm, nullptr))
+    {
+        printf("Alarm Init Failed!\n");
+
+        while(1)
+        {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+    }
+
+    // Initialize battery monitoring (ADC1, auto low-battery speaker alarm)
+    if (!battery_init(nullptr))
+    {
+        printf("Battery Init Failed! (Continuing without battery monitoring)\n");
+    }
+
     printf("Audio Init Success!\n");
     printf("Inference Init Success!\n");
+    printf("Alarm Init Success! (Hardware MAX98357A)\n");
+    printf("Battery Monitor Active: %lu mV (%u%%)\n", battery_get_voltage_mv(), battery_get_percentage());
 
     int16_t audio_buffer[512];
 
@@ -47,7 +68,13 @@ extern "C" void app_main(void)
 
         if (result)
         {
-            inference_run(audio_buffer, 512);
+            emotion_state_t state = EMOTION_UNKNOWN;
+            if (inference_run(audio_buffer, 512, &state))
+            {
+                const alarm_type_t state_alarm = static_cast<alarm_type_t>(
+                    ALARM_BELLY_PAIN + static_cast<int>(state));
+                alarm_trigger(state_alarm);
+            }
         }
         else
         {

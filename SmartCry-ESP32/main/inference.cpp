@@ -99,7 +99,7 @@ bool run_cry_detector(const int16_t *audio)
     return is_cry;
 }
 
-bool run_emotion_classifier()
+bool run_emotion_classifier(emotion_state_t *state)
 {
     if (!mfcc_compute(g_audio_window, g_feature_buffer)) {
         ESP_LOGE(TAG, "Log-mel extraction failed");
@@ -136,6 +136,9 @@ bool run_emotion_classifier()
     const float confidence = 1.0f / probability_sum;
     ESP_LOGI(TAG, "Baby state: %s (%.1f%%)",
              kLabels[best], confidence * 100.0f);
+    if (state != nullptr) {
+        *state = static_cast<emotion_state_t>(best);
+    }
     return true;
 }
 }  // namespace
@@ -251,10 +254,15 @@ bool inference_init(void)
     return true;
 }
 
-bool inference_run(const int16_t *audio, uint32_t samples)
+bool inference_run(const int16_t *audio, uint32_t samples,
+                   emotion_state_t *state)
 {
     if (!g_ready || !audio || samples == 0) {
         return false;
+    }
+
+    if (state != nullptr) {
+        *state = EMOTION_UNKNOWN;
     }
 
     size_t consumed = 0;
@@ -282,7 +290,7 @@ bool inference_run(const int16_t *audio, uint32_t samples)
             if (g_cry_windows >= kMinimumCryWindows) {
                 ESP_LOGI(TAG, "Cry confirmed in %d/5 windows; classifying state",
                          g_cry_windows);
-                classified = run_emotion_classifier();
+                classified = run_emotion_classifier(state);
             } else {
                 ESP_LOGI(TAG, "Background noise: only %d/5 cry windows; ignored",
                          g_cry_windows);
