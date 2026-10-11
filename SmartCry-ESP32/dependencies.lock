@@ -10,23 +10,37 @@ dependencies:
       type: service
     version: 1.8.2
   espressif/esp-nn:
-    component_hash: e98a7dd3dfde460b1b4ca982e2ebae0b4831719a8e4659d19c145943deaf682b
+    component_hash: 3b3411b0e4ad1717a72870fde9f9b67cef6f3f97491cc64fcfc1910a8fd8a246
     dependencies:
     - name: idf
       require: private
-      version: '>=4.2'
+      version: '>=5.1'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.4.1
+  espressif/esp-tflite-micro:
+    component_hash: bdb2625ed976d5b861177cdc295abc6738724f84f4c7c60fc58c721d2b30bed6
+    dependencies:
+    - name: espressif/esp-nn
+      registry_url: https://components.espressif.com
+      require: private
+      version: '>=1.3.0'
+    - name: idf
+      require: private
+      version: '>=5.1'
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 1.2.3
+    version: 1.4.1
   idf:
     source:
       type: idf
-    version: 5.5.4
+    version: 5.5.5
 direct_dependencies:
 - espressif/esp-dsp
-- espressif/esp-nn
+- espressif/esp-tflite-micro
 - idf
-manifest_hash: a4324530b9f4f7ffec826184cca4b186d263cdebc208bddb166417e836cd08bc
+manifest_hash: 6f22e79f8273b377457e420fd755624d1ffb18d5fc3e69a0b171398c52b68ef7
 target: esp32s3
 version: 2.0.0

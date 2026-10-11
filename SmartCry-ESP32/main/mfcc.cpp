@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "esp_log.h"
+#include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -163,8 +164,8 @@ extern "C" bool mfcc_compute(const int16_t *audio, float *output)
     // This model was trained with librosa's default n_mels, not 64.
 
     for (int frame = 0; frame < kNumFrames; ++frame) {
-        if ((frame & 7) == 0) {
-            taskYIELD();
+        if ((frame & 15) == 0) {
+            vTaskDelay(1);
         }
         std::memset(g_fft_imag, 0, sizeof(g_fft_imag));
         const int start = frame * kHopLength - kNfft / 2;
@@ -189,6 +190,9 @@ extern "C" bool mfcc_compute(const int16_t *audio, float *output)
 
     const float floor_db = max_db - kTopDb;
     for (int mfcc = 0; mfcc < kNumMfcc; ++mfcc) {
+        if ((mfcc & 3) == 0) {
+            vTaskDelay(1);
+        }
         const float dct_scale =
             mfcc == 0 ? std::sqrt(1.0f / kNumMelBins)
                       : std::sqrt(2.0f / kNumMelBins);

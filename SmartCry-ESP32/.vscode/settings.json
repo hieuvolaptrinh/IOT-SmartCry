@@ -5,12 +5,18 @@
   "clangd.arguments": [
     "--background-index",
     "--query-driver=**",
-    "--compile-commands-dir=d:\\personal project\\babycry\\SmartCry-ESP32\\build"
+    "--compile-commands-dir=d:\\IOT-SmartCry\\SmartCry-ESP32\\build"
   ],
   "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "terminal.integrated.profiles.windows": {
     "Command Prompt": {
       "path": "C:\\Windows\\System32\\cmd.exe"
     }
-  }
+  },
+  "idf.currentSetup": "D:\\esp\\v5.5.5\\esp-idf",
+  "idf.port": "COM5",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "idf.flashType": "UART"
 }

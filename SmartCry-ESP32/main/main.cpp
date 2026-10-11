@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 extern "C"
 {
@@ -10,13 +11,30 @@ extern "C"
 #include "inference.h"
 #include "alarm.h"
 #include "battery.h"
+#include "wifi_manager.h"
+#include "mqtt_manager.h"
+#include "wifi_config.h"
+
+static void on_wifi_status(bool connected, const char *ip_str)
+{
+    if (connected)
+    {
+        printf("\n>>> [NET] Wi-Fi da ket noi! IP: %s\n", ip_str);
+        // Khoi tao ket noi MQTT Broker Cloud
+        mqtt_manager_init("SmartCry-01", NULL);
+    }
+    else
+    {
+        printf("\n>>> [NET] Wi-Fi mat ket noi!\n");
+    }
+}
 
 extern "C" void app_main(void)
 {
     printf("\n");
-    printf("=========================\n");
-    printf(" SmartCry Starting...\n");
-    printf("=========================\n");
+    printf("=========================================\n");
+    printf("  SmartCry Starting with IoT Cloud...\n");
+    printf("=========================================\n");
 
     if (!audio_init())
     {
@@ -55,12 +73,16 @@ extern "C" void app_main(void)
         printf("Battery Init Failed! (Continuing without battery monitoring)\n");
     }
 
+    // Khoi tao mang Wi-Fi va luu tru NVS (tu dong ket noi neu da co cau hinh)
+    wifi_manager_init(on_wifi_status);
+
     printf("Audio Init Success!\n");
     printf("Inference Init Success!\n");
     printf("Alarm Init Success! (Hardware MAX98357A)\n");
     printf("Battery Monitor Active: %lu mV (%u%%)\n", battery_get_voltage_mv(), battery_get_percentage());
 
     int16_t audio_buffer[512];
+    uint32_t last_status_tick = 0;
 
     while(1)
     {
@@ -71,14 +93,41 @@ extern "C" void app_main(void)
             emotion_state_t state = EMOTION_UNKNOWN;
             if (inference_run(audio_buffer, 512, &state))
             {
+                // 1. Phat chuong bao qua Loa phan cung MAX98357A
                 const alarm_type_t state_alarm = static_cast<alarm_type_t>(
                     ALARM_BELLY_PAIN + static_cast<int>(state));
                 alarm_trigger(state_alarm);
+
+                // 2. Chuyen state thanh ma ly do de gui len App
+                const char *reason_str = "other";
+                switch (state)
+                {
+                    case EMOTION_BELLY_PAIN: reason_str = "belly_pain"; break;
+                    case EMOTION_BURPING:    reason_str = "burping"; break;
+                    case EMOTION_COLD_HOT:   reason_str = "cold_hot"; break;
+                    case EMOTION_DISCOMFORT: reason_str = "discomfort"; break;
+                    case EMOTION_HUNGRY:     reason_str = "hungry"; break;
+                    case EMOTION_TIRED:      reason_str = "tired"; break;
+                    default:                 reason_str = "other"; break;
+                }
+
+                // 3. Ban su kien thoi gian thuc qua MQTT Cloud cho Mobile App
+                mqtt_manager_publish_cry_event(reason_str, 0.88f,
+                                               battery_get_voltage_mv(),
+                                               battery_get_percentage());
             }
         }
         else
         {
             printf("Audio read failed\n");
+        }
+
+        // Gui heartbeat trang thai pin len Cloud moi 30 giay
+        uint32_t current_tick = xTaskGetTickCount();
+        if ((current_tick - last_status_tick) > pdMS_TO_TICKS(30000))
+        {
+            last_status_tick = current_tick;
+            mqtt_manager_publish_status(battery_get_voltage_mv(), battery_get_percentage());
         }
 
         // audio_read() already blocks until a DMA buffer is available.
