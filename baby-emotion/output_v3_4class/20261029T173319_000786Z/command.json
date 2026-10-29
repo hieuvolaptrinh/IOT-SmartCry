@@ -1,0 +1,29 @@
+{
+  "data_dir": "D:\\IT\\IOT-SmartCry\\baby-emotion\\dataset",
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class",
+  "features": [
+    "mfcc",
+    "logmel"
+  ],
+  "epochs": 80,
+  "batch_size": 32,
+  "min_epochs": 20,
+  "patience": 15,
+  "learning_rate": 0.0005,
+  "seed": 42,
+  "split_seed": 42,
+  "split_manifest": null,
+  "source_groups": null,
+  "bootstrap_draws": 1000,
+  "teacher": false,
+  "distill": false,
+  "teacher_head_epochs": 20,
+  "teacher_finetune_epochs": 20,
+  "tensorboard": false,
+  "cpu": false,
+  "quick": false,
+  "audit_only": false,
+  "no_zip": false,
+  "log_level": "INFO",
+  "run_dir": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173319_000786Z"
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "architecture": "DS-CNN",
+  "classes": [
+    "belly_pain",
+    "hungry",
+    "lonely_scared",
+    "tired_discomfort"
+  ],
+  "class_to_index": {
+    "belly_pain": 0,
+    "hungry": 1,
+    "lonely_scared": 2,
+    "tired_discomfort": 3
+  },
+  "feature": "mfcc",
+  "sample_rate": 16000,
+  "mono": true,
+  "duration_seconds": 5,
+  "n_samples": 80000,
+  "crop": "center for evaluation; random for train",
+  "short_audio_padding": "right zero",
+  "pcm_scale": 32768.0,
+  "n_fft": 1024,
+  "win_length": 1024,
+  "hop_length": 256,
+  "window": "periodic Hann",
+  "center": false,
+  "n_mels": 128,
+  "fmin": 0.0,
+  "fmax": 8000.0,
+  "mel_scale": "slaney",
+  "mel_norm": "slaney",
+  "power": 2.0,
+  "db_ref": 1.0,
+  "db_amin": 1e-10,
+  "db_top": 80.0,
+  "n_mfcc": 20,
+  "dct_type": 2,
+  "dct_norm": "ortho",
+  "normalization_epsilon": 1e-06,
+  "normalization": "per-coefficient per-example z-score",
+  "train_statistics": {
+    "mean": 0.0,
+    "std": 1.0
+  },
+  "input_layout": "batch,coefficient_or_mel,frame,channel",
+  "input_shape": [
+    20,
+    309,
+    1
+  ],
+  "output": "logits; dequantize then softmax/argmax",
+  "input_quantization": [
+    0.05590319260954857,
+    -6
+  ],
+  "output_quantization": [
+    0.012773926369845867,
+    -8
+  ],
+  "int8_bytes": 15544,
+  "selected_candidate": "student_mfcc_hard",
+  "split_sha256": "7cd69cb8ae78659a8fbecce2eba51d6cdf90b0bc21f3f7f012b685ca56c37473"
+}

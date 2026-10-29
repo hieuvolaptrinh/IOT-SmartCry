@@ -1,0 +1,118 @@
+[
+  {
+    "name": "student_mfcc_hard",
+    "feature": "mfcc",
+    "distillation": false,
+    "path": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\student_mfcc_hard.keras",
+    "best_epoch": 32,
+    "params": 4444,
+    "validation": {
+      "accuracy": 0.5806451612903226,
+      "balanced_accuracy": 0.4271561771561772,
+      "macro_f1": 0.4500158691335162,
+      "weighted_f1": 0.6006956400694542,
+      "hard_ce": 1.1787867546081543,
+      "recall_per_class": {
+        "belly_pain": 0.5,
+        "hungry": 0.7051282051282052,
+        "lonely_scared": 0.2727272727272727,
+        "tired_discomfort": 0.23076923076923078
+      },
+      "prediction_counts": {
+        "belly_pain": 12,
+        "hungry": 78,
+        "lonely_scared": 10,
+        "tired_discomfort": 24
+      },
+      "predicted_classes": 4,
+      "confusion_matrix": [
+        [
+          11,
+          8,
+          1,
+          2
+        ],
+        [
+          0,
+          55,
+          5,
+          18
+        ],
+        [
+          0,
+          7,
+          3,
+          1
+        ],
+        [
+          1,
+          8,
+          1,
+          3
+        ]
+      ]
+    },
+    "validation_accepted": true,
+    "acceptance_reasons": []
+  },
+  {
+    "name": "student_logmel_hard",
+    "feature": "logmel",
+    "distillation": false,
+    "path": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\student_logmel_hard.keras",
+    "best_epoch": 13,
+    "params": 4444,
+    "validation": {
+      "accuracy": 0.6290322580645161,
+      "balanced_accuracy": 0.289044289044289,
+      "macro_f1": 0.2585858585858586,
+      "weighted_f1": 0.5065493646138807,
+      "hard_ce": 1.326788306236267,
+      "recall_per_class": {
+        "belly_pain": 0.0,
+        "hungry": 0.9743589743589743,
+        "lonely_scared": 0.18181818181818182,
+        "tired_discomfort": 0.0
+      },
+      "prediction_counts": {
+        "belly_pain": 0,
+        "hungry": 120,
+        "lonely_scared": 4,
+        "tired_discomfort": 0
+      },
+      "predicted_classes": 2,
+      "confusion_matrix": [
+        [
+          0,
+          22,
+          0,
+          0
+        ],
+        [
+          0,
+          76,
+          2,
+          0
+        ],
+        [
+          0,
+          9,
+          2,
+          0
+        ],
+        [
+          0,
+          13,
+          0,
+          0
+        ]
+      ]
+    },
+    "validation_accepted": false,
+    "acceptance_reasons": [
+      "Not all four classes predicted on validation",
+      "Validation macro-F1 below acceptance threshold",
+      "At least one class has inadequate validation recall"
+    ]
+  }
+]

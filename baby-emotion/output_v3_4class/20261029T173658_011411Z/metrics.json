@@ -1,0 +1,556 @@
+{
+  "schema_version": 3,
+  "created_utc": "2026-10-29T17:42:25.726854+00:00",
+  "classes": [
+    "belly_pain",
+    "hungry",
+    "lonely_scared",
+    "tired_discomfort"
+  ],
+  "selected": {
+    "name": "student_mfcc_hard",
+    "feature": "mfcc",
+    "distillation": false,
+    "path": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\student_mfcc_hard.keras",
+    "best_epoch": 32,
+    "params": 4444,
+    "validation": {
+      "accuracy": 0.5806451612903226,
+      "balanced_accuracy": 0.4271561771561772,
+      "macro_f1": 0.4500158691335162,
+      "weighted_f1": 0.6006956400694542,
+      "hard_ce": 1.1787867546081543,
+      "recall_per_class": {
+        "belly_pain": 0.5,
+        "hungry": 0.7051282051282052,
+        "lonely_scared": 0.2727272727272727,
+        "tired_discomfort": 0.23076923076923078
+      },
+      "prediction_counts": {
+        "belly_pain": 12,
+        "hungry": 78,
+        "lonely_scared": 10,
+        "tired_discomfort": 24
+      },
+      "predicted_classes": 4,
+      "confusion_matrix": [
+        [
+          11,
+          8,
+          1,
+          2
+        ],
+        [
+          0,
+          55,
+          5,
+          18
+        ],
+        [
+          0,
+          7,
+          3,
+          1
+        ],
+        [
+          1,
+          8,
+          1,
+          3
+        ]
+      ]
+    },
+    "validation_accepted": true,
+    "acceptance_reasons": []
+  },
+  "validation_candidates": [
+    {
+      "name": "student_mfcc_hard",
+      "feature": "mfcc",
+      "distillation": false,
+      "path": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\student_mfcc_hard.keras",
+      "best_epoch": 32,
+      "params": 4444,
+      "validation": {
+        "accuracy": 0.5806451612903226,
+        "balanced_accuracy": 0.4271561771561772,
+        "macro_f1": 0.4500158691335162,
+        "weighted_f1": 0.6006956400694542,
+        "hard_ce": 1.1787867546081543,
+        "recall_per_class": {
+          "belly_pain": 0.5,
+          "hungry": 0.7051282051282052,
+          "lonely_scared": 0.2727272727272727,
+          "tired_discomfort": 0.23076923076923078
+        },
+        "prediction_counts": {
+          "belly_pain": 12,
+          "hungry": 78,
+          "lonely_scared": 10,
+          "tired_discomfort": 24
+        },
+        "predicted_classes": 4,
+        "confusion_matrix": [
+          [
+            11,
+            8,
+            1,
+            2
+          ],
+          [
+            0,
+            55,
+            5,
+            18
+          ],
+          [
+            0,
+            7,
+            3,
+            1
+          ],
+          [
+            1,
+            8,
+            1,
+            3
+          ]
+        ]
+      },
+      "validation_accepted": true,
+      "acceptance_reasons": []
+    },
+    {
+      "name": "student_logmel_hard",
+      "feature": "logmel",
+      "distillation": false,
+      "path": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\student_logmel_hard.keras",
+      "best_epoch": 13,
+      "params": 4444,
+      "validation": {
+        "accuracy": 0.6290322580645161,
+        "balanced_accuracy": 0.289044289044289,
+        "macro_f1": 0.2585858585858586,
+        "weighted_f1": 0.5065493646138807,
+        "hard_ce": 1.326788306236267,
+        "recall_per_class": {
+          "belly_pain": 0.0,
+          "hungry": 0.9743589743589743,
+          "lonely_scared": 0.18181818181818182,
+          "tired_discomfort": 0.0
+        },
+        "prediction_counts": {
+          "belly_pain": 0,
+          "hungry": 120,
+          "lonely_scared": 4,
+          "tired_discomfort": 0
+        },
+        "predicted_classes": 2,
+        "confusion_matrix": [
+          [
+            0,
+            22,
+            0,
+            0
+          ],
+          [
+            0,
+            76,
+            2,
+            0
+          ],
+          [
+            0,
+            9,
+            2,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0
+          ]
+        ]
+      },
+      "validation_accepted": false,
+      "acceptance_reasons": [
+        "Not all four classes predicted on validation",
+        "Validation macro-F1 below acceptance threshold",
+        "At least one class has inadequate validation recall"
+      ]
+    }
+  ],
+  "validation_only_acceptance": true,
+  "test_usage": "final reporting only",
+  "data": {
+    "raw": 1593,
+    "clean": 619,
+    "split_counts": {
+      "train": 370,
+      "test": 125,
+      "validation": 124
+    },
+    "split_sha256": "7cd69cb8ae78659a8fbecce2eba51d6cdf90b0bc21f3f7f012b685ca56c37473"
+  },
+  "test": {
+    "majority_only": {
+      "accuracy": 0.632,
+      "balanced_accuracy": 0.25,
+      "macro_f1": 0.19362745098039216,
+      "weighted_f1": 0.48949019607843136,
+      "hard_ce": 1.1116683806286793,
+      "recall_per_class": {
+        "belly_pain": 0.0,
+        "hungry": 1.0,
+        "lonely_scared": 0.0,
+        "tired_discomfort": 0.0
+      },
+      "prediction_counts": {
+        "belly_pain": 0,
+        "hungry": 125,
+        "lonely_scared": 0,
+        "tired_discomfort": 0
+      },
+      "predicted_classes": 1,
+      "confusion_matrix": [
+        [
+          0,
+          19,
+          0,
+          0
+        ],
+        [
+          0,
+          79,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          21,
+          0,
+          0
+        ]
+      ]
+    },
+    "student_keras": {
+      "accuracy": 0.632,
+      "balanced_accuracy": 0.4908434059833128,
+      "macro_f1": 0.5036917829877581,
+      "weighted_f1": 0.6380647422866693,
+      "hard_ce": 1.0631966590881348,
+      "recall_per_class": {
+        "belly_pain": 0.7894736842105263,
+        "hungry": 0.7215189873417721,
+        "lonely_scared": 0.16666666666666666,
+        "tired_discomfort": 0.2857142857142857
+      },
+      "prediction_counts": {
+        "belly_pain": 17,
+        "hungry": 78,
+        "lonely_scared": 4,
+        "tired_discomfort": 26
+      },
+      "predicted_classes": 4,
+      "confusion_matrix": [
+        [
+          15,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          57,
+          2,
+          19
+        ],
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          1,
+          13,
+          1,
+          6
+        ]
+      ],
+      "classification_report": {
+        "belly_pain": {
+          "precision": 0.8823529411764706,
+          "recall": 0.7894736842105263,
+          "f1-score": 0.8333333333333334,
+          "support": 19.0
+        },
+        "hungry": {
+          "precision": 0.7307692307692307,
+          "recall": 0.7215189873417721,
+          "f1-score": 0.7261146496815286,
+          "support": 79.0
+        },
+        "lonely_scared": {
+          "precision": 0.25,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.2,
+          "support": 6.0
+        },
+        "tired_discomfort": {
+          "precision": 0.23076923076923078,
+          "recall": 0.2857142857142857,
+          "f1-score": 0.2553191489361702,
+          "support": 21.0
+        },
+        "accuracy": 0.632,
+        "macro avg": {
+          "precision": 0.5234728506787331,
+          "recall": 0.4908434059833128,
+          "f1-score": 0.5036917829877581,
+          "support": 125.0
+        },
+        "weighted avg": {
+          "precision": 0.6467330316742081,
+          "recall": 0.632,
+          "f1-score": 0.6380647422866693,
+          "support": 125.0
+        }
+      },
+      "group_bootstrap": {
+        "requested_draws": 1000,
+        "valid_draws": 990,
+        "conditioning": "all four labels present",
+        "intervals_95": {
+          "macro_f1": [
+            0.4017319583399088,
+            0.6123895007812691
+          ],
+          "balanced_accuracy": [
+            0.38508423983337575,
+            0.6197519188596491
+          ],
+          "accuracy": [
+            0.521570728720147,
+            0.7372432883830261
+          ]
+        }
+      }
+    },
+    "student_tflite_float32": {
+      "accuracy": 0.632,
+      "balanced_accuracy": 0.4908434059833128,
+      "macro_f1": 0.5036917829877581,
+      "weighted_f1": 0.6380647422866693,
+      "hard_ce": 1.0631966590881348,
+      "recall_per_class": {
+        "belly_pain": 0.7894736842105263,
+        "hungry": 0.7215189873417721,
+        "lonely_scared": 0.16666666666666666,
+        "tired_discomfort": 0.2857142857142857
+      },
+      "prediction_counts": {
+        "belly_pain": 17,
+        "hungry": 78,
+        "lonely_scared": 4,
+        "tired_discomfort": 26
+      },
+      "predicted_classes": 4,
+      "confusion_matrix": [
+        [
+          15,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          57,
+          2,
+          19
+        ],
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          1,
+          13,
+          1,
+          6
+        ]
+      ],
+      "classification_report": {
+        "belly_pain": {
+          "precision": 0.8823529411764706,
+          "recall": 0.7894736842105263,
+          "f1-score": 0.8333333333333334,
+          "support": 19.0
+        },
+        "hungry": {
+          "precision": 0.7307692307692307,
+          "recall": 0.7215189873417721,
+          "f1-score": 0.7261146496815286,
+          "support": 79.0
+        },
+        "lonely_scared": {
+          "precision": 0.25,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.2,
+          "support": 6.0
+        },
+        "tired_discomfort": {
+          "precision": 0.23076923076923078,
+          "recall": 0.2857142857142857,
+          "f1-score": 0.2553191489361702,
+          "support": 21.0
+        },
+        "accuracy": 0.632,
+        "macro avg": {
+          "precision": 0.5234728506787331,
+          "recall": 0.4908434059833128,
+          "f1-score": 0.5036917829877581,
+          "support": 125.0
+        },
+        "weighted avg": {
+          "precision": 0.6467330316742081,
+          "recall": 0.632,
+          "f1-score": 0.6380647422866693,
+          "support": 125.0
+        }
+      },
+      "group_bootstrap": {
+        "requested_draws": 1000,
+        "valid_draws": 990,
+        "conditioning": "all four labels present",
+        "intervals_95": {
+          "macro_f1": [
+            0.4017319583399088,
+            0.6123895007812691
+          ],
+          "balanced_accuracy": [
+            0.38508423983337575,
+            0.6197519188596491
+          ],
+          "accuracy": [
+            0.521570728720147,
+            0.7372432883830261
+          ]
+        }
+      }
+    },
+    "student_int8": {
+      "accuracy": 0.64,
+      "balanced_accuracy": 0.4940079629453381,
+      "macro_f1": 0.5070950284351495,
+      "weighted_f1": 0.6440927536231884,
+      "hard_ce": 1.064673662185669,
+      "recall_per_class": {
+        "belly_pain": 0.7894736842105263,
+        "hungry": 0.7341772151898734,
+        "lonely_scared": 0.16666666666666666,
+        "tired_discomfort": 0.2857142857142857
+      },
+      "prediction_counts": {
+        "belly_pain": 17,
+        "hungry": 79,
+        "lonely_scared": 4,
+        "tired_discomfort": 25
+      },
+      "predicted_classes": 4,
+      "confusion_matrix": [
+        [
+          15,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          58,
+          2,
+          18
+        ],
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          1,
+          13,
+          1,
+          6
+        ]
+      ],
+      "classification_report": {
+        "belly_pain": {
+          "precision": 0.8823529411764706,
+          "recall": 0.7894736842105263,
+          "f1-score": 0.8333333333333334,
+          "support": 19.0
+        },
+        "hungry": {
+          "precision": 0.7341772151898734,
+          "recall": 0.7341772151898734,
+          "f1-score": 0.7341772151898734,
+          "support": 79.0
+        },
+        "lonely_scared": {
+          "precision": 0.25,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.2,
+          "support": 6.0
+        },
+        "tired_discomfort": {
+          "precision": 0.24,
+          "recall": 0.2857142857142857,
+          "f1-score": 0.2608695652173913,
+          "support": 21.0
+        },
+        "accuracy": 0.64,
+        "macro avg": {
+          "precision": 0.526632539091586,
+          "recall": 0.4940079629453381,
+          "f1-score": 0.5070950284351495,
+          "support": 125.0
+        },
+        "weighted avg": {
+          "precision": 0.6504376470588236,
+          "recall": 0.64,
+          "f1-score": 0.6440927536231884,
+          "support": 125.0
+        }
+      },
+      "group_bootstrap": {
+        "requested_draws": 1000,
+        "valid_draws": 990,
+        "conditioning": "all four labels present",
+        "intervals_95": {
+          "macro_f1": [
+            0.40653548486634916,
+            0.6129582755130323
+          ],
+          "balanced_accuracy": [
+            0.39178324878595777,
+            0.6197519188596491
+          ],
+          "accuracy": [
+            0.5431742815033161,
+            0.7373116760828625
+          ]
+        }
+      }
+    }
+  }
+}

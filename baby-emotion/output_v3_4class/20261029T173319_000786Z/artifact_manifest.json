@@ -1,0 +1,14 @@
+{
+  "command.json": {
+    "bytes": 741,
+    "sha256": "eb0948819d685537ecd477be6223f0fe07973c3c0deb4155cb1fa282d85a139c"
+  },
+  "summary.json": {
+    "bytes": 234,
+    "sha256": "44bf291ee169e01eb9fc1fe4af703a04c7b49e6665ee714a5995afe142593a2e"
+  },
+  "train.log": {
+    "bytes": 840,
+    "sha256": "304a60df34143eedb7c28f010e080c12ee7d7a10b0f349ebec4a0673e6832440"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "belly_pain": {
+    "average_precision": 0.8683486696171763,
+    "roc_auc": 0.9324726911618669,
+    "support": 19
+  },
+  "hungry": {
+    "average_precision": 0.7175843201347812,
+    "roc_auc": 0.6640066042927903,
+    "support": 79
+  },
+  "lonely_scared": {
+    "average_precision": 0.155503663003663,
+    "roc_auc": 0.7002801120448179,
+    "support": 6
+  },
+  "tired_discomfort": {
+    "average_precision": 0.2661236154953481,
+    "roc_auc": 0.6245421245421245,
+    "support": 21
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "raw": 1593,
+  "usable": 619,
+  "per_class": {
+    "belly_pain": 99,
+    "hungry": 382,
+    "lonely_scared": 43,
+    "tired_discomfort": 95
+  },
+  "split_counts": {
+    "train": 370,
+    "test": 125,
+    "validation": 124
+  },
+  "split_sha256": "7cd69cb8ae78659a8fbecce2eba51d6cdf90b0bc21f3f7f012b685ca56c37473"
+}

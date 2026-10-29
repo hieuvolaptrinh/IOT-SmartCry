@@ -1,0 +1,21 @@
+{
+  "mode": "training",
+  "classes": [
+    "belly_pain",
+    "hungry",
+    "lonely_scared",
+    "tired_discomfort"
+  ],
+  "data_files": 619,
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z",
+  "selected_candidate": "student_mfcc_hard",
+  "selected_feature": "mfcc",
+  "best_epoch": 32,
+  "params": 4444,
+  "validation_macro_f1": 0.4500158691335162,
+  "test_int8_macro_f1": 0.5070950284351495,
+  "validation_accepted": true,
+  "quick_mode": false,
+  "status": "completed",
+  "elapsed_seconds": 331.54
+}

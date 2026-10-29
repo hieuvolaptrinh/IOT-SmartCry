@@ -1,0 +1,5 @@
+class_name,train,validation,test
+belly_pain,58,22,19
+hungry,225,78,79
+lonely_scared,26,11,6
+tired_discomfort,61,13,21

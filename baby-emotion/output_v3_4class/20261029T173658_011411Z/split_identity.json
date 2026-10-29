@@ -1,0 +1,4 @@
+{
+  "sha256": "7cd69cb8ae78659a8fbecce2eba51d6cdf90b0bc21f3f7f012b685ca56c37473",
+  "grouping": "filename heuristic + exact/PCM unions + optional verified overrides"
+}

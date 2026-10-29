@@ -1,0 +1,98 @@
+{
+  "validation_accepted": true,
+  "reasons": [],
+  "hardware_validated": false,
+  "firmware_update_required": true,
+  "validation_float32": {
+    "accuracy": 0.5806451612903226,
+    "balanced_accuracy": 0.4271561771561772,
+    "macro_f1": 0.4500158691335162,
+    "weighted_f1": 0.6006956400694542,
+    "hard_ce": 1.1787867546081543,
+    "recall_per_class": {
+      "belly_pain": 0.5,
+      "hungry": 0.7051282051282052,
+      "lonely_scared": 0.2727272727272727,
+      "tired_discomfort": 0.23076923076923078
+    },
+    "prediction_counts": {
+      "belly_pain": 12,
+      "hungry": 78,
+      "lonely_scared": 10,
+      "tired_discomfort": 24
+    },
+    "predicted_classes": 4,
+    "confusion_matrix": [
+      [
+        11,
+        8,
+        1,
+        2
+      ],
+      [
+        0,
+        55,
+        5,
+        18
+      ],
+      [
+        0,
+        7,
+        3,
+        1
+      ],
+      [
+        1,
+        8,
+        1,
+        3
+      ]
+    ]
+  },
+  "validation_int8": {
+    "accuracy": 0.5806451612903226,
+    "balanced_accuracy": 0.4271561771561772,
+    "macro_f1": 0.4500158691335162,
+    "weighted_f1": 0.6006956400694542,
+    "hard_ce": 1.1801151037216187,
+    "recall_per_class": {
+      "belly_pain": 0.5,
+      "hungry": 0.7051282051282052,
+      "lonely_scared": 0.2727272727272727,
+      "tired_discomfort": 0.23076923076923078
+    },
+    "prediction_counts": {
+      "belly_pain": 12,
+      "hungry": 78,
+      "lonely_scared": 10,
+      "tired_discomfort": 24
+    },
+    "predicted_classes": 4,
+    "confusion_matrix": [
+      [
+        11,
+        8,
+        1,
+        2
+      ],
+      [
+        0,
+        55,
+        5,
+        18
+      ],
+      [
+        0,
+        7,
+        3,
+        1
+      ],
+      [
+        1,
+        8,
+        1,
+        3
+      ]
+    ]
+  }
+}

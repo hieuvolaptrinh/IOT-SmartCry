@@ -1,0 +1,3 @@
+name,feature,distillation,params,best_epoch,validation_macro_f1,validation_hard_ce,validation_accepted
+student_mfcc_hard,mfcc,False,4444,32,0.4500158691335162,1.1787867546081543,True
+student_logmel_hard,logmel,False,4444,13,0.2585858585858586,1.326788306236267,False

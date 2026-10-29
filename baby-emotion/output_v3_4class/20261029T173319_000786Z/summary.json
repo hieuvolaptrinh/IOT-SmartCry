@@ -1,0 +1,7 @@
+{
+  "mode": "training",
+  "status": "failed",
+  "error": "ModuleNotFoundError: No module named 'numpy'",
+  "elapsed_seconds": 0.0,
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173319_000786Z"
+}
