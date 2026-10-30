@@ -1,0 +1,44 @@
+{
+  "sample_rate": 16000,
+  "n_fft": 512,
+  "hop": 160,
+  "win": 400,
+  "frames": 98,
+  "tensorflow": "2.18.1",
+  "keras": "3.8.0",
+  "librosa": "0.11.0",
+  "data_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\data",
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_transfer",
+  "features": [
+    "yamnet_logmel"
+  ],
+  "architectures": [
+    "yamnet_prefix4",
+    "yamnet_prefix6"
+  ],
+  "epochs": 60,
+  "batch_size": 32,
+  "min_epochs": 15,
+  "patience": 12,
+  "learning_rate": 0.0005,
+  "duration": 1.0,
+  "min_recall": 0.95,
+  "min_precision": 0.5,
+  "max_fpr": 0.45,
+  "cry_cost": 1.5,
+  "training_seeds": [
+    42
+  ],
+  "dropout": 0.4,
+  "weight_decay": 0.0005,
+  "yamnet_weights": ".venv\\yamnet.h5",
+  "seed": 42,
+  "split_seed": 42,
+  "split_manifest": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v3\\20261030T032635_821074Z\\clean_split_manifest.csv",
+  "source_groups": null,
+  "bootstrap_draws": 1000,
+  "cpu": true,
+  "quick": false,
+  "audit_only": false,
+  "no_zip": false
+}

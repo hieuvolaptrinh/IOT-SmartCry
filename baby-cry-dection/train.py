@@ -58,12 +58,18 @@ def arguments(argv=None):
         description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
     p.add_argument("--data-dir", type=Path, default=here / "data")
-    p.add_argument("--output-dir", type=Path, default=here / "output_v3")
+    p.add_argument("--output-dir", type=Path, default=here / "output_v4_recall")
     p.add_argument(
-        "--features", nargs="+", choices=["mfcc", "logmel"], default=["mfcc", "logmel"]
+        "--features",
+        nargs="+",
+        choices=["mfcc", "logmel", "yamnet_logmel"],
+        default=["mfcc", "logmel"],
     )
     p.add_argument(
-        "--architectures", nargs="+", choices=["ds_cnn", "tiny_cnn"], default=["ds_cnn"]
+        "--architectures",
+        nargs="+",
+        choices=["ds_cnn", "tiny_cnn", "yamnet_prefix4", "yamnet_prefix6"],
+        default=["ds_cnn"],
     )
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--batch-size", type=int, default=32)
@@ -71,9 +77,39 @@ def arguments(argv=None):
     p.add_argument("--patience", type=int, default=12)
     p.add_argument("--learning-rate", type=float, default=5e-4)
     p.add_argument("--duration", type=float, choices=[1.0, 2.0], default=1.0)
-    p.add_argument("--min-recall", type=float, default=0.90)
-    p.add_argument("--min-precision", type=float, default=0.80)
+    p.add_argument("--min-recall", type=float, default=0.95)
+    p.add_argument("--min-precision", type=float, default=0.50)
+    p.add_argument(
+        "--max-fpr",
+        type=float,
+        default=0.45,
+        help="Reject all-positive/high false-alarm operating points",
+    )
+    p.add_argument(
+        "--cry-cost",
+        type=float,
+        default=1.5,
+        help="Explicit false-negative cost on already balanced batches",
+    )
+    p.add_argument(
+        "--training-seeds",
+        nargs="+",
+        type=int,
+        help="Compare initialization seeds using validation only",
+    )
+    p.add_argument("--dropout", type=float, default=0.40)
+    p.add_argument("--weight-decay", type=float, default=5e-4)
+    p.add_argument(
+        "--yamnet-weights",
+        type=Path,
+        help="Official https://storage.googleapis.com/audioset/yamnet.h5",
+    )
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument(
+        "--extra-cry-manifest",
+        type=Path,
+        help="Audited baby-emotion data_manifest.csv; only kept original UUID recordings are used as train-only positives",
+    )
     p.add_argument("--split-seed", type=int, default=42)
     p.add_argument(
         "--split-manifest", type=Path, help="Reuse a v3 clean_split_manifest.csv"
@@ -91,6 +127,26 @@ def arguments(argv=None):
     p.add_argument("--audit-only", action="store_true")
     p.add_argument("--no-zip", action="store_true")
     a = p.parse_args(argv)
+    uses_yamnet = any(name.startswith("yamnet_") for name in a.architectures)
+    if uses_yamnet != (a.features == ["yamnet_logmel"]):
+        p.error(
+            "YAMNet prefixes require --features yamnet_logmel alone; use a separate run"
+        )
+    if uses_yamnet and (not a.yamnet_weights or not a.yamnet_weights.is_file()):
+        p.error("--yamnet-weights must point to the official HDF5 weights")
+    if (
+        not 0 <= a.max_fpr < 1
+        or not 0 <= a.dropout < 1
+        or not a.cry_cost > 0
+        or not 0 <= a.weight_decay < float("inf")
+    ):
+        p.error("Invalid FPR, dropout, positive cost or weight decay")
+    if a.training_seeds is None:
+        a.training_seeds = [a.seed]
+    if len(set(a.training_seeds)) != len(a.training_seeds) or any(
+        s < 0 or s > 2**31 - 21 for s in a.training_seeds
+    ):
+        p.error("Invalid or duplicate training seeds")
     a.epochs = a.epochs if a.epochs is not None else (2 if a.quick else 80)
     a.min_epochs = (
         a.min_epochs
@@ -183,8 +239,18 @@ def run(a, out, log):
     plots = out / "plots"
     plots.mkdir()
     sr, nfft, hop, win = 16000, 512, 320, 480
+    yamnet_frontend = a.features == ["yamnet_logmel"]
+    if yamnet_frontend:
+        hop, win = 160, 400
     samples = int(sr * a.duration)
-    frames = 1 + (samples - nfft) // hop
+    frames = 1 + (samples - (win if yamnet_frontend else nfft)) // hop
+    if yamnet_frontend:
+        yamnet_mel = tf.signal.linear_to_mel_weight_matrix(
+            64, 257, sr, 125.0, 7500.0
+        ).numpy()
+        yamnet_window = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(win) / win)).astype(
+            np.float32
+        )
     expected = set(FOLDERS)
     actual = {
         p.name
@@ -571,6 +637,143 @@ def run(a, out, log):
     if a.audit_only:
         return dict(mode="audit", clean=len(clean), missing_coverage=coverage)
 
+    extra_count = 0
+    if a.extra_cry_manifest:
+        log.info(
+            "Train-only augmentation corpus: audit original cry-reason recordings against the frozen holdouts"
+        )
+        auxiliary = pd.read_csv(a.extra_cry_manifest)
+        if not {"status", "path", "class_name"}.issubset(auxiliary.columns):
+            raise ValueError("Invalid extra-cry manifest")
+        if not set(auxiliary.class_name.unique()) <= {
+            "belly_pain",
+            "hungry",
+            "lonely_scared",
+            "tired_discomfort",
+        }:
+            raise ValueError(
+                "Only the audited four cry-reason groups may supply auxiliary positives"
+            )
+        auxiliary = auxiliary[auxiliary.status.eq("keep")].copy()
+        uuid_pattern = re.compile(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
+        )
+        held = pd.concat([val, test], ignore_index=True)
+        references = []
+        for path in held.path:
+            waveform = decode(path)
+            if len(waveform) > samples:
+                start = (len(waveform) - samples) // 2
+                waveform = waveform[start : start + samples]
+            else:
+                waveform = np.pad(waveform, (0, samples - len(waveform)))
+            ref = waveform[::8].astype(np.float64)
+            ref -= ref.mean()
+            references.append(ref)
+        references = np.stack(references)
+        ref_norm = np.sqrt(np.sum(references**2, axis=1))
+        length = references.shape[1]
+        spectrum_cache = {}
+        seen_raw = set(clean.sha256)
+        seen_pcm = set(clean.pcm_sha256)
+        added = []
+        auxiliary_audit = []
+        for row in tqdm(
+            auxiliary.itertuples(), total=len(auxiliary), desc="Audit extra cries"
+        ):
+            path = Path(row.path)
+            uid = uuid_pattern.search(path.name)
+            info = dict(
+                path=str(path),
+                status="exclude",
+                reason="no_original_uuid",
+                max_holdout_correlation=None,
+            )
+            if uid:
+                try:
+                    raw_hash = digest(path)
+                    y = decode(str(path))
+                    pcm_hash = hashlib.sha256(
+                        np.rint(np.clip(y, -1, 1) * 32767).astype("<i2").tobytes()
+                    ).hexdigest()
+                    if raw_hash in seen_raw or pcm_hash in seen_pcm:
+                        info["reason"] = "duplicate_base_or_auxiliary"
+                    elif np.sqrt(np.mean(y * y)) < 1e-5:
+                        info["reason"] = "near_silent_positive"
+                    else:
+                        down = y[::8].astype(np.float64)
+                        if len(down) < length:
+                            down = np.pad(down, (0, length - len(down)))
+                        fft_size = 1 << (len(down) + length - 2).bit_length()
+                        if fft_size not in spectrum_cache:
+                            spectrum_cache[fft_size] = np.fft.rfft(
+                                references[:, ::-1], n=fft_size, axis=1
+                            )
+                        corr = np.fft.irfft(
+                            spectrum_cache[fft_size]
+                            * np.fft.rfft(down, n=fft_size)[None, :],
+                            n=fft_size,
+                            axis=1,
+                        )[:, length - 1 : len(down)]
+                        sums = np.r_[0.0, np.cumsum(down)]
+                        squares = np.r_[0.0, np.cumsum(down * down)]
+                        variance = np.maximum(
+                            squares[length:]
+                            - squares[:-length]
+                            - (sums[length:] - sums[:-length]) ** 2 / length,
+                            0.0,
+                        )
+                        correlation = np.abs(corr) / np.maximum(
+                            ref_norm[:, None] * np.sqrt(variance)[None, :], 1e-10
+                        )
+                        maximum = float(correlation.max())
+                        info["max_holdout_correlation"] = maximum
+                        if maximum >= 0.98:
+                            info["reason"] = "near_duplicate_frozen_holdout"
+                        else:
+                            seen_raw.add(raw_hash)
+                            seen_pcm.add(pcm_hash)
+                            added.append(
+                                dict(
+                                    path=str(path),
+                                    relative_path="extra_cry/" + path.name,
+                                    folder="extra_cry",
+                                    label=1,
+                                    sha256=raw_hash,
+                                    pcm_sha256=pcm_hash,
+                                    source_group="donatecry_uuid:"
+                                    + uid.group(0).lower(),
+                                    split="train",
+                                    status="keep",
+                                    reason="auxiliary_cry_reason",
+                                )
+                            )
+                            info.update(status="keep", reason="audited_uuid_train_only")
+                except Exception as exc:
+                    info["reason"] = f"{type(exc).__name__}: {exc}"
+            auxiliary_audit.append(info)
+        pd.DataFrame(auxiliary_audit).to_csv(out / "extra_cry_audit.csv", index=False)
+        if not added:
+            raise ValueError(
+                "No eligible auxiliary cry originals after overlap filtering"
+            )
+        extra = pd.DataFrame(added)
+        extra.to_csv(out / "extra_cry_train_manifest.csv", index=False)
+        train = pd.concat([train, extra], ignore_index=True)
+        extra_count = len(extra)
+        log.info(
+            "Added %d original auxiliary cries; base validation/test remain unchanged. Positive domains are sampled 50/50.",
+            extra_count,
+        )
+        summary = json.loads((out / "data_summary.json").read_text())
+        summary.update(
+            extra_train_positive=extra_count,
+            training_total=len(train),
+            auxiliary_manifest_sha256=digest(a.extra_cry_manifest),
+            auxiliary_overlap_check="exact bytes/PCM + 2kHz normalized sliding waveform correlation >= .98; not proof of child independence",
+        )
+        dump(out / "data_summary.json", summary)
+
     def window(path, rng=None):
         y = decode(str(path))
         if len(y) > samples:
@@ -585,6 +788,12 @@ def run(a, out, log):
         return y.astype(np.float32, copy=True)
 
     def feature(y, kind):
+        if kind == "yamnet_logmel":
+            framed = np.lib.stride_tricks.sliding_window_view(y, win)[::hop]
+            magnitude = np.abs(np.fft.rfft(framed * yamnet_window, n=nfft)).astype(
+                np.float32
+            )
+            return np.log(magnitude @ yamnet_mel + 0.001)[..., None].astype(np.float32)
         mel = librosa.feature.melspectrogram(
             y=y,
             sr=sr,
@@ -639,6 +848,7 @@ def run(a, out, log):
             precision=precision,
             recall=recall,
             f1=2 * tp / max(2 * tp + fp + fn, 1),
+            f2=5 * tp / max(5 * tp + 4 * fn + fp, 1),
             specificity=specificity,
             false_positive_rate=1 - specificity,
             accuracy=(tp + tn) / len(y),
@@ -654,15 +864,52 @@ def run(a, out, log):
         thresholds = np.unique(
             np.r_[np.linspace(0, 1, 201), (scores[:-1] + scores[1:]) / 2]
         )
-        rows = [metrics(y, prob, float(t)) for t in thresholds]
+        # Compute threshold counts in one pass; AP/AUC do not depend on threshold.
+        y = np.asarray(y, int)
+        prob = np.asarray(prob, float)
+        if not np.isfinite(prob).all():
+            raise ValueError("Non-finite predictions")
+        decisions = prob[None, :] >= thresholds[:, None]
+        tp = np.sum(decisions & (y[None, :] == 1), axis=1)
+        fp = np.sum(decisions & (y[None, :] == 0), axis=1)
+        fn = np.sum(y == 1) - tp
+        tn = np.sum(y == 0) - fp
+        ap = float(average_precision_score(y, prob))
+        auc = float(roc_auc_score(y, prob))
+        rows = []
+        for i, t in enumerate(thresholds):
+            precision = float(tp[i] / max(tp[i] + fp[i], 1))
+            recall = float(tp[i] / max(tp[i] + fn[i], 1))
+            specificity = float(tn[i] / max(tn[i] + fp[i], 1))
+            rows.append(
+                dict(
+                    precision=precision,
+                    recall=recall,
+                    f1=float(2 * tp[i] / max(2 * tp[i] + fp[i] + fn[i], 1)),
+                    f2=float(5 * tp[i] / max(5 * tp[i] + 4 * fn[i] + fp[i], 1)),
+                    specificity=specificity,
+                    false_positive_rate=1 - specificity,
+                    accuracy=float((tp[i] + tn[i]) / len(y)),
+                    balanced_accuracy=(recall + specificity) / 2,
+                    pr_auc=ap,
+                    roc_auc=auc,
+                    confusion_matrix=[
+                        [int(tn[i]), int(fp[i])],
+                        [int(fn[i]), int(tp[i])],
+                    ],
+                    threshold=float(t),
+                )
+            )
         feasible = [
             r
             for r in rows
-            if r["recall"] >= a.min_recall and r["precision"] >= a.min_precision
+            if r["recall"] >= a.min_recall
+            and r["precision"] >= a.min_precision
+            and r["false_positive_rate"] <= a.max_fpr
         ]
         result = max(
-            feasible or rows,
-            key=lambda r: (r["f1"], r["specificity"], r["precision"], r["threshold"]),
+            feasible or [r for r in rows if r["false_positive_rate"] <= a.max_fpr],
+            key=lambda r: (r["f2"], r["recall"], r["precision"], r["threshold"]),
         )
         return result, bool(feasible), rows
 
@@ -682,6 +929,10 @@ def run(a, out, log):
                 g.path.tolist()
                 for _, g in train[train.label.eq(1)].groupby("source_group")
             ]
+            self.positive_domains = {
+                folder: [g.path.tolist() for _, g in sub.groupby("source_group")]
+                for folder, sub in train[train.label.eq(1)].groupby("folder")
+            }
             self.negative = {
                 folder: [g.path.tolist() for _, g in sub.groupby("source_group")]
                 for folder, sub in train[train.label.eq(0)].groupby("folder")
@@ -700,7 +951,7 @@ def run(a, out, log):
             for j in range(a.batch_size):
                 label = j % 2
                 groups = (
-                    self.positive
+                    self.positive_domains[rng.choice(sorted(self.positive_domains))]
                     if label
                     else self.negative[rng.choice(sorted(self.negative))]
                 )
@@ -731,9 +982,64 @@ def run(a, out, log):
                 X.append(x)
                 labels.append(label)
             order = rng.permutation(a.batch_size)
-            return np.stack(X)[order], np.asarray(labels, np.float32)[order]
+            labels = np.asarray(labels, np.float32)[order]
+            return (
+                np.stack(X)[order],
+                labels,
+                np.where(labels == 1, a.cry_cost, 1.0).astype(np.float32),
+            )
 
     def build(shape, architecture):
+        if architecture.startswith("yamnet_prefix"):
+            import h5py
+
+            inp = keras.Input(shape)
+            x = inp
+
+            # Compact prefix initialized from TensorFlow Authors' Apache-2.0 YAMNet weights.
+            def load(layer, group):
+                node = weights[group]
+                names = [
+                    n.decode() if isinstance(n, bytes) else n
+                    for n in node.attrs["weight_names"]
+                ]
+                layer.set_weights([np.asarray(node[n]) for n in names])
+                layer.trainable = False
+
+            def bn_relu(x, group):
+                bn = layers.BatchNormalization(scale=False, center=True, epsilon=1e-4)
+                x = bn(x)
+                load(bn, group + "/bn")
+                return layers.ReLU()(x)
+
+            definitions = [(32, 2), (64, 1), (128, 2), (128, 1), (256, 2), (256, 1)]
+            with h5py.File(a.yamnet_weights, "r") as weights:
+                for index, (channels, stride) in enumerate(
+                    definitions[: int(architecture[-1])], start=1
+                ):
+                    if index == 1:
+                        conv = layers.Conv2D(
+                            channels, 3, strides=stride, padding="same", use_bias=False
+                        )
+                        x = conv(x)
+                        load(conv, "layer1/conv")
+                        x = bn_relu(x, "layer1/conv")
+                    else:
+                        base = f"layer{index}"
+                        dw = layers.DepthwiseConv2D(
+                            3, strides=stride, padding="same", use_bias=False
+                        )
+                        x = dw(x)
+                        load(dw, base + "/depthwise_conv")
+                        x = bn_relu(x, base + "/depthwise_conv")
+                        pw = layers.Conv2D(channels, 1, padding="same", use_bias=False)
+                        x = pw(x)
+                        load(pw, base + "/pointwise_conv")
+                        x = bn_relu(x, base + "/pointwise_conv")
+            x = layers.GlobalAveragePooling2D()(x)
+            x = layers.Dense(32, activation="relu")(x)
+            x = layers.Dropout(a.dropout)(x)
+            return keras.Model(inp, layers.Dense(1, activation="sigmoid")(x))
         inp = keras.Input(shape)
         x = layers.Conv2D(16, 3, padding="same", strides=(2, 1), use_bias=False)(inp)
         x = layers.BatchNormalization(momentum=0.9)(x)
@@ -753,7 +1059,7 @@ def run(a, out, log):
             x = layers.BatchNormalization(momentum=0.9)(x)
             x = layers.ReLU()(x)
         x = layers.GlobalAveragePooling2D()(x)
-        x = layers.Dropout(0.25)(x)
+        x = layers.Dropout(a.dropout)(x)
         return keras.Model(inp, layers.Dense(1, activation="sigmoid")(x))
 
     def history_plot(name):
@@ -782,6 +1088,26 @@ def run(a, out, log):
     candidates = []
     features = {}
 
+    def infer_tflite(blob, data):
+        it = tf.lite.Interpreter(model_content=blob)
+        it.allocate_tensors()
+        inp = it.get_input_details()[0]
+        output = it.get_output_details()[0]
+        values = []
+        for x in data:
+            xx = x[None].astype(np.float32)
+            if inp["dtype"] == np.int8:
+                scale, zero = inp["quantization"]
+                xx = np.clip(np.rint(xx / scale) + zero, -128, 127).astype(np.int8)
+            it.set_tensor(inp["index"], xx)
+            it.invoke()
+            value = float(it.get_tensor(output["index"]).ravel()[0])
+            if output["dtype"] == np.int8:
+                scale, zero = output["quantization"]
+                value = (value - zero) * scale
+            values.append(value)
+        return np.asarray(values), it
+
     class Checkpoint(keras.callbacks.Callback):
         def __init__(self, name, X, V):
             super().__init__()
@@ -789,6 +1115,7 @@ def run(a, out, log):
             self.X = X
             self.V = V
             self.best = -1.0
+            self.best_key = (-1.0, -1.0, -1.0, -float("inf"))
             self.best_ce = float("inf")
             self.epoch = 0
             self.wait = 0
@@ -802,6 +1129,13 @@ def run(a, out, log):
             valprob = self.model.predict(self.V, verbose=0).ravel()
             ap = float(average_precision_score(yval, valprob))
             ce = bce(yval, valprob)
+            operating, feasible, _ = tune(yval, valprob)
+            key = (
+                int(feasible),
+                round(operating["f2"], 6),
+                round(ap, 6),
+                -round(ce, 5),
+            )
             logs["val_bce"] = ce
             self.rows.append(
                 dict(
@@ -809,6 +1143,10 @@ def run(a, out, log):
                     objective_loss=float(logs["loss"]),
                     train_pr_auc=float(average_precision_score(ytrain, trainprob)),
                     val_pr_auc=ap,
+                    val_f2=operating["f2"],
+                    val_recall=operating["recall"],
+                    val_precision=operating["precision"],
+                    val_fpr=operating["false_positive_rate"],
                     train_bce=bce(ytrain, trainprob),
                     val_bce=ce,
                     prob_min=float(valprob.min()),
@@ -819,9 +1157,8 @@ def run(a, out, log):
                     seconds=time.perf_counter() - self.start,
                 )
             )
-            if ap > self.best + 1e-5 or (
-                abs(ap - self.best) <= 1e-5 and ce < self.best_ce - 1e-4
-            ):
+            if key > self.best_key:
+                self.best_key = key
                 self.best, self.best_ce, self.epoch = ap, ce, epoch + 1
                 self.wait = 0
                 self.model.save(out / (self.name + ".keras"))
@@ -845,6 +1182,14 @@ def run(a, out, log):
                 valprob.min(),
                 valprob.max(),
             )
+            log.info(
+                "Recall objective: F2=%.4f recall=%.3f precision=%.3f FPR=%.3f target_met=%s",
+                operating["f2"],
+                operating["recall"],
+                operating["precision"],
+                operating["false_positive_rate"],
+                feasible,
+            )
             pd.DataFrame(self.rows).to_csv(
                 out / (self.name + "_history.csv"), index=False
             )
@@ -861,56 +1206,99 @@ def run(a, out, log):
         X, V = normalize(X, kind, stats), normalize(V, kind, stats)
         features[kind] = (X, V, stats)
         for architecture in a.architectures:
-            keras.utils.set_random_seed(a.seed)
-            name = f"{architecture}_{kind}"
-            model = build(X.shape[1:], architecture)
-            model.compile(
-                keras.optimizers.AdamW(
-                    learning_rate=a.learning_rate, weight_decay=1e-4, clipnorm=1.0
-                ),
-                "binary_crossentropy",
-            )
-            log.info(
-                "Candidate=%s shape=%s parameters=%d",
-                name,
-                X.shape[1:],
-                model.count_params(),
-            )
-            callback = Checkpoint(name, X, V)
-            model.fit(
-                Batches(kind, stats),
-                epochs=a.epochs,
-                callbacks=[
-                    callback,
-                    keras.callbacks.ReduceLROnPlateau(
-                        monitor="val_bce", patience=5, factor=0.5, min_lr=1e-6
-                    ),
-                    keras.callbacks.TerminateOnNaN(),
-                ],
-                verbose=2,
-            )
-            model = keras.models.load_model(out / (name + ".keras"), compile=False)
-            prob = model.predict(V, verbose=0).ravel()
-            scored, feasible, rows = tune(yval, prob)
-            pd.DataFrame(
-                [{k: v for k, v in r.items() if k != "confusion_matrix"} for r in rows]
-            ).to_csv(out / (name + "_validation_thresholds.csv"), index=False)
-            candidates.append(
-                dict(
-                    name=name,
-                    feature=kind,
-                    architecture=architecture,
-                    params=model.count_params(),
-                    best_epoch=callback.epoch,
-                    validation=scored,
-                    constraints_met=feasible,
+            for training_seed in a.training_seeds:
+                keras.utils.set_random_seed(training_seed)
+                name = f"{architecture}_{kind}" + (
+                    f"_s{training_seed}" if len(a.training_seeds) > 1 else ""
                 )
-            )
-            dump(out / "candidates.json", candidates)
-            history_plot(name)
+                model = build(X.shape[1:], architecture)
+                model.compile(
+                    keras.optimizers.AdamW(
+                        learning_rate=a.learning_rate,
+                        weight_decay=a.weight_decay,
+                        clipnorm=1.0,
+                    ),
+                    "binary_crossentropy",
+                )
+                log.info(
+                    "Candidate=%s shape=%s parameters=%d",
+                    name,
+                    X.shape[1:],
+                    model.count_params(),
+                )
+                callback = Checkpoint(name, X, V)
+                model.fit(
+                    Batches(kind, stats),
+                    epochs=a.epochs,
+                    callbacks=[
+                        callback,
+                        keras.callbacks.ReduceLROnPlateau(
+                            monitor="val_bce", patience=5, factor=0.5, min_lr=1e-6
+                        ),
+                        keras.callbacks.TerminateOnNaN(),
+                    ],
+                    verbose=2,
+                )
+                model = keras.models.load_model(out / (name + ".keras"), compile=False)
+                prob = model.predict(V, verbose=0).ravel()
+                scored_float, _, _ = tune(yval, prob)
+                calibration_rng = np.random.default_rng(a.seed)
+                calibration_indices = np.concatenate(
+                    [
+                        calibration_rng.choice(
+                            g.index.to_numpy(), min(50, len(g)), replace=False
+                        )
+                        for _, g in train.groupby("folder")
+                    ]
+                )
+                calibration_rng.shuffle(calibration_indices)
+
+                def candidate_representative():
+                    for index in calibration_indices:
+                        yield [X[index : index + 1].astype(np.float32)]
+
+                converter = tf.lite.TFLiteConverter.from_keras_model(model)
+                converter.optimizations = [tf.lite.Optimize.DEFAULT]
+                converter.representative_dataset = candidate_representative
+                converter.target_spec.supported_ops = [
+                    tf.lite.OpsSet.TFLITE_BUILTINS_INT8
+                ]
+                converter.inference_input_type = tf.int8
+                converter.inference_output_type = tf.int8
+                quantized = converter.convert()
+                (out / (name + "_int8.tflite")).write_bytes(quantized)
+                quantized_validation, _ = infer_tflite(quantized, V)
+                scored, feasible, rows = tune(yval, quantized_validation)
+                pd.DataFrame(
+                    [
+                        {k: v for k, v in r.items() if k != "confusion_matrix"}
+                        for r in rows
+                    ]
+                ).to_csv(out / (name + "_validation_thresholds.csv"), index=False)
+                candidates.append(
+                    dict(
+                        name=name,
+                        feature=kind,
+                        architecture=architecture,
+                        params=model.count_params(),
+                        best_epoch=callback.epoch,
+                        seed=training_seed,
+                        validation_float=scored_float,
+                        selection_format="int8",
+                        validation=scored,
+                        constraints_met=feasible,
+                    )
+                )
+                dump(out / "candidates.json", candidates)
+                history_plot(name)
     pool = [r for r in candidates if r["constraints_met"]] or candidates
     selected = max(
-        pool, key=lambda r: (r["validation"]["f1"], r["validation"]["pr_auc"])
+        pool,
+        key=lambda r: (
+            r["validation"]["f2"],
+            r["validation"]["recall"],
+            r["validation"]["pr_auc"],
+        ),
     )
     log.info("4/7 Selected using validation only: %s", selected)
     model = keras.models.load_model(out / (selected["name"] + ".keras"), compile=False)
@@ -935,35 +1323,8 @@ def run(a, out, log):
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     float_content = converter.convert()
     (out / "model_float32.tflite").write_bytes(float_content)
-    converter = tf.lite.TFLiteConverter.from_keras_model(model)
-    converter.optimizations = [tf.lite.Optimize.DEFAULT]
-    converter.representative_dataset = representative
-    converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
-    converter.inference_input_type = tf.int8
-    converter.inference_output_type = tf.int8
-    content = converter.convert()
+    content = (out / (selected["name"] + "_int8.tflite")).read_bytes()
     (out / "model_int8.tflite").write_bytes(content)
-
-    def infer_tflite(blob, data):
-        it = tf.lite.Interpreter(model_content=blob)
-        it.allocate_tensors()
-        inp = it.get_input_details()[0]
-        output = it.get_output_details()[0]
-        values = []
-        for x in data:
-            xx = x[None].astype(np.float32)
-            if inp["dtype"] == np.int8:
-                scale, zero = inp["quantization"]
-                xx = np.clip(np.rint(xx / scale) + zero, -128, 127).astype(np.int8)
-            it.set_tensor(inp["index"], xx)
-            it.invoke()
-            value = float(it.get_tensor(output["index"]).ravel()[0])
-            if output["dtype"] == np.int8:
-                scale, zero = output["quantization"]
-                value = (value - zero) * scale
-            values.append(value)
-        return np.asarray(values), it
-
     val_float, _ = infer_tflite(float_content, V)
     val_int8, it = infer_tflite(content, V)
     tuned, feasible, threshold_rows = tune(yval, val_int8)
@@ -993,7 +1354,7 @@ def run(a, out, log):
     reasons = []
     if not feasible:
         reasons.append(
-            "Int8 validation cannot meet both requested precision and recall"
+            "Int8 validation cannot meet recall/precision/FPR operating constraints"
         )
     if any(coverage.values()):
         reasons.append(
@@ -1072,6 +1433,38 @@ def run(a, out, log):
         int8_bytes=len(content),
     )
     dump(out / "preprocessing_config.json", config)
+    if yamnet_frontend:
+        config.update(
+            feature="yamnet_logmel",
+            n_mels=64,
+            n_mfcc=None,
+            dct_type=None,
+            dct_norm=None,
+            window="periodic Hann at start of FFT; trailing zero padding",
+            fmin=125.0,
+            fmax=7500.0,
+            power=1.0,
+            mel_scale="HTK mel-space triangles (tf.signal.linear_to_mel_weight_matrix)",
+            mel_norm=None,
+            normalization="none",
+            train_statistics=dict(mean=0.0, std=1.0),
+            log="natural log(magnitude_mel + .001)",
+            log_offset=0.001,
+            db_ref=None,
+            db_amin=None,
+            db_top=None,
+            yamnet_weights_sha256=digest(a.yamnet_weights),
+            pretrained_source="https://storage.googleapis.com/audioset/yamnet.h5",
+            license="Apache-2.0",
+        )
+        dump(out / "preprocessing_config.json", config)
+        (out / "PRETRAINED_NOTICE.md").write_text(
+            "Convolution prefix initialized from YAMNet weights, Copyright 2019 The TensorFlow Authors, Apache-2.0.\nSource: https://github.com/tensorflow/models/tree/master/research/audioset/yamnet\nLicense: https://www.apache.org/licenses/LICENSE-2.0\nOnly the compact prefix is transferred; a new binary head is trained on this project dataset.\n",
+            encoding="utf-8",
+        )
+        (out / "PRETRAINED_LICENSE").write_bytes(
+            Path(__file__).with_name("YAMNET_LICENSE").read_bytes()
+        )
     if accepted:
         values = [f"0x{b:02x}" for b in content]
         lines = [

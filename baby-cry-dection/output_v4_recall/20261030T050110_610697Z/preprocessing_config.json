@@ -1,0 +1,60 @@
+{
+  "classes": [
+    "non_cry",
+    "cry"
+  ],
+  "feature": "logmel",
+  "input_shape": [
+    49,
+    40,
+    1
+  ],
+  "input_layout": "batch,frame,coefficient_or_mel,channel",
+  "sample_rate": 16000,
+  "duration_seconds": 1.0,
+  "n_samples": 16000,
+  "n_fft": 512,
+  "hop_length": 320,
+  "win_length": 480,
+  "center": false,
+  "window": "periodic Hann centered and zero-padded to n_fft",
+  "power": 2.0,
+  "n_mels": 40,
+  "n_mfcc": null,
+  "mel_scale": "slaney",
+  "mel_norm": "slaney",
+  "fmin": 0,
+  "fmax": 8000,
+  "db_ref": 1.0,
+  "db_amin": 1e-10,
+  "db_top": 80,
+  "dct_type": null,
+  "dct_norm": null,
+  "normalization": "scalar train mean/std",
+  "normalization_epsilon": 1e-06,
+  "train_statistics": {
+    "mean": -34.933738708496094,
+    "std": 18.48908042907715
+  },
+  "threshold": 0.425,
+  "input_quantization": [
+    0.02592974342405796,
+    8
+  ],
+  "output_quantization": [
+    0.00390625,
+    -128
+  ],
+  "output": "sigmoid cry score; dequantize then compare >= threshold",
+  "pcm_scale": 32768.0,
+  "crop": "center; right-zero pad short files",
+  "split_sha256": "020c970df19a5cb0adf1089f23733e37d545f324fcc2b5cabd078eecaa58079c",
+  "required_operators": [
+    "CONV_2D",
+    "DEPTHWISE_CONV_2D",
+    "FULLY_CONNECTED",
+    "LOGISTIC",
+    "MEAN"
+  ],
+  "int8_bytes": 15400
+}

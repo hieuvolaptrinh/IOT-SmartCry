@@ -1,0 +1,202 @@
+{
+  "best_model.keras": {
+    "bytes": 233476,
+    "sha256": "7d9b7c7ddbdaa7837895031bcbc6843f529c9d9965f228a2c64db6bc3f4070be"
+  },
+  "candidates.json": {
+    "bytes": 2880,
+    "sha256": "7c67523f674b8b12657a1c7cb24a5df4f0821cf52b1593e2958062a713cdb8b6"
+  },
+  "classification_report_float32.csv": {
+    "bytes": 409,
+    "sha256": "ac7555b8c385c6b1ab0dd3d96bf3abdc4473192cd8b8d3f6949ac2443a29b5f3"
+  },
+  "classification_report_int8.csv": {
+    "bytes": 409,
+    "sha256": "ac7555b8c385c6b1ab0dd3d96bf3abdc4473192cd8b8d3f6949ac2443a29b5f3"
+  },
+  "classification_report_keras.csv": {
+    "bytes": 409,
+    "sha256": "ac7555b8c385c6b1ab0dd3d96bf3abdc4473192cd8b8d3f6949ac2443a29b5f3"
+  },
+  "clean_split_manifest.csv": {
+    "bytes": 140004,
+    "sha256": "449e83a43a769c6aa2a125a743f67520f66135c8c9dd6c023705e281a55a4b20"
+  },
+  "command.json": {
+    "bytes": 1003,
+    "sha256": "40dec3d1217f5e71b731049f90c2c5cbce445c4b403cada5594d12fd316b1a2f"
+  },
+  "data_manifest.csv": {
+    "bytes": 137078,
+    "sha256": "dac21b14b9cfa7b86335cfb48b2e9974bd7b86487565111fed4bdcd75922cf14"
+  },
+  "data_summary.json": {
+    "bytes": 726,
+    "sha256": "69e7dae15aabc8499a3ba13ddfeaf12898722980ea42f123fea20ed43693b16c"
+  },
+  "deployment_status.json": {
+    "bytes": 1571,
+    "sha256": "a322103bd61fa292d7870194b12a48cd075dc6da0ad2a0e25657040d5782e214"
+  },
+  "extra_cry_audit.csv": {
+    "bytes": 91673,
+    "sha256": "d51eee527a368427dc88b311e457ecd5682bf59162cd2a16cebad2f53f7d917f"
+  },
+  "extra_cry_train_manifest.csv": {
+    "bytes": 199986,
+    "sha256": "dc95fbc522bcc629eb5ace2943e946dc7e1d3e0cef79c3211be4675f634845d3"
+  },
+  "frontend_reference.pcm": {
+    "bytes": 32000,
+    "sha256": "4c73002fde4903bc02e719996894e0d472f355376debe6d34bdd6d5a8de85557"
+  },
+  "frontend_reference_features.npy": {
+    "bytes": 25216,
+    "sha256": "62c52ea192c0a9349f22d91af53e1576a82f61933abd2256f77f979963c92764"
+  },
+  "int8_validation_thresholds.csv": {
+    "bytes": 43363,
+    "sha256": "039ac478b12b7d91cca0a7ac2686514850d535b62024f695d2516d3def4b7b14"
+  },
+  "metrics.json": {
+    "bytes": 10759,
+    "sha256": "f6af971c949646b925a4a13309d897fe45d1dfe51d578eb8a9c5a054664f6300"
+  },
+  "misclassified_float32.csv": {
+    "bytes": 1672,
+    "sha256": "27005ea79d304affa9eb4d0aaf666c5b6560f12ac93ed267beef7c33a688e395"
+  },
+  "misclassified_int8.csv": {
+    "bytes": 1513,
+    "sha256": "73f7c347f5955bbefe0bcdcb644e7c608f4316b5e8387630615f41df9f136339"
+  },
+  "misclassified_keras.csv": {
+    "bytes": 1514,
+    "sha256": "51bd4a0268568e23552c298438c748b7ed72869af29c15a758d6d40bc3f0d388"
+  },
+  "model_float32.tflite": {
+    "bytes": 140672,
+    "sha256": "813e088a9b8a5a45b4d15e7d805924c134196aec5a9f28820bbfcd8cf8232df3"
+  },
+  "model_int8.tflite": {
+    "bytes": 56912,
+    "sha256": "2bc3dc7fd5e00601eda72065dab802f88643668607821b3ed26e7cbaedf87a9a"
+  },
+  "plots/data_distribution.png": {
+    "bytes": 52210,
+    "sha256": "99991f02c3ba8043eb8a34f877e09f2ae536b7eedc74a0026a6558abafedacdb"
+  },
+  "plots/evaluation_float32.png": {
+    "bytes": 84896,
+    "sha256": "1ffe83fc68c46a8dcd5be6e41701433fb69eef2fb997c6c7b3f4c86e827ce0da"
+  },
+  "plots/evaluation_int8.png": {
+    "bytes": 84155,
+    "sha256": "aa9385356e4fc4971940cc02140371a2d6680c1cfcbcf3eab9d0b0137b40e7c2"
+  },
+  "plots/evaluation_keras.png": {
+    "bytes": 84045,
+    "sha256": "14afea9a4377e08609b3979163601678b12f85a3c2fff652448aa7037f3a70ea"
+  },
+  "plots/model_comparison.png": {
+    "bytes": 29345,
+    "sha256": "55e15037ade7bbf1c23409ae0fc22a2f597068e16e5e16c182dd140a23fe0cfe"
+  },
+  "plots/threshold_validation.png": {
+    "bytes": 67962,
+    "sha256": "b8b7396de3fa19d56df7eaabad8a4316e49e8720c49b14047d8add40daefee5b"
+  },
+  "plots/yamnet_prefix4_yamnet_logmel_training.png": {
+    "bytes": 80843,
+    "sha256": "12943de0c0fcb89efe2fcb562a51fecbe547d9c26c9c8c3f205cd1c8147a7364"
+  },
+  "plots/yamnet_prefix6_yamnet_logmel_training.png": {
+    "bytes": 87810,
+    "sha256": "11f3a74fd4bf0a79c4bd0023247be7af1828d7ad2fecb8cb3a6975630e8f217b"
+  },
+  "preprocessing_config.json": {
+    "bytes": 1657,
+    "sha256": "eb6c3ed86bbea5fa34fcd791dd7963d7505ce6bb30108391e551ca58bbc76ce5"
+  },
+  "PRETRAINED_NOTICE.md": {
+    "bytes": 336,
+    "sha256": "0cfd6c02ba5f9b544307f0b0381f933ce0777dcf9babeab2f300662a654b5b14"
+  },
+  "REPORT.md": {
+    "bytes": 1861,
+    "sha256": "87eb2668cc21d2b65464b568f074a2379c5352881540b777f791eb5c915e3b4c"
+  },
+  "run_config.json": {
+    "bytes": 1164,
+    "sha256": "9b94d33a112dd679f01caa6c4bc9da9a3bbc747dc540f064244ecef0ef7bad04"
+  },
+  "split_counts.csv": {
+    "bytes": 129,
+    "sha256": "23001ac21f184bb81f84605da6b52994275982f39967a236583f7e199cb2447f"
+  },
+  "subgroup_test_float32.csv": {
+    "bytes": 133,
+    "sha256": "170587c6743d7627c0575972f9518f7f410137ca658080a79a122e14316eecfb"
+  },
+  "subgroup_test_int8.csv": {
+    "bytes": 133,
+    "sha256": "170587c6743d7627c0575972f9518f7f410137ca658080a79a122e14316eecfb"
+  },
+  "subgroup_test_keras.csv": {
+    "bytes": 133,
+    "sha256": "170587c6743d7627c0575972f9518f7f410137ca658080a79a122e14316eecfb"
+  },
+  "summary.json": {
+    "bytes": 1948,
+    "sha256": "0f1af06cfedd60cc7f05f457c93d0db6fb497105629b0cb4c4a456c09c6363e8"
+  },
+  "test_predictions_float32.csv": {
+    "bytes": 6274,
+    "sha256": "f49de241f844f3cd64f726221d95835ffa1b9a0c348113bf51bcb8d74f7d86e3"
+  },
+  "test_predictions_int8.csv": {
+    "bytes": 5680,
+    "sha256": "55f171a05c03c6c8125d11eec7e5b1a4a0168e89239c74f25ea91d568d34621e"
+  },
+  "test_predictions_keras.csv": {
+    "bytes": 5688,
+    "sha256": "65dcb2ae45695217b6173d2bbb7c00c2392e448e374830ad7a0ceaafbdbe2bec"
+  },
+  "train.log": {
+    "bytes": 48875,
+    "sha256": "4e22841fe8a9dbb765bf58ab59fee249431d65934e623d44f2c0eb058c3d1db1"
+  },
+  "yamnet_prefix4_yamnet_logmel.keras": {
+    "bytes": 273638,
+    "sha256": "d331170dd4120677ecf5fd795f70f376a9d35c27e4405235f9890e4350c34f48"
+  },
+  "yamnet_prefix4_yamnet_logmel_history.csv": {
+    "bytes": 3726,
+    "sha256": "28e147fb6ce619213803a883bc1e71319ac6f48aeb431225b43d0b1637e6945e"
+  },
+  "yamnet_prefix4_yamnet_logmel_int8.tflite": {
+    "bytes": 56912,
+    "sha256": "2bc3dc7fd5e00601eda72065dab802f88643668607821b3ed26e7cbaedf87a9a"
+  },
+  "yamnet_prefix4_yamnet_logmel_validation_thresholds.csv": {
+    "bytes": 43363,
+    "sha256": "039ac478b12b7d91cca0a7ac2686514850d535b62024f695d2516d3def4b7b14"
+  },
+  "yamnet_prefix6_yamnet_logmel.keras": {
+    "bytes": 781759,
+    "sha256": "4f2695314722331766004ea4b8e9f09837c9333351057b3f9ee7d421f7c4ca48"
+  },
+  "yamnet_prefix6_yamnet_logmel_history.csv": {
+    "bytes": 8041,
+    "sha256": "23da5fccbaf72a93bc58541a6b173eb2a5e6225ec4ae6bf56b9d1470de61ffce"
+  },
+  "yamnet_prefix6_yamnet_logmel_int8.tflite": {
+    "bytes": 190552,
+    "sha256": "925849ec3c3170af52ce439d68e56c15a5c95f8c4764ad1a250a4c6a86c977b2"
+  },
+  "yamnet_prefix6_yamnet_logmel_validation_thresholds.csv": {
+    "bytes": 48553,
+    "sha256": "8574e949359a2557953fc6ba94db70d1c93a0e60f8ffc65016f81e77de1f4ead"
+  }
+}

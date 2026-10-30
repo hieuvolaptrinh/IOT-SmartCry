@@ -1,0 +1,1217 @@
+{
+  "source_run": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_transfer\\20261030T051258_000545Z",
+  "model_sha256": "cf40bcd21e4c0b468f1ba8aaa4afc40e710bc34be1d33d7dd66f9358c71fd239",
+  "feature": "yamnet_logmel",
+  "threshold": 0.6,
+  "experimental": true,
+  "note": "Firmware cleanup: streaming capture with bounded queue, shared 32-bit I2S slots, direct YAMNet feature output. Experimental quality and hardware limitations unchanged.",
+  "quality_reasons": [
+    "Int8 validation cannot meet recall/precision/FPR operating constraints",
+    "Validation/test lack semantic coverage; collect independent silence/laugh/noise/cry sources"
+  ],
+  "native_dsp_policy_checks": [
+    {
+      "name": "golden",
+      "max_abs": 2.2470951080322266e-05,
+      "mean_abs": 2.370388301642379e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "silence",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "noise",
+      "max_abs": 1.2278556823730469e-05,
+      "mean_abs": 1.975039822355029e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/1-187207-A.ogg",
+      "max_abs": 0.00010538101196289062,
+      "mean_abs": 2.3808552214177325e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/1-22694-A.ogg",
+      "max_abs": 2.3603439331054688e-05,
+      "mean_abs": 2.2944630018173484e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/1-22694-B.ogg",
+      "max_abs": 1.7642974853515625e-05,
+      "mean_abs": 2.0725790363940177e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/2-50665-A.ogg",
+      "max_abs": 0.00019311904907226562,
+      "mean_abs": 3.193926886524423e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/2-66637-A.ogg",
+      "max_abs": 1.5676021575927734e-05,
+      "mean_abs": 2.0940412923664553e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/2-66637-B.ogg",
+      "max_abs": 2.4139881134033203e-05,
+      "mean_abs": 2.1200253286224324e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/2-80482-A.ogg",
+      "max_abs": 7.486343383789062e-05,
+      "mean_abs": 3.5742436921282206e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/3-151080-A.ogg",
+      "max_abs": 2.2470951080322266e-05,
+      "mean_abs": 2.370388301642379e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/4-59579-A.ogg",
+      "max_abs": 4.723668098449707e-05,
+      "mean_abs": 2.5182669105561217e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/4-59579-B.ogg",
+      "max_abs": 1.9431114196777344e-05,
+      "mean_abs": 9.254156339011388e-07,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-A.ogg",
+      "max_abs": 3.916025161743164e-05,
+      "mean_abs": 3.0863320716889575e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-B.ogg",
+      "max_abs": 4.0531158447265625e-05,
+      "mean_abs": 2.2853491827845573e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-C.ogg",
+      "max_abs": 1.9073486328125e-05,
+      "mean_abs": 2.3021434572001453e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-D.ogg",
+      "max_abs": 3.7550926208496094e-05,
+      "mean_abs": 2.3922657419461757e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-E.ogg",
+      "max_abs": 0.00018167495727539062,
+      "mean_abs": 3.6318699585535796e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-F.ogg",
+      "max_abs": 2.4557113647460938e-05,
+      "mean_abs": 2.4523305910406634e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/5-198411-G.ogg",
+      "max_abs": 0.0005235671997070312,
+      "mean_abs": 4.4424568841350265e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.00390625,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_0.wav",
+      "max_abs": 7.796287536621094e-05,
+      "mean_abs": 4.355559212854132e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_1.wav",
+      "max_abs": 4.863739013671875e-05,
+      "mean_abs": 3.2593088690191507e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_10.wav",
+      "max_abs": 2.8371810913085938e-05,
+      "mean_abs": 3.177854296154692e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_11.wav",
+      "max_abs": 7.05718994140625e-05,
+      "mean_abs": 2.9355801416386385e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_12.wav",
+      "max_abs": 3.191828727722168e-05,
+      "mean_abs": 2.805913936754223e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_13.wav",
+      "max_abs": 2.7179718017578125e-05,
+      "mean_abs": 2.296867251061485e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_14.wav",
+      "max_abs": 6.29425048828125e-05,
+      "mean_abs": 2.975779352709651e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_2.wav",
+      "max_abs": 2.135336399078369e-05,
+      "mean_abs": 2.2820102003606735e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_3.wav",
+      "max_abs": 1.3947486877441406e-05,
+      "mean_abs": 2.132347617589403e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_4.wav",
+      "max_abs": 7.605552673339844e-05,
+      "mean_abs": 2.9440911930578295e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_5.wav",
+      "max_abs": 0.00018978118896484375,
+      "mean_abs": 4.365208496892592e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_6.wav",
+      "max_abs": 5.0067901611328125e-05,
+      "mean_abs": 3.3602436815272085e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_7.wav",
+      "max_abs": 5.8650970458984375e-05,
+      "mean_abs": 3.7639908896380803e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_8.wav",
+      "max_abs": 5.5789947509765625e-05,
+      "mean_abs": 2.5422896214877255e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/Louise_01.m4a_9.wav",
+      "max_abs": 4.100799560546875e-05,
+      "mean_abs": 3.51783751284529e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_0.wav",
+      "max_abs": 2.3365020751953125e-05,
+      "mean_abs": 2.279035697938525e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_1.wav",
+      "max_abs": 3.2782554626464844e-05,
+      "mean_abs": 3.088127868977608e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_10.wav",
+      "max_abs": 4.482269287109375e-05,
+      "mean_abs": 3.3157293728436343e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_11.wav",
+      "max_abs": 3.4332275390625e-05,
+      "mean_abs": 3.0539347335434286e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_12.wav",
+      "max_abs": 0.00017881393432617188,
+      "mean_abs": 2.843783477146644e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_13.wav",
+      "max_abs": 7.82012939453125e-05,
+      "mean_abs": 2.767611022136407e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_14.wav",
+      "max_abs": 4.887580871582031e-05,
+      "mean_abs": 3.2304008072969737e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_15.wav",
+      "max_abs": 0.00014734268188476562,
+      "mean_abs": 2.5303404527221574e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_16.wav",
+      "max_abs": 4.090089350938797e-05,
+      "mean_abs": 3.6640005873778136e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_17.wav",
+      "max_abs": 4.863739013671875e-05,
+      "mean_abs": 2.477135922163143e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_18.wav",
+      "max_abs": 2.7179718017578125e-05,
+      "mean_abs": 2.338014155611745e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_19.wav",
+      "max_abs": 2.2172927856445312e-05,
+      "mean_abs": 2.3174707166617736e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_2.wav",
+      "max_abs": 0.0002193450927734375,
+      "mean_abs": 2.892795464504161e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_20.wav",
+      "max_abs": 5.0202012062072754e-05,
+      "mean_abs": 2.6483057808945887e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_21.wav",
+      "max_abs": 3.612041473388672e-05,
+      "mean_abs": 3.0376195354619995e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_22.wav",
+      "max_abs": 2.5033950805664062e-05,
+      "mean_abs": 2.4336545720871072e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_23.wav",
+      "max_abs": 3.707408905029297e-05,
+      "mean_abs": 2.5300194010924315e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_24.wav",
+      "max_abs": 2.872943878173828e-05,
+      "mean_abs": 2.4826140361255966e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_25.wav",
+      "max_abs": 3.4928321838378906e-05,
+      "mean_abs": 2.5940653358702548e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_26.wav",
+      "max_abs": 4.38690185546875e-05,
+      "mean_abs": 2.4111118364089634e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_3.wav",
+      "max_abs": 4.8857182264328e-05,
+      "mean_abs": 3.215766810171772e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_4.wav",
+      "max_abs": 6.842613220214844e-05,
+      "mean_abs": 3.2647976695443504e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_5.wav",
+      "max_abs": 5.078315734863281e-05,
+      "mean_abs": 3.4470365335437236e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_6.wav",
+      "max_abs": 4.410743713378906e-05,
+      "mean_abs": 3.325309307911084e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_7.wav",
+      "max_abs": 6.365776062011719e-05,
+      "mean_abs": 3.979127995989984e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_8.wav",
+      "max_abs": 2.849102020263672e-05,
+      "mean_abs": 2.9202340101619484e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "301 - Crying baby/margot.m4a_9.wav",
+      "max_abs": 7.104873657226562e-05,
+      "mean_abs": 3.2822836146806367e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-100032-A.ogg",
+      "max_abs": 2.384185791015625e-05,
+      "mean_abs": 7.741908234493167e-07,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-13572-A.ogg",
+      "max_abs": 4.2844563722610474e-05,
+      "mean_abs": 3.0755008992855437e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-21421-A.ogg",
+      "max_abs": 2.586841583251953e-05,
+      "mean_abs": 2.4986647986224853e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-30344-A.ogg",
+      "max_abs": 1.811981201171875e-05,
+      "mean_abs": 2.013930497923866e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-32318-A.ogg",
+      "max_abs": 3.49879264831543e-05,
+      "mean_abs": 2.2181363874551607e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-34094-A.ogg",
+      "max_abs": 4.947185516357422e-05,
+      "mean_abs": 4.059410457557533e-06,
+      "quantized_mismatch": 0.00031887755102040814,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-34094-B.ogg",
+      "max_abs": 2.777576446533203e-05,
+      "mean_abs": 2.355856850044802e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-47819-A.ogg",
+      "max_abs": 1.1920928955078125e-05,
+      "mean_abs": 1.9432520730333636e-06,
+      "quantized_mismatch": 0.00031887755102040814,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-47819-B.ogg",
+      "max_abs": 1.2874603271484375e-05,
+      "mean_abs": 1.9832705220323987e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-47819-C.ogg",
+      "max_abs": 1.621246337890625e-05,
+      "mean_abs": 2.0379429770400748e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-48298-A.ogg",
+      "max_abs": 1.9848346710205078e-05,
+      "mean_abs": 2.3312643406825373e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-54747-A.ogg",
+      "max_abs": 2.9802322387695312e-05,
+      "mean_abs": 2.592963028291706e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-56380-A.ogg",
+      "max_abs": 2.8699636459350586e-05,
+      "mean_abs": 1.256197947441251e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-56380-B.ogg",
+      "max_abs": 5.1856040954589844e-05,
+      "mean_abs": 3.031768073924468e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-56907-A.ogg",
+      "max_abs": 3.075599670410156e-05,
+      "mean_abs": 2.6557486307865474e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-59513-A.ogg",
+      "max_abs": 0.00015497207641601562,
+      "mean_abs": 2.9102436656103237e-06,
+      "quantized_mismatch": 0.00031887755102040814,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-79113-A.ogg",
+      "max_abs": 2.956390380859375e-05,
+      "mean_abs": 2.524277306292788e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-85362-A.ogg",
+      "max_abs": 1.7642974853515625e-05,
+      "mean_abs": 2.1762084543297533e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/1-97392-A.ogg",
+      "max_abs": 6.67572021484375e-05,
+      "mean_abs": 1.5275549003490596e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.00390625,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-117271-A.ogg",
+      "max_abs": 3.528594970703125e-05,
+      "mean_abs": 2.320798785149236e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-128465-A.ogg",
+      "max_abs": 2.205371856689453e-05,
+      "mean_abs": 2.247110614916892e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-128465-B.ogg",
+      "max_abs": 1.3709068298339844e-05,
+      "mean_abs": 2.1542591639445163e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-144137-A.ogg",
+      "max_abs": 4.1961669921875e-05,
+      "mean_abs": 1.0582194818198332e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-59565-A.ogg",
+      "max_abs": 2.205371856689453e-05,
+      "mean_abs": 2.4540543108741986e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-59566-A.ogg",
+      "max_abs": 6.389617919921875e-05,
+      "mean_abs": 3.6545466173265595e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-69131-A.ogg",
+      "max_abs": 0.0001354217529296875,
+      "mean_abs": 3.937716883228859e-06,
+      "quantized_mismatch": 0.00031887755102040814,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-69131-B.ogg",
+      "max_abs": 6.008148193359375e-05,
+      "mean_abs": 2.680077386685298e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-70936-A.ogg",
+      "max_abs": 0.0006566047668457031,
+      "mean_abs": 9.783610039448831e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-70939-A.ogg",
+      "max_abs": 0.0005769729614257812,
+      "mean_abs": 9.962931471818592e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-72688-A.ogg",
+      "max_abs": 1.8835067749023438e-05,
+      "mean_abs": 3.2770633424661355e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-82274-A.ogg",
+      "max_abs": 1.9073486328125e-05,
+      "mean_abs": 1.9308026821818203e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/2-82274-B.ogg",
+      "max_abs": 1.430511474609375e-05,
+      "mean_abs": 1.9417125258769374e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-123086-A.ogg",
+      "max_abs": 1.1920928955078125e-05,
+      "mean_abs": 1.9809640434687026e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-130998-A.ogg",
+      "max_abs": 1.4543533325195312e-05,
+      "mean_abs": 2.141985760317766e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-130998-B.ogg",
+      "max_abs": 1.919269561767578e-05,
+      "mean_abs": 2.166054173358134e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-145577-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-146697-A.ogg",
+      "max_abs": 2.3603439331054688e-05,
+      "mean_abs": 2.1153227862669155e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-153057-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-155130-A.ogg",
+      "max_abs": 1.2159347534179688e-05,
+      "mean_abs": 2.0337070054665674e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-155234-A.ogg",
+      "max_abs": 1.5437602996826172e-05,
+      "mean_abs": 2.210978209404857e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-161010-A.ogg",
+      "max_abs": 1.9311904907226562e-05,
+      "mean_abs": 2.0791153474419843e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-203377-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-216281-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-216284-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-51376-A.ogg",
+      "max_abs": 3.451108932495117e-05,
+      "mean_abs": 2.8306101285124896e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-58772-A.ogg",
+      "max_abs": 2.86102294921875e-05,
+      "mean_abs": 3.2582904623268405e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.00390625,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-62878-A.ogg",
+      "max_abs": 0.0001544952392578125,
+      "mean_abs": 4.6762470446992666e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/3-62878-B.ogg",
+      "max_abs": 0.0005383491516113281,
+      "mean_abs": 2.754468823695788e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-161519-A.ogg",
+      "max_abs": 0.00012445449829101562,
+      "mean_abs": 5.925629466219107e-06,
+      "quantized_mismatch": 0.0006377551020408163,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-180337-A.ogg",
+      "max_abs": 1.33514404296875e-05,
+      "mean_abs": 1.9306683043396333e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-183882-A.ogg",
+      "max_abs": 1.4781951904296875e-05,
+      "mean_abs": 2.042583673755871e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-183882-B.ogg",
+      "max_abs": 1.33514404296875e-05,
+      "mean_abs": 1.9677704585774336e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-204115-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-204119-A.ogg",
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-216211-A.ogg",
+      "max_abs": 6.103515625e-05,
+      "mean_abs": 2.6007126052718377e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-223125-A.ogg",
+      "max_abs": 2.1904706954956055e-05,
+      "mean_abs": 2.0918084828736028e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/4-223127-A.ogg",
+      "max_abs": 2.1755695343017578e-05,
+      "mean_abs": 2.1152011413505534e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-156999-A.ogg",
+      "max_abs": 0.000118255615234375,
+      "mean_abs": 2.749042778305011e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-156999-B.ogg",
+      "max_abs": 0.0003552436828613281,
+      "mean_abs": 9.24331834539771e-06,
+      "quantized_mismatch": 0.00047831632653061223,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-156999-C.ogg",
+      "max_abs": 0.00013303756713867188,
+      "mean_abs": 3.5765542634180747e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-156999-D.ogg",
+      "max_abs": 0.00013637542724609375,
+      "mean_abs": 4.523623374552699e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-156999-E.ogg",
+      "max_abs": 3.123283386230469e-05,
+      "mean_abs": 2.327069523744285e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-195557-A.ogg",
+      "max_abs": 2.2649765014648438e-05,
+      "mean_abs": 2.098015329465852e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-242490-A.ogg",
+      "max_abs": 4.9114227294921875e-05,
+      "mean_abs": 2.173962002416374e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-243448-A.ogg",
+      "max_abs": 1.6957521438598633e-05,
+      "mean_abs": 2.040573235717602e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-243450-A.ogg",
+      "max_abs": 0.00014352798461914062,
+      "mean_abs": 2.5911822376656346e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "902 - Noise/5-257839-A.ogg",
+      "max_abs": 1.3828277587890625e-05,
+      "mean_abs": 2.1490345716301817e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_0.wav",
+      "max_abs": 1.5974044799804688e-05,
+      "mean_abs": 2.0474008124438114e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_1.wav",
+      "max_abs": 1.52587890625e-05,
+      "mean_abs": 1.9980700471933233e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_10.wav",
+      "max_abs": 1.728534698486328e-05,
+      "mean_abs": 2.198514721385436e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_11.wav",
+      "max_abs": 1.52587890625e-05,
+      "mean_abs": 2.146526185242692e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_12.wav",
+      "max_abs": 1.3381242752075195e-05,
+      "mean_abs": 2.1543767161347205e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_13.wav",
+      "max_abs": 2.09808349609375e-05,
+      "mean_abs": 2.0515715277724667e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_14.wav",
+      "max_abs": 1.870095729827881e-05,
+      "mean_abs": 2.2561457626579795e-06,
+      "quantized_mismatch": 0.00031887755102040814,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_15.wav",
+      "max_abs": 2.5153160095214844e-05,
+      "mean_abs": 2.37823769566603e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_16.wav",
+      "max_abs": 1.6927719116210938e-05,
+      "mean_abs": 2.0728164145111805e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_17.wav",
+      "max_abs": 1.52587890625e-05,
+      "mean_abs": 2.0718366613436956e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_18.wav",
+      "max_abs": 1.780688762664795e-05,
+      "mean_abs": 2.245165887870826e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_19.wav",
+      "max_abs": 3.0338764190673828e-05,
+      "mean_abs": 2.4153964659490157e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_2.wav",
+      "max_abs": 1.4781951904296875e-05,
+      "mean_abs": 2.1161486074561253e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_3.wav",
+      "max_abs": 1.5974044799804688e-05,
+      "mean_abs": 2.146103952327394e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_4.wav",
+      "max_abs": 1.92420557141304e-05,
+      "mean_abs": 2.1977002688799985e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_5.wav",
+      "max_abs": 2.574920654296875e-05,
+      "mean_abs": 2.2798294594394974e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_6.wav",
+      "max_abs": 1.8358230590820312e-05,
+      "mean_abs": 2.0267109448468545e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_7.wav",
+      "max_abs": 2.1457672119140625e-05,
+      "mean_abs": 2.076644022963592e-06,
+      "quantized_mismatch": 0.0,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_8.wav",
+      "max_abs": 2.002716064453125e-05,
+      "mean_abs": 2.356628556299256e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    },
+    {
+      "name": "903 - Baby laugh/laugh_2.m4a_9.wav",
+      "max_abs": 1.9550323486328125e-05,
+      "mean_abs": 2.070885329885641e-06,
+      "quantized_mismatch": 0.00015943877551020407,
+      "score_delta": 0.0,
+      "decision_agrees": true
+    }
+  ],
+  "native_cases": 149,
+  "decision_agreement": 1.0,
+  "hardware_validated": false,
+  "arena_bytes": 196608,
+  "required_operators": [
+    "CONV_2D",
+    "DEPTHWISE_CONV_2D",
+    "FULLY_CONNECTED",
+    "LOGISTIC",
+    "MEAN"
+  ]
+}

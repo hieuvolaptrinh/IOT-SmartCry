@@ -1,0 +1,37 @@
+{
+  "data_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\data",
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_recall",
+  "features": [
+    "mfcc",
+    "logmel"
+  ],
+  "architectures": [
+    "ds_cnn",
+    "tiny_cnn"
+  ],
+  "epochs": 60,
+  "batch_size": 32,
+  "min_epochs": 15,
+  "patience": 12,
+  "learning_rate": 0.0002,
+  "duration": 1.0,
+  "min_recall": 0.95,
+  "min_precision": 0.5,
+  "max_fpr": 0.45,
+  "cry_cost": 1.5,
+  "training_seeds": [
+    42,
+    2026
+  ],
+  "dropout": 0.4,
+  "weight_decay": 0.0005,
+  "seed": 42,
+  "split_seed": 42,
+  "split_manifest": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v3\\20261030T032635_821074Z\\clean_split_manifest.csv",
+  "source_groups": null,
+  "bootstrap_draws": 1000,
+  "cpu": true,
+  "quick": false,
+  "audit_only": false,
+  "no_zip": false
+}

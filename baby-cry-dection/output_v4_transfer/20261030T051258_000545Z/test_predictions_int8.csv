@@ -1,0 +1,68 @@
+relative_path,folder,source_group,label,cry_score,predicted,correct
+301 - Crying baby/1-187207-A.ogg,301 - Crying baby,freesound:187207,1,0.62109375,1,True
+301 - Crying baby/1-22694-A.ogg,301 - Crying baby,freesound:22694,1,0.609375,1,True
+301 - Crying baby/1-22694-B.ogg,301 - Crying baby,freesound:22694,1,0.5078125,0,False
+301 - Crying baby/2-50665-A.ogg,301 - Crying baby,freesound:50665,1,0.640625,1,True
+301 - Crying baby/2-66637-A.ogg,301 - Crying baby,freesound:66637,1,0.5859375,0,False
+301 - Crying baby/2-66637-B.ogg,301 - Crying baby,freesound:66637,1,0.5234375,0,False
+301 - Crying baby/2-80482-A.ogg,301 - Crying baby,freesound:80482,1,0.78125,1,True
+301 - Crying baby/5-198411-A.ogg,301 - Crying baby,freesound:198411,1,0.62109375,1,True
+301 - Crying baby/5-198411-B.ogg,301 - Crying baby,freesound:198411,1,0.58984375,0,False
+301 - Crying baby/5-198411-C.ogg,301 - Crying baby,freesound:198411,1,0.5859375,0,False
+301 - Crying baby/5-198411-D.ogg,301 - Crying baby,freesound:198411,1,0.60546875,1,True
+301 - Crying baby/5-198411-E.ogg,301 - Crying baby,freesound:198411,1,0.71484375,1,True
+301 - Crying baby/5-198411-F.ogg,301 - Crying baby,freesound:198411,1,0.6640625,1,True
+301 - Crying baby/5-198411-G.ogg,301 - Crying baby,freesound:198411,1,0.66796875,1,True
+301 - Crying baby/Louise_01.m4a_0.wav,301 - Crying baby,recording:louise_01.m4a,1,0.75390625,1,True
+301 - Crying baby/Louise_01.m4a_1.wav,301 - Crying baby,recording:louise_01.m4a,1,0.6796875,1,True
+301 - Crying baby/Louise_01.m4a_10.wav,301 - Crying baby,recording:louise_01.m4a,1,0.69921875,1,True
+301 - Crying baby/Louise_01.m4a_11.wav,301 - Crying baby,recording:louise_01.m4a,1,0.76171875,1,True
+301 - Crying baby/Louise_01.m4a_12.wav,301 - Crying baby,recording:louise_01.m4a,1,0.74609375,1,True
+301 - Crying baby/Louise_01.m4a_13.wav,301 - Crying baby,recording:louise_01.m4a,1,0.66015625,1,True
+301 - Crying baby/Louise_01.m4a_14.wav,301 - Crying baby,recording:louise_01.m4a,1,0.7421875,1,True
+301 - Crying baby/Louise_01.m4a_2.wav,301 - Crying baby,recording:louise_01.m4a,1,0.5703125,0,False
+301 - Crying baby/Louise_01.m4a_3.wav,301 - Crying baby,recording:louise_01.m4a,1,0.5703125,0,False
+301 - Crying baby/Louise_01.m4a_4.wav,301 - Crying baby,recording:louise_01.m4a,1,0.64453125,1,True
+301 - Crying baby/Louise_01.m4a_5.wav,301 - Crying baby,recording:louise_01.m4a,1,0.7421875,1,True
+301 - Crying baby/Louise_01.m4a_6.wav,301 - Crying baby,recording:louise_01.m4a,1,0.75,1,True
+301 - Crying baby/Louise_01.m4a_7.wav,301 - Crying baby,recording:louise_01.m4a,1,0.6953125,1,True
+301 - Crying baby/Louise_01.m4a_8.wav,301 - Crying baby,recording:louise_01.m4a,1,0.71875,1,True
+301 - Crying baby/Louise_01.m4a_9.wav,301 - Crying baby,recording:louise_01.m4a,1,0.75,1,True
+902 - Noise/1-13572-A.ogg,902 - Noise,freesound:13572,0,0.609375,1,False
+902 - Noise/1-21421-A.ogg,902 - Noise,freesound:21421,0,0.59375,0,True
+902 - Noise/1-30344-A.ogg,902 - Noise,freesound:30344,0,0.57421875,0,True
+902 - Noise/1-34094-A.ogg,902 - Noise,freesound:34094,0,0.7109375,1,False
+902 - Noise/1-34094-B.ogg,902 - Noise,freesound:34094,0,0.53125,0,True
+902 - Noise/1-47819-A.ogg,902 - Noise,freesound:47819,0,0.4296875,0,True
+902 - Noise/1-47819-B.ogg,902 - Noise,freesound:47819,0,0.4453125,0,True
+902 - Noise/1-47819-C.ogg,902 - Noise,freesound:47819,0,0.4609375,0,True
+902 - Noise/1-48298-A.ogg,902 - Noise,freesound:48298,0,0.53515625,0,True
+902 - Noise/1-54747-A.ogg,902 - Noise,freesound:54747,0,0.5859375,0,True
+902 - Noise/1-56380-A.ogg,902 - Noise,freesound:56380,0,0.66015625,1,False
+902 - Noise/1-56380-B.ogg,902 - Noise,freesound:56380,0,0.72265625,1,False
+902 - Noise/1-56907-A.ogg,902 - Noise,freesound:56907,0,0.58984375,0,True
+902 - Noise/1-85362-A.ogg,902 - Noise,freesound:85362,0,0.55078125,0,True
+902 - Noise/1-97392-A.ogg,902 - Noise,freesound:97392,0,0.56640625,0,True
+902 - Noise/2-117271-A.ogg,902 - Noise,freesound:117271,0,0.56640625,0,True
+902 - Noise/2-144137-A.ogg,902 - Noise,freesound:144137,0,0.671875,1,False
+902 - Noise/2-69131-A.ogg,902 - Noise,freesound:69131,0,0.6875,1,False
+902 - Noise/2-69131-B.ogg,902 - Noise,freesound:69131,0,0.65625,1,False
+902 - Noise/3-123086-A.ogg,902 - Noise,freesound:123086,0,0.44140625,0,True
+902 - Noise/3-130998-A.ogg,902 - Noise,freesound:130998,0,0.4296875,0,True
+902 - Noise/3-130998-B.ogg,902 - Noise,freesound:130998,0,0.4921875,0,True
+902 - Noise/3-145577-A.ogg,902 - Noise,freesound:145577,0,0.5234375,0,True
+902 - Noise/3-161010-A.ogg,902 - Noise,freesound:161010,0,0.46875,0,True
+902 - Noise/3-51376-A.ogg,902 - Noise,freesound:51376,0,0.5859375,0,True
+902 - Noise/4-161519-A.ogg,902 - Noise,freesound:161519,0,0.4921875,0,True
+902 - Noise/4-183882-A.ogg,902 - Noise,freesound:183882,0,0.46875,0,True
+902 - Noise/4-183882-B.ogg,902 - Noise,freesound:183882,0,0.4296875,0,True
+902 - Noise/4-204115-A.ogg,902 - Noise,freesound:204115,0,0.5234375,0,True
+902 - Noise/4-223125-A.ogg,902 - Noise,freesound:223125,0,0.49609375,0,True
+902 - Noise/5-156999-A.ogg,902 - Noise,freesound:156999,0,0.5,0,True
+902 - Noise/5-156999-B.ogg,902 - Noise,freesound:156999,0,0.52734375,0,True
+902 - Noise/5-156999-C.ogg,902 - Noise,freesound:156999,0,0.51171875,0,True
+902 - Noise/5-156999-D.ogg,902 - Noise,freesound:156999,0,0.4765625,0,True
+902 - Noise/5-156999-E.ogg,902 - Noise,freesound:156999,0,0.51953125,0,True
+902 - Noise/5-195557-A.ogg,902 - Noise,freesound:195557,0,0.453125,0,True
+902 - Noise/5-243448-A.ogg,902 - Noise,freesound:243448,0,0.45703125,0,True
+902 - Noise/5-243450-A.ogg,902 - Noise,freesound:243450,0,0.48046875,0,True

@@ -1,0 +1,74 @@
+{
+  "mode": "training",
+  "selected": "yamnet_prefix4_yamnet_logmel",
+  "clean": 432,
+  "int8_test": {
+    "precision": 0.7586206896551724,
+    "recall": 0.7586206896551724,
+    "f1": 0.7586206896551724,
+    "f2": 0.7586206896551724,
+    "specificity": 0.8157894736842105,
+    "false_positive_rate": 0.1842105263157895,
+    "accuracy": 0.7910447761194029,
+    "balanced_accuracy": 0.7872050816696914,
+    "pr_auc": 0.821878329551655,
+    "roc_auc": 0.8616152450090744,
+    "confusion_matrix": [
+      [
+        31,
+        7
+      ],
+      [
+        7,
+        22
+      ]
+    ],
+    "threshold": 0.6,
+    "classification_report": {
+      "non_cry": {
+        "precision": 0.8157894736842105,
+        "recall": 0.8157894736842105,
+        "f1-score": 0.8157894736842105,
+        "support": 38.0
+      },
+      "cry": {
+        "precision": 0.7586206896551724,
+        "recall": 0.7586206896551724,
+        "f1-score": 0.7586206896551724,
+        "support": 29.0
+      },
+      "accuracy": 0.7910447761194029,
+      "macro avg": {
+        "precision": 0.7872050816696914,
+        "recall": 0.7872050816696914,
+        "f1-score": 0.7872050816696914,
+        "support": 67.0
+      },
+      "weighted avg": {
+        "precision": 0.7910447761194029,
+        "recall": 0.7910447761194029,
+        "f1-score": 0.7910447761194029,
+        "support": 67.0
+      }
+    },
+    "group_bootstrap_95_ci": {
+      "f1": [
+        0.30750000000000005,
+        0.8780487804878049
+      ],
+      "precision": [
+        0.21428571428571427,
+        0.9455023923444975
+      ],
+      "recall": [
+        0.42857142857142855,
+        0.8888888888888888
+      ]
+    },
+    "valid_bootstrap_draws": 1000
+  },
+  "validation_accepted": false,
+  "status": "completed",
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_transfer\\20261030T051258_000545Z",
+  "elapsed_seconds": 75.5
+}

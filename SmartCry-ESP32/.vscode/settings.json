@@ -1,11 +1,10 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
   "idf.extensionActivationMode": "always",
-  "clangd.path": "D:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+  "idf.buildPath": "${workspaceFolder}/build-recall",
   "clangd.arguments": [
     "--background-index",
-    "--query-driver=**",
-    "--compile-commands-dir=d:\\personal project\\babycry\\SmartCry-ESP32\\build"
+    "--compile-commands-dir=${workspaceFolder}/build-recall"
   ],
   "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "terminal.integrated.profiles.windows": {

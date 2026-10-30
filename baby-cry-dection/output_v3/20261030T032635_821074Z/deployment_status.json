@@ -1,0 +1,60 @@
+{
+  "validation_accepted": false,
+  "reasons": [
+    "Int8 validation cannot meet both requested precision and recall",
+    "Validation/test lack semantic coverage; collect independent silence/laugh/noise/cry sources"
+  ],
+  "hardware_validated": false,
+  "int8_validation": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8666666666666667,
+    "f1": 0.7536231884057971,
+    "specificity": 0.7346938775510204,
+    "false_positive_rate": 0.26530612244897955,
+    "accuracy": 0.7848101265822784,
+    "balanced_accuracy": 0.8006802721088435,
+    "pr_auc": 0.7713379578709884,
+    "roc_auc": 0.8642857142857142,
+    "confusion_matrix": [
+      [
+        36,
+        13
+      ],
+      [
+        4,
+        26
+      ]
+    ],
+    "threshold": 0.365234375
+  },
+  "float_validation_same_threshold": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8666666666666667,
+    "f1": 0.7536231884057971,
+    "specificity": 0.7346938775510204,
+    "false_positive_rate": 0.26530612244897955,
+    "accuracy": 0.7848101265822784,
+    "balanced_accuracy": 0.8006802721088435,
+    "pr_auc": 0.7741245014103261,
+    "roc_auc": 0.8625850340136055,
+    "confusion_matrix": [
+      [
+        36,
+        13
+      ],
+      [
+        4,
+        26
+      ]
+    ],
+    "threshold": 0.365234375
+  },
+  "threshold_source": "int8_validation_only",
+  "required_operators": [
+    "CONV_2D",
+    "DEPTHWISE_CONV_2D",
+    "FULLY_CONNECTED",
+    "LOGISTIC",
+    "MEAN"
+  ]
+}

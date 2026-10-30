@@ -19,6 +19,12 @@ typedef enum {
 } emotion_state_t;
 
 bool inference_init(void);
+// Reset all state after capture errors.
+void inference_reset(void);
+// Discard local speaker audio while preserving the current event latch.
+void inference_discard_audio(void);
+// True on a newly confirmed cry event (state remains UNKNOWN in cry-only mode),
+// or an optional separately configured emotion result.
 bool inference_run(const int16_t *audio, uint32_t samples,
 				   emotion_state_t *state);
 

@@ -1,0 +1,28 @@
+{
+  "data_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\data",
+  "output_dir": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v3",
+  "features": [
+    "mfcc",
+    "logmel"
+  ],
+  "architectures": [
+    "ds_cnn"
+  ],
+  "epochs": 80,
+  "batch_size": 32,
+  "min_epochs": 15,
+  "patience": 12,
+  "learning_rate": 0.0005,
+  "duration": 1.0,
+  "min_recall": 0.9,
+  "min_precision": 0.8,
+  "seed": 42,
+  "split_seed": 42,
+  "split_manifest": null,
+  "source_groups": null,
+  "bootstrap_draws": 1000,
+  "cpu": false,
+  "quick": false,
+  "audit_only": false,
+  "no_zip": false
+}

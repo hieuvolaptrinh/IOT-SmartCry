@@ -1,0 +1,20 @@
+menu "SmartCry"
+config SMARTCRY_MIC_RIGHT_SLOT
+    bool "INMP441 L/R pin selects the right I2S slot"
+    default n
+    help
+        Leave disabled when L/R is wired to GND; enable when L/R is wired high.
+config SMARTCRY_ENABLE_BATTERY
+    bool "Enable battery ADC monitoring (requires a wired voltage divider)"
+    default n
+    help
+        Enable only when GPIO1 is connected to the configured battery divider.
+        A floating ADC pin can otherwise create false low-battery alarms.
+config SMARTCRY_ENABLE_EMOTION
+    bool "Enable the separately supplied legacy emotion classifier"
+    default n
+    help
+        Default firmware detects cry events directly. Enable this only after
+        separately validating the emotion model, its labels and DSP. It needs
+        additional RAM (normally PSRAM) and does not change cry model selection.
+endmenu

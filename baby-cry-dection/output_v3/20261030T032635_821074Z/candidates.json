@@ -1,0 +1,62 @@
+[
+  {
+    "name": "ds_cnn_mfcc",
+    "feature": "mfcc",
+    "architecture": "ds_cnn",
+    "params": 4297,
+    "best_epoch": 20,
+    "validation": {
+      "precision": 0.6153846153846154,
+      "recall": 0.8,
+      "f1": 0.6956521739130435,
+      "specificity": 0.6938775510204082,
+      "false_positive_rate": 0.30612244897959184,
+      "accuracy": 0.7341772151898734,
+      "balanced_accuracy": 0.7469387755102042,
+      "pr_auc": 0.633638201591993,
+      "roc_auc": 0.7843537414965988,
+      "confusion_matrix": [
+        [
+          34,
+          15
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "threshold": 0.58
+    },
+    "constraints_met": false
+  },
+  {
+    "name": "ds_cnn_logmel",
+    "feature": "logmel",
+    "architecture": "ds_cnn",
+    "params": 4297,
+    "best_epoch": 4,
+    "validation": {
+      "precision": 0.7272727272727273,
+      "recall": 0.8,
+      "f1": 0.7619047619047619,
+      "specificity": 0.8163265306122449,
+      "false_positive_rate": 0.18367346938775508,
+      "accuracy": 0.810126582278481,
+      "balanced_accuracy": 0.8081632653061225,
+      "pr_auc": 0.7741245014103261,
+      "roc_auc": 0.8625850340136055,
+      "confusion_matrix": [
+        [
+          40,
+          9
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "threshold": 0.3705432415008545
+    },
+    "constraints_met": false
+  }
+]

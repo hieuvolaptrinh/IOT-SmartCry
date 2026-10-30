@@ -1,0 +1,13 @@
+{
+  "target": "esp32s3",
+  "idf_version": "5.5.4",
+  "build_success": true,
+  "app_bytes": 359648,
+  "app_sha256": "fc3580a3804ae26b85856c06a6903b49b4881d0d5e1301c779bc9657b3206fdd",
+  "model_sha256": "cf40bcd21e4c0b468f1ba8aaa4afc40e710bc34be1d33d7dd66f9358c71fd239",
+  "build_directory": "build-recall",
+  "source_run": "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_transfer\\20261030T051258_000545Z",
+  "psram_enabled": false,
+  "hardware_validated": false,
+  "flashed": false
+}

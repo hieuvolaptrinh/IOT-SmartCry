@@ -1,0 +1,20 @@
+{
+  "raw": 432,
+  "clean": 432,
+  "split": {
+    "train": 286,
+    "validation": 79,
+    "test": 67
+  },
+  "missing_semantic_coverage": {
+    "validation": [
+      "901 - Silence"
+    ],
+    "test": [
+      "901 - Silence",
+      "903 - Baby laugh"
+    ]
+  },
+  "split_sha256": "020c970df19a5cb0adf1089f23733e37d545f324fcc2b5cabd078eecaa58079c",
+  "provenance": "filename heuristic unless verified IDs supplied"
+}

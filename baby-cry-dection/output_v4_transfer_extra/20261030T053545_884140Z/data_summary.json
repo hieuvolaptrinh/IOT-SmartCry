@@ -1,0 +1,24 @@
+{
+  "raw": 432,
+  "clean": 432,
+  "split": {
+    "train": 286,
+    "validation": 79,
+    "test": 67
+  },
+  "missing_semantic_coverage": {
+    "validation": [
+      "901 - Silence"
+    ],
+    "test": [
+      "901 - Silence",
+      "903 - Baby laugh"
+    ]
+  },
+  "split_sha256": "020c970df19a5cb0adf1089f23733e37d545f324fcc2b5cabd078eecaa58079c",
+  "provenance": "filename heuristic unless verified IDs supplied",
+  "extra_train_positive": 479,
+  "training_total": 765,
+  "auxiliary_manifest_sha256": "c89cd42b71f5865acd490a7766a61d6273c54d7fb67e9e302c2bab32868582cf",
+  "auxiliary_overlap_check": "exact bytes/PCM + 2kHz normalized sliding waveform correlation >= .98; not proof of child independence"
+}
