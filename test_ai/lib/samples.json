@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cry",
+    "title": "Tiếng khóc",
+    "label": "cry",
+    "path": "baby-cry-dection/data/301 - Crying baby/1-187207-A.ogg",
+    "split": "test"
+  },
+  {
+    "id": "noncry",
+    "title": "Âm thanh khác",
+    "label": "non_cry",
+    "path": "baby-cry-dection/data/902 - Noise/1-13572-A.ogg",
+    "split": "test"
+  },
+  {
+    "id": "belly_pain",
+    "title": "belly_pain",
+    "label": "belly_pain",
+    "path": "baby-emotion/dataset/belly_pain/401c.wav",
+    "split": "test"
+  },
+  {
+    "id": "hungry",
+    "title": "hungry",
+    "label": "hungry",
+    "path": "baby-emotion/dataset/hungry/0a983cd2-0078-4698-a048-99ac01eb167a-1433917038889-1.7-f-04-hu.wav",
+    "split": "test"
+  },
+  {
+    "id": "lonely_scared",
+    "title": "lonely_scared",
+    "label": "lonely_scared",
+    "path": "baby-emotion/dataset/lonely_scared/3f61124d-d02c-47dd-a009-44e97e60c4ca-1430759482503-1.7-f-72-lo.wav",
+    "split": "test"
+  },
+  {
+    "id": "tired_discomfort",
+    "title": "tired_discomfort",
+    "label": "tired_discomfort",
+    "path": "baby-emotion/dataset/tired_discomfort/5B416CE8-2591-4531-9ADC-86D085B5D48B-1430144827-1.0-m-48-ti.wav",
+    "split": "test"
+  }
+]
