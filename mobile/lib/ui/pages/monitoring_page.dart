@@ -56,12 +56,7 @@ class MonitoringPage extends StatelessWidget {
                 ? AppColors.dangerSoft
                 : AppColors.successSoft,
             trailing: vm.isConnected
-                ? FilledButton.icon(
-                    key: const ValueKey('simulate_cry'),
-                    onPressed: vm.simulateCry,
-                    icon: const Icon(Icons.science_rounded, size: 18),
-                    label: const Text('Mô phỏng'),
-                  )
+                ? null
                 : TextButton(
                     onPressed: () =>
                         context.read<NavigationViewModel>().goTo(3),
@@ -336,7 +331,7 @@ class _EmptyEvents extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         const Text(
-          'Kết nối thiết bị và dùng nút Mô phỏng để kiểm thử.',
+          'Hệ thống sẽ tự động hiển thị khi ESP32 phát hiện tiếng khóc.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),

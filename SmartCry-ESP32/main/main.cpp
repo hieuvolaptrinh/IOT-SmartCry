@@ -1,3 +1,13 @@
+#include <stdio.h>
+#include <string.h>
+#include <algorithm>
+
+extern "C" {
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+}
+
 #include "audio.h"
 #include "alarm.h"
 #include "battery.h"
@@ -6,22 +16,44 @@
 #include "sdkconfig.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/queue.h"
-#include "freertos/task.h"
+#include "wifi_manager.h"
+#include "mqtt_manager.h"
+#include "wifi_config.h"
 
 namespace {
 constexpr char TAG[] = "SMARTCRY";
 constexpr size_t kChunkSamples = 512;
 constexpr size_t kQueueChunks = 16;  // 512 ms of audio; bounded memory and backlog.
 static_assert(AUDIO_SAMPLE_RATE_HZ == CRY_MODEL_SAMPLE_RATE, "I2S and model rates must match");
+
 struct AudioChunk {
     uint32_t sequence;
     bool valid;
     bool speaker_active;
     int16_t pcm[kChunkSamples];
 };
+
 QueueHandle_t audio_queue = nullptr;
+
+static void on_remote_wifi_config(const char *new_ssid, const char *new_pass)
+{
+    printf("\n>>> [NET] Nhận lệnh đổi Wi-Fi từ xa qua MQTT: SSID='%s'\n", new_ssid);
+    wifi_manager_connect(new_ssid, new_pass);
+}
+
+static void on_wifi_status(bool connected, const char *ip_str)
+{
+    if (connected)
+    {
+        printf("\n>>> [NET] Wi-Fi da ket noi! IP: %s\n", ip_str);
+        // Khoi tao ket noi MQTT Broker Cloud
+        mqtt_manager_init("SmartCry-01", NULL);
+    }
+    else
+    {
+        printf("\n>>> [NET] Wi-Fi mat ket noi!\n");
+    }
+}
 
 void capture_task(void *) {
     AudioChunk chunk = {};
@@ -59,7 +91,8 @@ void capture_task(void *) {
 }  // namespace
 
 extern "C" void app_main(void) {
-    ESP_LOGI(TAG, "Starting ESP32-S3 cry detector");
+    ESP_LOGI(TAG, "Starting ESP32-S3 cry detector with IoT Cloud");
+
     // Reserve capture memory before the large tensor arena consumes the heap.
     audio_queue = xQueueCreate(kQueueChunks, sizeof(AudioChunk));
     if (!audio_queue) stop_startup("Audio queue allocation failed");
@@ -68,16 +101,29 @@ extern "C" void app_main(void) {
     if (!alarm_init(audio_play_pcm, nullptr)) stop_startup("Alarm initialization failed");
     if (xTaskCreate(capture_task, "smartcry_capture", 4096, nullptr, 5, nullptr) != pdPASS)
         stop_startup("Capture task allocation failed");
+
 #if CONFIG_SMARTCRY_ENABLE_BATTERY
     if (!battery_init(nullptr)) ESP_LOGW(TAG, "Battery monitor unavailable");
 #else
-    ESP_LOGI(TAG, "Battery ADC disabled; enable only after wiring the voltage divider");
+    if (!battery_init(nullptr)) {
+        ESP_LOGI(TAG, "Battery init continuing...");
+    }
 #endif
+
+    // Đăng ký callback nhận cấu hình Wi-Fi mới từ Cloud/App
+    mqtt_manager_set_wifi_config_callback(on_remote_wifi_config);
+
+    // Khoi tao mang Wi-Fi va luu tru NVS (tu dong ket noi neu da co cau hinh)
+    wifi_manager_init(on_wifi_status);
+
     ESP_LOGI(TAG, "Ready; free_internal=%u largest_internal=%u",
              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
              static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
+
     AudioChunk chunk;
     uint32_t expected_sequence = 0;
+    uint32_t last_status_tick = 0;
+
     while (true) {
         if (xQueueReceive(audio_queue, &chunk, portMAX_DELAY) != pdTRUE) continue;
         if (!chunk.valid || chunk.sequence != expected_sequence) {
@@ -90,11 +136,37 @@ extern "C" void app_main(void) {
             inference_discard_audio();
             continue;
         }
+
         emotion_state_t state = EMOTION_UNKNOWN;
         if (inference_run(chunk.pcm, kChunkSamples, &state)) {
-            const alarm_type_t type = state == EMOTION_UNKNOWN ? ALARM_CRY_DETECTED :
+            // 1. Chuyen state thanh ly do de gui MQTT
+            const char *reason_str = "other";
+            switch (state) {
+                case EMOTION_BELLY_PAIN: reason_str = "belly_pain"; break;
+                case EMOTION_BURPING:    reason_str = "burping"; break;
+                case EMOTION_COLD_HOT:   reason_str = "cold_hot"; break;
+                case EMOTION_DISCOMFORT: reason_str = "discomfort"; break;
+                case EMOTION_HUNGRY:     reason_str = "hungry"; break;
+                case EMOTION_TIRED:      reason_str = "tired"; break;
+                default:                 reason_str = "cry"; break;
+            }
+
+            // 2. GUI MQTT TRUOC KHI PHAT LOA
+            mqtt_manager_publish_cry_event(reason_str, 0.88f,
+                                           battery_get_voltage_mv(),
+                                           battery_get_percentage());
+
+            // 3. Phat chuong bao qua Loa phan cung MAX98357A (sau khi da gui Cloud)
+            const alarm_type_t type = (state == EMOTION_UNKNOWN) ? ALARM_CRY_DETECTED :
                 static_cast<alarm_type_t>(ALARM_BELLY_PAIN + static_cast<int>(state));
             if (!alarm_trigger(type)) ESP_LOGW(TAG, "Alarm trigger failed");
+        }
+
+        // Gui heartbeat dinh ky moi 30 giay len Cloud
+        uint32_t current_tick = xTaskGetTickCount();
+        if ((current_tick - last_status_tick) > pdMS_TO_TICKS(30000)) {
+            last_status_tick = current_tick;
+            mqtt_manager_publish_status(battery_get_voltage_mv(), battery_get_percentage());
         }
     }
 }

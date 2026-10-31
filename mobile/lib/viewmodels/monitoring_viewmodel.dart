@@ -104,16 +104,21 @@ class MonitoringViewModel extends ChangeNotifier {
     notifyListeners();
     if (!payload.isCry) return;
     final inserted = await _eventsRepository.addCry(payload);
-    if (!inserted || !notificationsEnabled) return;
+    debugPrint('[MonitoringVM] Sự kiện tiếng khóc được lưu vào DB: $inserted');
+    if (!inserted) return;
+
     final device = await _devicesRepository.findByIdentifier(
       payload.deviceIdentifier,
     );
-    if (!await _notificationService.hasPermission()) return;
-    await _notificationService.showCryAlert(
-      deviceName: device?.displayName ?? payload.deviceIdentifier,
-      reason: (payload.reason ?? BabyCryReason.other).label,
-      confidence: payload.confidence,
-    );
+    try {
+      await _notificationService.showCryAlert(
+        deviceName: device?.displayName ?? payload.deviceIdentifier,
+        reason: (payload.reason ?? BabyCryReason.other).label,
+        confidence: payload.confidence,
+      );
+    } catch (e) {
+      debugPrint('[MonitoringVM] Lỗi hiển thị thông báo: $e');
+    }
   }
 
   @override

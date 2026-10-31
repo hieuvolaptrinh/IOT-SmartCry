@@ -188,13 +188,15 @@ void battery_monitor_task(void *)
 
             ESP_LOGD(TAG, "Battery: %lu mV (%u%%), Low: %s", avg_mv, pct, is_low ? "YES" : "NO");
 
-            // Kiểm tra và phát cảnh báo qua loa khi pin yếu
+            // Kiem tra va canh bao khi pin yeu (chi log, khong phat loa de tranh Wi-Fi drop)
             if (is_low && g_config.auto_alarm_enabled) {
                 uint32_t now_sec = xTaskGetTickCount() * portTICK_PERIOD_MS / 1000U;
                 if (g_last_alert_time_sec == 0 || (now_sec - g_last_alert_time_sec) >= g_config.alert_cooldown_sec) {
                     g_last_alert_time_sec = now_sec;
-                    ESP_LOGW(TAG, "LOW BATTERY ALERT! Voltage: %lu mV (%u%%) - Triggering speaker alarm!", avg_mv, pct);
-                    alarm_trigger(ALARM_LOW_BATTERY);
+                    ESP_LOGW(TAG, "LOW BATTERY! Voltage: %lu mV (%u%%) - Please charge soon!", avg_mv, pct);
+                    // NOTE: Khong phat loa o day vi loa keo dong qua lon luc pin thap
+                    // se lam Wi-Fi mat buffer (wifi:m f null) va MQTT bi ngat ket noi.
+                    // Canh bao pin duoc gui len App qua MQTT status heartbeat 30 giay.
                 }
             }
         }

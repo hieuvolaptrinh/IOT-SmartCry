@@ -9,7 +9,7 @@
 namespace {
 
 constexpr size_t kChunkSamples = ALARM_SAMPLE_RATE_HZ / 50;  // 20 ms
-constexpr uint8_t kDefaultVolume = 70;
+constexpr uint8_t kDefaultVolume = 35;
 constexpr uint32_t kTaskStackSize = 3072;
 constexpr UBaseType_t kTaskPriority = 4;
 

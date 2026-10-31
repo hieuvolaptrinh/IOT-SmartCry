@@ -3,7 +3,8 @@
     {
       "name": "ESP-IDF",
       "configurationProvider": "espressif.esp-idf-extension",
-      "compileCommands": "${workspaceFolder}/build-recall/compile_commands.json",
+      "compilerPath": "",
+      "compileCommands": "d:\\IOT-SmartCry\\SmartCry-ESP32\\build\\compile_commands.json",
       "includePath": [
         "${workspaceFolder}/**"
       ],

@@ -4,7 +4,7 @@ import 'data/repository/device_repository.dart';
 import 'data/repository/event_repository.dart';
 import 'data/repository/settings_repository.dart';
 import 'services/baby_cry_device_adapter.dart';
-import 'services/mock_baby_cry_device_adapter.dart';
+import 'services/real_baby_cry_device_adapter.dart';
 import 'services/notification_service.dart';
 import 'viewmodels/navigation_viewmodel.dart';
 
@@ -46,7 +46,7 @@ class AppDependencies {
       devices: deviceRepository,
       events: EventRepository(db, deviceRepository),
       settings: SettingsRepository(db),
-      adapter: adapter ?? MockBabyCryDeviceAdapter(),
+      adapter: adapter ?? RealBabyCryDeviceAdapter(),
       notifications: notificationService,
       navigation: navigation,
     );
