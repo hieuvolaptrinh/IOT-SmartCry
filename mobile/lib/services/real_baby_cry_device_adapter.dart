@@ -75,9 +75,11 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
       if (status?.state == MqttConnectionState.connected) {
         debugPrint('[SmartCry Adapter] Đã kết nối MQTT Broker thành công!');
 
-        // Đăng ký nhận sự kiện từ tất cả thiết bị SmartCry
+        // Đăng ký nhận sự kiện và trạng thái từ thiết bị SmartCry
         _mqttClient!.subscribe('smartcry/+/events', MqttQos.atLeastOnce);
         _mqttClient!.subscribe('smartcry/SmartCry-01/events', MqttQos.atLeastOnce);
+        _mqttClient!.subscribe('smartcry/+/status', MqttQos.atLeastOnce);
+        _mqttClient!.subscribe('smartcry/SmartCry-01/status', MqttQos.atLeastOnce);
 
         _mqttClient!.updates?.listen((messages) {
           for (final message in messages) {
@@ -95,10 +97,21 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
     }
   }
 
+  String _lastKnownIp = '192.168.1.50';
+
   void _handleIncomingMqttMessage(String topic, String payloadStr) {
     try {
       final data = jsonDecode(payloadStr) as Map<String, dynamic>;
-      debugPrint('[SmartCry Adapter] Nhận bản tin MQTT: $payloadStr');
+      debugPrint('[SmartCry Adapter] Nhận bản tin MQTT [$topic]: $payloadStr');
+
+      // Nếu là gói tin trạng thái heartbeat / online
+      if (topic.endsWith('/status')) {
+        final ip = data['ip'] as String?;
+        if (ip != null && ip.isNotEmpty && ip != '0.0.0.0') {
+          _lastKnownIp = ip;
+        }
+        return;
+      }
 
       final isCry = data['is_cry'] as bool? ?? false;
       final deviceId = (data['device_id'] as String?) ?? _connectedIdentifier ?? 'SmartCry-01';
@@ -171,13 +184,15 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
       await FlutterBluePlus.stopScan();
     }
 
-    // Nếu không tìm thấy qua sóng BLE, thêm tùy chọn kết nối IP/Mạng nội bộ
-    if (results.isEmpty) {
-      results.add(
+    // Luôn đảm bảo có SmartCry-01 trong danh sách để người dùng có thể cấu hình Wi-Fi ngay
+    final hasSmartCry = results.any((d) => d.id == 'SmartCry-01');
+    if (!hasSmartCry) {
+      results.insert(
+        0,
         const EspDevice(
           id: 'SmartCry-01',
-          name: 'SmartCry Nursery',
-          rssi: -55,
+          name: 'SmartCry Nursery (Thiết bị IoT)',
+          rssi: -50,
           isCompatible: true,
         ),
       );
@@ -191,7 +206,7 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
     _connectedIdentifier = device.id;
 
     // Nếu đây là thiết bị BLE thực tế (MAC address)
-    if (device.id.contains(':') && Platform.isAndroid || Platform.isIOS) {
+    if (device.id.contains(':') && (Platform.isAndroid || Platform.isIOS)) {
       try {
         _connectedBleDevice = BluetoothDevice.fromId(device.id);
         await _connectedBleDevice!.connect(
@@ -238,9 +253,24 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
     required String ssid,
     required String password,
   }) async {
-    debugPrint('[SmartCry] Đang nạp Wi-Fi: SSID=$ssid');
+    final cleanSsid = ssid.trim();
+    final cleanPass = password.trim();
+    final deviceId = _connectedIdentifier ?? 'SmartCry-01';
+    final payloadJson = jsonEncode({'ssid': cleanSsid, 'pass': cleanPass});
 
-    // Nếu có kết nối BLE tới ESP32, ghi thông tin vào Characteristic
+    debugPrint('[SmartCry] Đang gửi cấu hình Wi-Fi mới tới $deviceId: SSID=$cleanSsid');
+
+    // 1. Gửi cấu hình từ xa qua MQTT Cloud Topic smartcry/{deviceId}/config
+    if (_mqttClient != null &&
+        _mqttClient!.connectionStatus?.state == MqttConnectionState.connected) {
+      final builder = MqttClientPayloadBuilder();
+      builder.addString(payloadJson);
+      final topic = 'smartcry/$deviceId/config';
+      _mqttClient!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
+      debugPrint('[SmartCry Adapter] Đã gửi lệnh cấu hình Wi-Fi qua MQTT [$topic]: $payloadJson');
+    }
+
+    // 2. Nếu có kết nối BLE tới ESP32, ghi thông tin vào Characteristic
     if (_connectedBleDevice != null) {
       try {
         final services = await _connectedBleDevice!.discoverServices();
@@ -248,8 +278,7 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
           if (s.uuid == serviceUuid) {
             for (final c in s.characteristics) {
               if (c.uuid == charProvUuid) {
-                final payload = jsonEncode({'ssid': ssid, 'pass': password});
-                await c.write(utf8.encode(payload));
+                await c.write(utf8.encode(payloadJson));
                 debugPrint('[SmartCry BLE] Đã gửi thông tin Wi-Fi qua BLE');
               }
             }
@@ -260,11 +289,11 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
       }
     }
 
-    // Đợi 2 giây để ESP32 kết nối mạng
-    await Future.delayed(const Duration(seconds: 2));
+    // Đợi 2.5 giây để ESP32 nhận lệnh, lưu NVS Flash và kết nối mạng
+    await Future.delayed(const Duration(milliseconds: 2500));
 
-    // Trả về IP xác nhận của ESP32 vừa kết nối
-    return '192.168.1.22';
+    // Trả về IP xác nhận của ESP32
+    return _lastKnownIp;
   }
 
   // ===========================================================================

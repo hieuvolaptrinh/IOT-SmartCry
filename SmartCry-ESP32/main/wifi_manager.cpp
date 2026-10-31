@@ -170,6 +170,10 @@ bool wifi_manager_connect(const char *ssid, const char *password)
 
     wifi_config_t wifi_config = {};
     strncpy((char *)wifi_config.sta.ssid, ssid, sizeof(wifi_config.sta.ssid) - 1);
+    if (password && strlen(password) > 0)
+    {
+        strncpy((char *)wifi_config.sta.password, password, sizeof(wifi_config.sta.password) - 1);
+    }
     wifi_config.sta.threshold.authmode = WIFI_AUTH_OPEN;
     wifi_config.sta.pmf_cfg.capable = true;
     wifi_config.sta.pmf_cfg.required = false;
@@ -230,18 +234,17 @@ bool wifi_manager_init(wifi_status_callback_t callback)
     char target_pass[64] = {0};
     bool has_config = false;
 
-    // Neu trong wifi_config.h co khai bao Wi-Fi mac dinh thi luon cap nhat vao NVS
-    if (strlen(DEFAULT_WIFI_SSID) > 0)
+    if (wifi_manager_load_credentials(target_ssid, sizeof(target_ssid), target_pass, sizeof(target_pass)))
+    {
+        ESP_LOGI(TAG, "Nạp cấu hình Wi-Fi đã lưu từ NVS: SSID='%s'", target_ssid);
+        has_config = true;
+    }
+    else if (strlen(DEFAULT_WIFI_SSID) > 0)
     {
         strncpy(target_ssid, DEFAULT_WIFI_SSID, sizeof(target_ssid) - 1);
         strncpy(target_pass, DEFAULT_WIFI_PASSWORD, sizeof(target_pass) - 1);
-        ESP_LOGI(TAG, "Nạp cấu hình Wi-Fi từ wifi_config.h: SSID='%s'", target_ssid);
+        ESP_LOGI(TAG, "Nạp cấu hình Wi-Fi mặc định từ wifi_config.h: SSID='%s'", target_ssid);
         wifi_manager_save_credentials(target_ssid, target_pass);
-        has_config = true;
-    }
-    else if (wifi_manager_load_credentials(target_ssid, sizeof(target_ssid), target_pass, sizeof(target_pass)))
-    {
-        ESP_LOGI(TAG, "Nạp cấu hình Wi-Fi từ NVS: SSID='%s'", target_ssid);
         has_config = true;
     }
 

@@ -15,6 +15,12 @@ extern "C"
 #include "mqtt_manager.h"
 #include "wifi_config.h"
 
+static void on_remote_wifi_config(const char *new_ssid, const char *new_pass)
+{
+    printf("\n>>> [NET] Nhận lệnh đổi Wi-Fi từ xa qua MQTT: SSID='%s'\n", new_ssid);
+    wifi_manager_connect(new_ssid, new_pass);
+}
+
 static void on_wifi_status(bool connected, const char *ip_str)
 {
     if (connected)
@@ -73,6 +79,9 @@ extern "C" void app_main(void)
         printf("Battery Init Failed! (Continuing without battery monitoring)\n");
     }
 
+    // Đăng ký callback nhận cấu hình Wi-Fi mới từ Cloud/App
+    mqtt_manager_set_wifi_config_callback(on_remote_wifi_config);
+
     // Khoi tao mang Wi-Fi va luu tru NVS (tu dong ket noi neu da co cau hinh)
     wifi_manager_init(on_wifi_status);
 
@@ -93,12 +102,7 @@ extern "C" void app_main(void)
             emotion_state_t state = EMOTION_UNKNOWN;
             if (inference_run(audio_buffer, 512, &state))
             {
-                // 1. Phat chuong bao qua Loa phan cung MAX98357A
-                const alarm_type_t state_alarm = static_cast<alarm_type_t>(
-                    ALARM_BELLY_PAIN + static_cast<int>(state));
-                alarm_trigger(state_alarm);
-
-                // 2. Chuyen state thanh ma ly do de gui len App
+                // 1. Chuyen state thanh ma ly do de gui len App
                 const char *reason_str = "other";
                 switch (state)
                 {
@@ -111,10 +115,16 @@ extern "C" void app_main(void)
                     default:                 reason_str = "other"; break;
                 }
 
-                // 3. Ban su kien thoi gian thuc qua MQTT Cloud cho Mobile App
+                // 2. GUI MQTT TRUOC KHI PHAT LOA
+                // (Loa keo dong co the lam Wi-Fi mat buffer -> MQTT drop neu gui sau)
                 mqtt_manager_publish_cry_event(reason_str, 0.88f,
                                                battery_get_voltage_mv(),
                                                battery_get_percentage());
+
+                // 3. Phat chuong bao qua Loa phan cung MAX98357A (sau khi da gui Cloud)
+                const alarm_type_t state_alarm = static_cast<alarm_type_t>(
+                    ALARM_BELLY_PAIN + static_cast<int>(state));
+                alarm_trigger(state_alarm);
             }
         }
         else

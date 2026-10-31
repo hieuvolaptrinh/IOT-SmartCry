@@ -14,7 +14,7 @@
     }
   },
   "idf.currentSetup": "D:\\esp\\v5.5.5\\esp-idf",
-  "idf.port": "COM5",
+  "idf.port": "COM6",
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32s3"
   },

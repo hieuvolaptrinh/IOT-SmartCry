@@ -4,6 +4,7 @@
  */
 
 #include "mqtt_manager.h"
+#include "wifi_manager.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -17,7 +18,13 @@ static const char *TAG = "MQTT_MGR";
 static esp_mqtt_client_handle_t s_mqtt_client = NULL;
 static bool s_is_connected = false;
 static char s_device_id[64] = "SmartCry-01";
+static mqtt_wifi_config_callback_t s_wifi_config_cb = NULL;
 static int s_msg_id_counter = 0;
+
+void mqtt_manager_set_wifi_config_callback(mqtt_wifi_config_callback_t cb)
+{
+    s_wifi_config_cb = cb;
+}
 
 /**
  * @brief Xử lý các sự kiện MQTT từ ESP-IDF.
@@ -30,12 +37,60 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
     switch ((esp_mqtt_event_id_t)event_id)
     {
     case MQTT_EVENT_CONNECTED:
+    {
         s_is_connected = true;
         ESP_LOGI(TAG, "==========================================");
         ESP_LOGI(TAG, " Đã kết nối MQTT Broker Cloud thành công!");
         ESP_LOGI(TAG, " Thiết bị: %s", s_device_id);
         ESP_LOGI(TAG, "==========================================");
+
+        // Lắng nghe lệnh cấu hình Wi-Fi từ xa từ Mobile App
+        char config_topic[128];
+        snprintf(config_topic, sizeof(config_topic), "smartcry/%s/config", s_device_id);
+        esp_mqtt_client_subscribe(s_mqtt_client, config_topic, 1);
+        ESP_LOGI(TAG, "Đã đăng ký nhận lệnh cấu hình tại: %s", config_topic);
+
+        // Gửi bản tin trạng thái online ngay lập tức lên Cloud
+        mqtt_manager_publish_status(0, 0);
         break;
+    }
+
+    case MQTT_EVENT_DATA:
+    {
+        // Nhận dữ liệu điều khiển từ Mobile App
+        if (event->data_len > 0)
+        {
+            char *buf = (char *)malloc(event->data_len + 1);
+            if (buf)
+            {
+                memcpy(buf, event->data, event->data_len);
+                buf[event->data_len] = '\0';
+                ESP_LOGI(TAG, "Nhận lệnh cấu hình từ App: %s", buf);
+
+                cJSON *root = cJSON_Parse(buf);
+                if (root)
+                {
+                    cJSON *ssid_item = cJSON_GetObjectItem(root, "ssid");
+                    cJSON *pass_item = cJSON_GetObjectItem(root, "pass");
+
+                    if (ssid_item && cJSON_IsString(ssid_item) && (ssid_item->valuestring != NULL))
+                    {
+                        const char *new_ssid = ssid_item->valuestring;
+                        const char *new_pass = (pass_item && cJSON_IsString(pass_item)) ? pass_item->valuestring : "";
+
+                        ESP_LOGI(TAG, "=> Cập nhật Wi-Fi mới từ App: SSID='%s'", new_ssid);
+                        if (s_wifi_config_cb)
+                        {
+                            s_wifi_config_cb(new_ssid, new_pass);
+                        }
+                    }
+                    cJSON_Delete(root);
+                }
+                free(buf);
+            }
+        }
+        break;
+    }
 
     case MQTT_EVENT_DISCONNECTED:
         s_is_connected = false;
@@ -151,6 +206,7 @@ bool mqtt_manager_publish_status(uint32_t battery_mv, uint8_t battery_pct)
 
     cJSON_AddStringToObject(root, "device_id", s_device_id);
     cJSON_AddBoolToObject(root, "online", true);
+    cJSON_AddStringToObject(root, "ip", wifi_manager_get_ip());
     cJSON_AddNumberToObject(root, "battery_mv", battery_mv);
     cJSON_AddNumberToObject(root, "battery_pct", battery_pct);
     cJSON_AddNumberToObject(root, "timestamp", (double)time(NULL));

@@ -55,6 +55,18 @@ bool mqtt_manager_publish_cry_event(const char *reason, float confidence,
 bool mqtt_manager_publish_status(uint32_t battery_mv, uint8_t battery_pct);
 
 /**
+ * @brief Định nghĩa hàm callback khi nhận được lệnh cấu hình Wi-Fi mới từ App Mobile qua MQTT.
+ * @param ssid Tên Wi-Fi mới.
+ * @param password Mật khẩu Wi-Fi mới.
+ */
+typedef void (*mqtt_wifi_config_callback_t)(const char *ssid, const char *password);
+
+/**
+ * @brief Đăng ký hàm nhận lệnh đổi Wi-Fi từ xa qua MQTT.
+ */
+void mqtt_manager_set_wifi_config_callback(mqtt_wifi_config_callback_t cb);
+
+/**
  * @brief Dừng MQTT Client và giải phóng tài nguyên.
  */
 void mqtt_manager_stop(void);
