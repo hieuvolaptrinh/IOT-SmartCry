@@ -140,15 +140,13 @@ extern "C" void app_main(void) {
         emotion_state_t state = EMOTION_UNKNOWN;
         if (inference_run(chunk.pcm, kChunkSamples, &state)) {
             // 1. Chuyen state thanh ly do de gui MQTT
-            const char *reason_str = "other";
+            const char *reason_str = "cry";
             switch (state) {
-                case EMOTION_BELLY_PAIN: reason_str = "belly_pain"; break;
-                case EMOTION_BURPING:    reason_str = "burping"; break;
-                case EMOTION_COLD_HOT:   reason_str = "cold_hot"; break;
-                case EMOTION_DISCOMFORT: reason_str = "discomfort"; break;
-                case EMOTION_HUNGRY:     reason_str = "hungry"; break;
-                case EMOTION_TIRED:      reason_str = "tired"; break;
-                default:                 reason_str = "cry"; break;
+                case EMOTION_BELLY_PAIN:       reason_str = "belly_pain"; break;
+                case EMOTION_HUNGRY:           reason_str = "hungry"; break;
+                case EMOTION_LONELY_SCARED:    reason_str = "lonely_scared"; break;
+                case EMOTION_TIRED_DISCOMFORT: reason_str = "tired_discomfort"; break;
+                default:                       reason_str = "cry"; break;
             }
 
             // 2. GUI MQTT TRUOC KHI PHAT LOA
@@ -157,8 +155,14 @@ extern "C" void app_main(void) {
                                            battery_get_percentage());
 
             // 3. Phat chuong bao qua Loa phan cung MAX98357A (sau khi da gui Cloud)
-            const alarm_type_t type = (state == EMOTION_UNKNOWN) ? ALARM_CRY_DETECTED :
-                static_cast<alarm_type_t>(ALARM_BELLY_PAIN + static_cast<int>(state));
+            alarm_type_t type = ALARM_CRY_DETECTED;
+            switch (state) {
+                case EMOTION_BELLY_PAIN:       type = ALARM_BELLY_PAIN; break;
+                case EMOTION_HUNGRY:           type = ALARM_HUNGRY; break;
+                case EMOTION_LONELY_SCARED:    type = ALARM_DISCOMFORT; break;
+                case EMOTION_TIRED_DISCOMFORT: type = ALARM_TIRED; break;
+                default:                       type = ALARM_CRY_DETECTED; break;
+            }
             if (!alarm_trigger(type)) ESP_LOGW(TAG, "Alarm trigger failed");
         }
 
