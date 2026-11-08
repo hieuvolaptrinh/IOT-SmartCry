@@ -34,6 +34,7 @@ static_assert(kEmotionSamples % CRY_MODEL_SAMPLES == 0, "Legacy emotion window m
 int16_t *emotion_audio = nullptr;
 size_t emotion_count = 0;
 bool emotion_ready = false;
+bool emotion_reported = false;
 #endif
 extern const uint8_t model_start[] asm("_binary_smartcry_model_tflite_start");
 extern const uint8_t model_end[] asm("_binary_smartcry_model_tflite_end");
@@ -69,6 +70,7 @@ void inference_reset(void) {
     confirmation.reset();
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
     emotion_count = 0;
+    emotion_reported = false;
 #endif
 }
 
@@ -141,15 +143,46 @@ bool inference_run(const int16_t *audio, uint32_t samples, emotion_state_t *stat
         if (audio_count == CRY_MODEL_SAMPLES) {
             bool cry = false;
             if (detect(&cry)) {
-                if (confirmation.update(cry)) { ESP_LOGI(TAG, "Cry event confirmed (2 of 3 windows)"); event = true; }
+                const bool confirmed = confirmation.update(cry);
+                if (confirmed) {
+                    ESP_LOGI(TAG, "Cry event confirmed (2 of 3 windows)");
+#if CONFIG_SMARTCRY_ENABLE_EMOTION
+                    if (emotion_ready) {
+                        // Start a clean five-second classification window after
+                        // confirmation. Do not play the generic tone first: its
+                        // speaker audio would reset this window before a voice
+                        // prompt could be selected.
+                        emotion_count = 0;
+                        ESP_LOGI(TAG, "Collecting audio for reason classification");
+                    } else {
+                        event = true;
+                    }
+#else
+                    event = true;
+#endif
+                }
+#if CONFIG_SMARTCRY_ENABLE_EMOTION
+                if (!confirmation.latched) {
+                    emotion_count = 0;
+                    emotion_reported = false;
+                }
+#endif
             } else {
                 // Inference errors must not bridge unrelated positive windows.
                 confirmation.reset();
+#if CONFIG_SMARTCRY_ENABLE_EMOTION
+                emotion_count = 0;
+                emotion_reported = false;
+#endif
             }
             audio_count = 0;
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
             if (emotion_ready && emotion_count == kEmotionSamples) {
-                if (confirmation.latched && emotion_classifier_run(emotion_audio, state)) event = true;
+                if (confirmation.latched && !emotion_reported &&
+                    emotion_classifier_run(emotion_audio, state)) {
+                    event = true;
+                    emotion_reported = true;
+                }
                 emotion_count = 0;
             }
 #endif

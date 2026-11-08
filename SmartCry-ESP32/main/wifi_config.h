@@ -10,7 +10,7 @@
 #pragma once
 
 // Tên Wi-Fi nhà bạn (hoặc điểm phát sóng Hotspot từ điện thoại)
-#define DEFAULT_WIFI_SSID "K64/126 TDT"
+#define DEFAULT_WIFI_SSID "VU VUONG"
 
 // Mật khẩu Wi-Fi (để trống nếu mạng không có mật khẩu)
-#define DEFAULT_WIFI_PASSWORD "12345678@"
+#define DEFAULT_WIFI_PASSWORD "81818282"

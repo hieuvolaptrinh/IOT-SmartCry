@@ -1,6 +1,7 @@
 #include "alarm.h"
 
 #include <algorithm>
+#include <cstring>
 
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -61,6 +62,87 @@ alarm_type_t g_current = ALARM_NONE;
 uint8_t g_volume = kDefaultVolume;
 bool g_stop_requested = false;
 bool g_initialized = false;
+
+extern const uint8_t prompt_belly_pain_start[]
+    asm("_binary_prompt_belly_pain_wav_start");
+extern const uint8_t prompt_belly_pain_end[]
+    asm("_binary_prompt_belly_pain_wav_end");
+extern const uint8_t prompt_hungry_start[]
+    asm("_binary_prompt_hungry_wav_start");
+extern const uint8_t prompt_hungry_end[]
+    asm("_binary_prompt_hungry_wav_end");
+extern const uint8_t prompt_lonely_scared_start[]
+    asm("_binary_prompt_lonely_scared_wav_start");
+extern const uint8_t prompt_lonely_scared_end[]
+    asm("_binary_prompt_lonely_scared_wav_end");
+extern const uint8_t prompt_tired_discomfort_start[]
+    asm("_binary_prompt_tired_discomfort_wav_start");
+extern const uint8_t prompt_tired_discomfort_end[]
+    asm("_binary_prompt_tired_discomfort_wav_end");
+
+struct PcmView {
+    const uint8_t *bytes;
+    size_t byte_count;
+};
+
+uint16_t read_le16(const uint8_t *p)
+{
+    return static_cast<uint16_t>(p[0]) |
+           static_cast<uint16_t>(static_cast<uint16_t>(p[1]) << 8);
+}
+
+uint32_t read_le32(const uint8_t *p)
+{
+    return static_cast<uint32_t>(p[0]) |
+           (static_cast<uint32_t>(p[1]) << 8) |
+           (static_cast<uint32_t>(p[2]) << 16) |
+           (static_cast<uint32_t>(p[3]) << 24);
+}
+
+bool chunk_is(const uint8_t *p, const char (&id)[5])
+{
+    return std::memcmp(p, id, 4) == 0;
+}
+
+bool parse_pcm_wav(const uint8_t *begin, const uint8_t *end, PcmView *view)
+{
+    if (!begin || !end || !view || end < begin ||
+        static_cast<size_t>(end - begin) < 12 ||
+        !chunk_is(begin, "RIFF") || !chunk_is(begin + 8, "WAVE")) {
+        return false;
+    }
+
+    bool valid_format = false;
+    const uint8_t *cursor = begin + 12;
+    while (static_cast<size_t>(end - cursor) >= 8) {
+        const uint32_t chunk_size = read_le32(cursor + 4);
+        const uint8_t *chunk_data = cursor + 8;
+        const size_t available = static_cast<size_t>(end - chunk_data);
+        if (available < chunk_size) return false;
+
+        if (chunk_is(cursor, "fmt ")) {
+            if (chunk_size < 16) return false;
+            valid_format = read_le16(chunk_data) == 1 &&
+                           read_le16(chunk_data + 2) == 1 &&
+                           read_le32(chunk_data + 4) == ALARM_SAMPLE_RATE_HZ &&
+                           read_le16(chunk_data + 12) == 2 &&
+                           read_le16(chunk_data + 14) == 16;
+        } else if (chunk_is(cursor, "data")) {
+            if (!valid_format || chunk_size == 0 || (chunk_size & 1U) != 0) {
+                return false;
+            }
+            view->bytes = chunk_data;
+            view->byte_count = chunk_size;
+            return true;
+        }
+
+        const size_t padded_size = static_cast<size_t>(chunk_size) +
+                                   static_cast<size_t>(chunk_size & 1U);
+        if (available < padded_size) return false;
+        cursor = chunk_data + padded_size;
+    }
+    return false;
+}
 
 const char *alarm_name(alarm_type_t type)
 {
@@ -139,6 +221,45 @@ bool write_tone(uint16_t frequency_hz, uint16_t duration_ms)
     return true;
 }
 
+bool play_recording(const char *name, const uint8_t *begin, const uint8_t *end)
+{
+    PcmView pcm_view = {};
+    if (!parse_pcm_wav(begin, end, &pcm_view)) {
+        ESP_LOGE(TAG, "Invalid embedded WAV for %s; using tone fallback", name);
+        return false;
+    }
+
+    ESP_LOGI(TAG, "Voice prompt %s: %u samples", name,
+             static_cast<unsigned>(pcm_view.byte_count / 2));
+    int16_t pcm[kChunkSamples];
+    size_t offset = 0;
+    while (offset < pcm_view.byte_count) {
+        if (should_interrupt()) return true;
+
+        const size_t count = std::min(
+            (pcm_view.byte_count - offset) / 2, kChunkSamples);
+        uint8_t volume;
+        taskENTER_CRITICAL(&g_lock);
+        volume = g_volume;
+        taskEXIT_CRITICAL(&g_lock);
+
+        for (size_t i = 0; i < count; ++i) {
+            const uint16_t raw = read_le16(pcm_view.bytes + offset + i * 2);
+            const int32_t sample = raw <= 0x7fffU
+                ? static_cast<int32_t>(raw)
+                : static_cast<int32_t>(raw) - 0x10000;
+            pcm[i] = static_cast<int16_t>((sample * volume) / 100);
+        }
+
+        if (!g_writer(pcm, count, g_writer_context)) {
+            ESP_LOGE(TAG, "PCM writer failed while playing %s", name);
+            return true;
+        }
+        offset += count * 2;
+    }
+    return true;
+}
+
 template <size_t N>
 void play_steps(const ToneStep (&steps)[N])
 {
@@ -151,13 +272,34 @@ void play_alarm(alarm_type_t type)
 {
     switch (type) {
         case ALARM_CRY_DETECTED: play_steps(kCryPattern); break;
-        case ALARM_BELLY_PAIN: play_steps(kBellyPainPattern); break;
+        case ALARM_BELLY_PAIN:
+            if (!play_recording("belly_pain", prompt_belly_pain_start,
+                                prompt_belly_pain_end)) {
+                play_steps(kBellyPainPattern);
+            }
+            break;
         case ALARM_BURPING: play_steps(kBurpingPattern); break;
         case ALARM_COLD_HOT: play_steps(kColdHotPattern); break;
-        case ALARM_DISCOMFORT: play_steps(kDiscomfortPattern); break;
-        case ALARM_HUNGRY: play_steps(kHungryPattern); break;
+        case ALARM_DISCOMFORT:
+            if (!play_recording("lonely_scared", prompt_lonely_scared_start,
+                                prompt_lonely_scared_end)) {
+                play_steps(kDiscomfortPattern);
+            }
+            break;
+        case ALARM_HUNGRY:
+            if (!play_recording("hungry", prompt_hungry_start,
+                                prompt_hungry_end)) {
+                play_steps(kHungryPattern);
+            }
+            break;
         case ALARM_OTHER: play_steps(kOtherPattern); break;
-        case ALARM_TIRED: play_steps(kTiredPattern); break;
+        case ALARM_TIRED:
+            if (!play_recording("tired_discomfort",
+                                prompt_tired_discomfort_start,
+                                prompt_tired_discomfort_end)) {
+                play_steps(kTiredPattern);
+            }
+            break;
         case ALARM_LOW_BATTERY: play_steps(kLowBatteryPattern); break;
         case ALARM_DEVICE_OFFLINE: play_steps(kOfflinePattern); break;
         default: break;
