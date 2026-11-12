@@ -69,6 +69,7 @@ app.*.map.json
 **/android/app/release/
 
 # Logs and temporary files
+.tools/audio-convert/
 *.log
 *.tmp
 *.temp
