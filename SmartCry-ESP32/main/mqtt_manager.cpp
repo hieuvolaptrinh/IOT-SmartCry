@@ -26,6 +26,29 @@ void mqtt_manager_set_wifi_config_callback(mqtt_wifi_config_callback_t cb)
     s_wifi_config_cb = cb;
 }
 
+void mqtt_manager_publish_wifi_result(const char *request_id, const char *ip,
+                                      const char *error)
+{
+    if (!s_mqtt_client || !request_id || !*request_id) return;
+
+    cJSON *result = cJSON_CreateObject();
+    if (!result) return;
+    cJSON_AddStringToObject(result, "request_id", request_id);
+    cJSON_AddBoolToObject(result, "success", error == nullptr);
+    cJSON_AddStringToObject(result, error ? "error" : "ip", error ? error : ip);
+    char *payload = cJSON_PrintUnformatted(result);
+    cJSON_Delete(result);
+    if (!payload) return;
+
+    char topic[128];
+    snprintf(topic, sizeof(topic), "smartcry/%s/config/result", s_device_id);
+    if (esp_mqtt_client_enqueue(s_mqtt_client, topic, payload, 0, 1, 0, true) < 0)
+    {
+        ESP_LOGW(TAG, "Không thể đưa phản hồi cấu hình Wi-Fi vào hàng đợi MQTT");
+    }
+    free(payload);
+}
+
 /**
  * @brief Xử lý các sự kiện MQTT từ ESP-IDF.
  */
@@ -49,6 +72,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         snprintf(config_topic, sizeof(config_topic), "smartcry/%s/config", s_device_id);
         esp_mqtt_client_subscribe(s_mqtt_client, config_topic, 1);
         ESP_LOGI(TAG, "Đã đăng ký nhận lệnh cấu hình tại: %s", config_topic);
+        wifi_manager_on_mqtt_connected();
 
         // Gửi bản tin trạng thái online ngay lập tức lên Cloud
         mqtt_manager_publish_status(0, 0);
@@ -57,38 +81,19 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
 
     case MQTT_EVENT_DATA:
     {
-        // Nhận dữ liệu điều khiển từ Mobile App
-        if (event->data_len > 0)
-        {
-            char *buf = (char *)malloc(event->data_len + 1);
-            if (buf)
-            {
-                memcpy(buf, event->data, event->data_len);
-                buf[event->data_len] = '\0';
-                ESP_LOGI(TAG, "Nhận lệnh cấu hình từ App: %s", buf);
+        char topic[128];
+        snprintf(topic, sizeof(topic), "smartcry/%s/config", s_device_id);
+        if (event->retain || !event->topic || event->topic_len != strlen(topic) ||
+            memcmp(event->topic, topic, event->topic_len) != 0 ||
+            event->data_len <= 0 || event->data_len != event->total_data_len) break;
 
-                cJSON *root = cJSON_Parse(buf);
-                if (root)
-                {
-                    cJSON *ssid_item = cJSON_GetObjectItem(root, "ssid");
-                    cJSON *pass_item = cJSON_GetObjectItem(root, "pass");
-
-                    if (ssid_item && cJSON_IsString(ssid_item) && (ssid_item->valuestring != NULL))
-                    {
-                        const char *new_ssid = ssid_item->valuestring;
-                        const char *new_pass = (pass_item && cJSON_IsString(pass_item)) ? pass_item->valuestring : "";
-
-                        ESP_LOGI(TAG, "=> Cập nhật Wi-Fi mới từ App: SSID='%s'", new_ssid);
-                        if (s_wifi_config_cb)
-                        {
-                            s_wifi_config_cb(new_ssid, new_pass);
-                        }
-                    }
-                    cJSON_Delete(root);
-                }
-                free(buf);
-            }
-        }
+        cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
+        if (!root) break;
+        const char *request_id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(root, "request_id"));
+        const char *ssid = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(root, "ssid"));
+        const char *password = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(root, "pass"));
+        if (s_wifi_config_cb) s_wifi_config_cb(ssid, password, request_id);
+        cJSON_Delete(root);
         break;
     }
 
@@ -112,6 +117,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
 
 bool mqtt_manager_init(const char *device_id, const char *broker_uri)
 {
+    if (s_mqtt_client) return true;
+
     if (device_id && strlen(device_id) > 0)
     {
         strncpy(s_device_id, device_id, sizeof(s_device_id) - 1);
@@ -139,6 +146,8 @@ bool mqtt_manager_init(const char *device_id, const char *broker_uri)
     if (err != ESP_OK)
     {
         ESP_LOGE(TAG, "Lỗi khởi động esp_mqtt_client_start: %s", esp_err_to_name(err));
+        esp_mqtt_client_destroy(s_mqtt_client);
+        s_mqtt_client = NULL;
         return false;
     }
 

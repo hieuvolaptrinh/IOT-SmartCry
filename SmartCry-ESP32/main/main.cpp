@@ -35,10 +35,13 @@ struct AudioChunk {
 
 QueueHandle_t audio_queue = nullptr;
 
-static void on_remote_wifi_config(const char *new_ssid, const char *new_pass)
+static void on_remote_wifi_config(const char *new_ssid, const char *new_pass,
+                                  const char *request_id)
 {
-    printf("\n>>> [NET] Nhận lệnh đổi Wi-Fi từ xa qua MQTT: SSID='%s'\n", new_ssid);
-    wifi_manager_connect(new_ssid, new_pass);
+    if (!wifi_manager_connect(new_ssid, new_pass, request_id))
+    {
+        mqtt_manager_publish_wifi_result(request_id, nullptr, "invalid_or_unavailable");
+    }
 }
 
 static void on_wifi_status(bool connected, const char *ip_str)
@@ -114,7 +117,7 @@ extern "C" void app_main(void) {
     mqtt_manager_set_wifi_config_callback(on_remote_wifi_config);
 
     // Khoi tao mang Wi-Fi va luu tru NVS (tu dong ket noi neu da co cau hinh)
-    wifi_manager_init(on_wifi_status);
+    wifi_manager_init(on_wifi_status, mqtt_manager_publish_wifi_result);
 
     ESP_LOGI(TAG, "Ready; free_internal=%u largest_internal=%u",
              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),

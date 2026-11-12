@@ -22,6 +22,7 @@ class ConfigurationViewModel extends ChangeNotifier {
   final BabyCryDeviceAdapter _adapter;
   late final StreamSubscription<List<Device>> _devicesSubscription;
   late final StreamSubscription<String?> _connectionSubscription;
+  bool _disposed = false;
 
   List<Device> savedDevices = const [];
   List<EspDevice> discoveredDevices = const [];
@@ -35,7 +36,8 @@ class ConfigurationViewModel extends ChangeNotifier {
   String? get connectedIdentifier => _adapter.connectedIdentifier;
   bool isDeviceConnected(Device device) =>
       device.bleIdentifier == connectedIdentifier;
-  bool get canProvision => setupDevice?.id == connectedIdentifier;
+  bool get canProvision =>
+      setupDevice != null && setupDevice?.id == connectedIdentifier;
 
   Future<void> scan() async {
     if (isScanning) return;
@@ -84,7 +86,9 @@ class ConfigurationViewModel extends ChangeNotifier {
     required String ssid,
     required String password,
   }) async {
-    if (!canProvision) {
+    if (isProvisioning) return false;
+    final device = setupDevice;
+    if (device == null || device.id != connectedIdentifier) {
       errorMessage = 'Hãy kết nối thiết bị trước.';
       notifyListeners();
       return false;
@@ -96,22 +100,35 @@ class ConfigurationViewModel extends ChangeNotifier {
     }
     isProvisioning = true;
     errorMessage = null;
+    provisionedIp = null;
     notifyListeners();
     try {
       final ip = await _adapter.provisionWifi(ssid: ssid, password: password);
+      if (_disposed ||
+          setupDevice != device ||
+          connectedIdentifier != device.id) {
+        return false;
+      }
       await _repository.saveProvisioned(
-        device: setupDevice!,
+        device: device,
         ssid: ssid.trim(),
         ip: ip,
       );
+      if (_disposed ||
+          setupDevice != device ||
+          connectedIdentifier != device.id) {
+        return false;
+      }
       provisionedIp = ip;
       return true;
     } catch (error) {
-      errorMessage = error.toString().replaceFirst('Bad state: ', '');
+      if (!_disposed && setupDevice == device) {
+        errorMessage = error.toString().replaceFirst('Bad state: ', '');
+      }
       return false;
     } finally {
       isProvisioning = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
@@ -133,6 +150,7 @@ class ConfigurationViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _devicesSubscription.cancel();
     _connectionSubscription.cancel();
     super.dispose();

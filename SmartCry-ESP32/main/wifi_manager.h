@@ -24,21 +24,26 @@ extern "C" {
  * @param ip_str Chuỗi địa chỉ IP (hoặc "" nếu mất kết nối).
  */
 typedef void (*wifi_status_callback_t)(bool connected, const char *ip_str);
+typedef void (*wifi_config_result_callback_t)(const char *request_id,
+                                              const char *ip, const char *error);
 
 /**
  * @brief Khởi tạo hệ thống mạng Wi-Fi và nạp cấu hình từ NVS (nếu có).
  * @param callback Hàm callback nhận thông báo trạng thái mạng (có thể truyền NULL).
  * @return true nếu khởi tạo thành công, false nếu thất bại.
  */
-bool wifi_manager_init(wifi_status_callback_t callback);
+bool wifi_manager_init(wifi_status_callback_t callback, wifi_config_result_callback_t result_callback);
 
 /**
- * @brief Bắt đầu kết nối tới mạng Wi-Fi với SSID và Password cụ thể, đồng thời lưu vào NVS.
+ * @brief Xếp hàng lệnh đổi Wi-Fi. Chỉ lưu cấu hình sau khi nhận được IP.
  * @param ssid Tên mạng Wi-Fi.
  * @param password Mật khẩu Wi-Fi (hoặc chuỗi rỗng nếu mạng mở).
  * @return true nếu lệnh kết nối được gửi thành công.
  */
-bool wifi_manager_connect(const char *ssid, const char *password);
+bool wifi_manager_connect(const char *ssid, const char *password, const char *request_id);
+
+// Called by MQTT after the broker connection is established.
+void wifi_manager_on_mqtt_connected(void);
 
 /**
  * @brief Kiểm tra xem ESP32 hiện đã kết nối và nhận được địa chỉ IP hay chưa.

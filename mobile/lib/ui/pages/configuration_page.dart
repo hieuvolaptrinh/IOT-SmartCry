@@ -436,7 +436,7 @@ class _SetupPanel extends StatelessWidget {
                     : const Icon(Icons.wifi_tethering_rounded),
                 label: Text(
                   vm.isProvisioning
-                      ? 'Đang cấu hình...'
+                      ? 'Đang chờ ESP32 xác nhận…'
                       : 'Gửi cấu hình và lưu',
                 ),
               ),

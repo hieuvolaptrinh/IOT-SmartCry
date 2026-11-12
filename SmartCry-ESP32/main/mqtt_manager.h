@@ -59,12 +59,17 @@ bool mqtt_manager_publish_status(uint32_t battery_mv, uint8_t battery_pct);
  * @param ssid Tên Wi-Fi mới.
  * @param password Mật khẩu Wi-Fi mới.
  */
-typedef void (*mqtt_wifi_config_callback_t)(const char *ssid, const char *password);
+typedef void (*mqtt_wifi_config_callback_t)(const char *ssid, const char *password,
+                                           const char *request_id);
 
 /**
  * @brief Đăng ký hàm nhận lệnh đổi Wi-Fi từ xa qua MQTT.
  */
 void mqtt_manager_set_wifi_config_callback(mqtt_wifi_config_callback_t cb);
+
+// Queue a provisioning result even while MQTT is reconnecting.
+void mqtt_manager_publish_wifi_result(const char *request_id, const char *ip,
+                                      const char *error);
 
 /**
  * @brief Dừng MQTT Client và giải phóng tài nguyên.
