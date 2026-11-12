@@ -105,7 +105,7 @@ class MonitoringViewModel extends ChangeNotifier {
     if (!payload.isCry) return;
     final inserted = await _eventsRepository.addCry(payload);
     debugPrint('[MonitoringVM] Sự kiện tiếng khóc được lưu vào DB: $inserted');
-    if (!inserted) return;
+    if (!inserted || !notificationsEnabled) return;
 
     final device = await _devicesRepository.findByIdentifier(
       payload.deviceIdentifier,

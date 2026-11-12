@@ -3,9 +3,9 @@
 /// Khi có firmware ESP32 thật, các giá trị nhận diện BLE và thời gian chờ chỉ
 /// cần được cập nhật tại file này.
 abstract final class AppConfig {
-  static const appName = 'BabyCry';
+  static const appName = 'CrySense';
   static const appVersion = '1.0.0';
-  static const deviceNamePrefix = 'BabyCry';
+  static const deviceNamePrefix = 'CrySense';
 
   // UUID dự kiến cho Nordic UART Service. Adapter hiện tại vẫn là mock.
   static const bleServiceUuid = '6E400001-B5A3-F393-E0A9-E50E24DCCA9E';
