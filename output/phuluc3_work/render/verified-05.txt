@@ -1,0 +1,33 @@
+5 
+2.2. Thiết kế phần cứng và bố trí thiết bị 
+Cấu hình nâng cấp đề xuất dùng ESP32 -S3-DevKitC N16R8, micro INMP441, 
+SHT31 và khối loa MAX98357A. SHT31 đo nhiệt độ và độ ẩm qua I2C; sai số điển 
+hình của chip theo điều kiện hãng công bố là ±0,2 °C và ±2%RH. Sai số của toàn thiết 
+bị cần đối chiếu dụng cụ tham chiếu sau lắp ráp. 
+ 
+Hình 2. Phần cứng đề xuất với SHT31. Nguồn: nhóm nghiên cứu. 
+SHT31 lấy mẫu mỗi 2 giây, lọc trung bình 5 mẫu, gắn thời gian đo và đánh dấu cũ 
+sau 30 giây. Cấu hình âm thanh tham chiếu giữ BCLK13, WS12, MIC11, AMP14. Bố 
+trí cảm biến cách nguồn nhiệt, micro tách loa; chân I2C và bộ nhớ được chốt theo bo 
+thực tế. 
+Bảng 3. Phân bổ ngân sách nguyên mẫu hoàn thiện 
+Hạng mục dự toán SL Thành tiền (đồng) 
+ESP32-S3-DevKitC N16R8 1 192.660 
+INMP441 + MAX98357A + loa 4Ω/3W 1 bộ 45.000 + 40.000 + 25.000 
+Module SHT31 nhiệt độ và độ ẩm 1 80.000 
+Adapter 5V/2A 1 34.000 
+Nguồn dự phòng 5V và dây chuyển 1 bộ 250.000 (phân bổ) 
+PCB, đầu nối, dây, linh kiện bảo vệ 1 bộ 160.000 (phân bổ) 
+Vỏ, gá lắp và gia công 1 bộ 200.000 (phân bổ) 
+Lắp ráp, hiệu chỉnh và kiểm thử 1 gói 250.000 (phân bổ) 
+Cộng linh kiện và các gói công việc  1.276.660 
+Dự phòng, vận chuyển và chênh lệch giá  223.340 
+Tổng ngân sách đề xuất  1.500.000 
+Nguồn: giá tham khảo ngày 06/11/2026 từ Thegioiic, Hshop, Điện Tử Tuyết Nga, 
+Điện Tử Tương Lai và Nshop; các khoản phân bổ do nhóm lập. Ngân sách chưa phải 
+chi thực tế. 
+Tổng ngân sách 1.500.000 đồng cho một nguyên mẫu, gồm nguồn dự phòng, vỏ 
+và công hoàn thiện. Các khoản phân bổ chưa phải báo giá hoặc chi phí đã thanh toán. 
+Khi mua cần xác nhận thuế, tình trạng hàng và cấu hình nguồn; chi phí dịch vụ định kỳ 
+được lập riêng. 
+ 

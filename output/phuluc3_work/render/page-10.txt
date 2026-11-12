@@ -1,0 +1,22 @@
+10 
+3.5. Kịch bản số liệu minh họa cho đánh giá AI 
+Để trình bày đầy đủ cách phân tích phiên bản mở rộng, nhóm xây dựng kịch bản 
+giả định gồm 750 mẫu phát hiện và 600 mẫu phân loại. Đây là số liệu minh họa [12], 
+không phải kết quả chạy mô hình hoặc thử nghiệm đã thực hiện; không trích từ 
+metrics.json. Các chỉ số dưới đây được tính trực tiếp từ Hình 6 để bảo đảm nhất quán. 
+ 
+Hình 6. Hai ma trận giả định minh họa ở quy mô 750 và 600 mẫu. Nguồn: kịch bản 
+MH-AI [12]. 
+Ở ma trận phát hiện, 450 mẫu không khóc gồm 420 đúng và 30 báo nhầm; 300 
+mẫu khóc gồm 285 đúng và 15 bỏ sót. Accuracy = 705/750 = 94,00%; precision lớp 
+khóc = 285/315 = 90,48%; recall = 285/300 = 95,00%; F1 = 0,9268. Tỷ lệ dương tính 
+giả là 30/450 = 6,67%, khác với báo nhầm theo giờ. 
+Ở ma trận bốn nhóm, mỗi hàng có 150 mẫu; số đúng là 130 + 129 + 127 + 130 = 
+516/600. Accuracy và balanced accuracy đều 86,00%; macro -F1 = 0,8600. F1 của 
+nhóm A, B, C, D lần lượt là 0,8754; 0,8571; 0,8523; 0,8553. Các nhãn vẫn là gợi ý 
+kiểm tra, không xác lập nguyên nhân lâm sàng. 
+Precision phản ánh tỷ lệ dự đoán dương đúng; recall phản ánh tỷ lệ mẫu dương 
+được tìm thấy. F1 là trung bình điều hòa của hai tỷ lệ; macro -F1 lấy trung bình đều 
+giữa các lớp. Quy mô lớn trong hình là giả định thiết kế, chưa chứng minh độ chính 
+xác hoặc khả năng khái quát thực tế. 
+ 

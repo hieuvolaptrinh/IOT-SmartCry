@@ -1,0 +1,46 @@
+{
+  "output": "D:\\IT\\IOT-SmartCry\\output\\CrySense_Bao_cao_Phu_luc_3_Ket_qua_kiem_chung.docx",
+  "matrix_samples": [
+    67,
+    125
+  ],
+  "detector": [
+    [
+      31,
+      7
+    ],
+    [
+      7,
+      22
+    ]
+  ],
+  "four_class": [
+    [
+      15,
+      4,
+      0,
+      0
+    ],
+    [
+      1,
+      58,
+      2,
+      18
+    ],
+    [
+      0,
+      4,
+      1,
+      1
+    ],
+    [
+      1,
+      13,
+      1,
+      6
+    ]
+  ],
+  "bibliography_removed": true,
+  "figure_count": 7,
+  "table_count": 6
+}

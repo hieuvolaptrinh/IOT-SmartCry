@@ -1,0 +1,31 @@
+6 
+2.3. Thiết kế AI hai tầng và phương pháp xử lý âm thanh 
+Âm thanh được chuẩn hóa mono 16 kHz. Tầng 1 xét cửa sổ một giây để phân biệt 
+khóc và không khóc. Cấu hình khởi đầu dùng mô hình gọn kế thừa một phần 
+YAMNet; YAMNet là mô hình phân loại âm thanh dựa trên tích chập tách theo chiều 
+sâu. Ngưỡng được chọn trên tập xác thực, không điều chỉnh theo kết quả kiểm tra cuối. 
+ 
+Hình 3. Luồng AI hai tầng theo thiết kế. Nguồn: nhóm nghiên cứu tự xây dựng. 
+Một sự kiện được xác nhận khi có ít nhất hai cửa sổ khóc trong ba cửa sổ gần nhất. 
+Cảnh báo tại chỗ được phát ngay sau xác nhận; thiết bị không chờ tầng phân loại hoàn 
+tất. Sau ba cửa sổ không khóc liên tiếp, hệ thống cho phép tạo sự kiện mới. Quy tắc 
+này cần kiểm tra trên luồng liên tục vì có thể bỏ qua tiếng khóc ngắn. 
+Tầng 2 dùng đoạn âm thanh năm giây và đặc trưng MFCC, hệ số cepstral biểu 
+diễn phổ âm theo thang mel, để phân loại bốn nhóm nhãn: đói, đau bụng, cô đơn/sợ hãi 
+và mệt/khó chịu. Các nhãn phản ánh cách gán nhãn bộ dữ liệu; không khẳng định 
+trạng thái bên trong của trẻ. Nếu thiếu âm thanh hợp lệ hoặc độ tin cậy dưới ngưỡng 
+xác thực, kết quả là chưa đủ tin cậy. 
+Nhóm so sánh MFCC với phổ log -mel và lựa chọn bằng macro -F1 cùng khả năng 
+đáp ứng bộ nhớ. Mô hình được lượng tử hóa INT8, biểu diễn số nguyên 8 bit, với dữ 
+liệu hiệu chuẩn lấy từ tập huấn luyện. Bộ tiền xử lý, nhãn, ngưỡng và mô hình phải 
+đóng gói cùng phiên bản. Khi loa nội bộ hoạt động, âm thanh tương ứng được loại 
+khỏi suy luận để hạn chế tự kích hoạt. 
+Phương pháp chia tập ưu tiên theo trẻ hoặc phiên thu khi có định danh. Nếu chỉ 
+suy nhóm nguồn từ tên tệp, báo cáo phải nêu giới hạn đó. Dữ liệu tăng cường chỉ sinh 
+trong tập huấn luyện; các đoạn cắt cùng bản ghi không được phân tán sang nhiều tập. 
+Tập xác thực dùng chọn cấu hình; tập kiểm tra được giữ cho đánh giá cuối. 
+2.4. Ứng dụng và quy trình chăm sóc có phản hồi 
+Ứng dụng tổ chức dữ liệu theo hồ sơ trẻ và thiết bị được gán. Màn hình theo dõi 
+hiển thị thời điểm phát hiện, nhóm nhãn tham khảo, mức tin cậy, trạng thái kết nối và 
+số đo môi trường. Nhật ký ghi lần bú, giấc ngủ, thao tác chăm sóc và người nhập; dữ 
+liệu do người dùng xác nhận được phân biệt với kết quả tự động. 

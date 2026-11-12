@@ -1,0 +1,27 @@
+12 
+4. KẾT QUẢ, KẾT LUẬN VÀ KHẢ NĂNG ỨNG DỤNG 
+4.1. Kết quả và đối chiếu mục tiêu 
+Kết quả hiện có cho phép đánh giá hai mô hình trên các bộ kiểm tra đã lưu. Hình 7 
+đối chiếu số đo trên máy tính với mục tiêu thiết kế; các cột mục tiêu không đại diện 
+cho kết quả đã đạt. Cảnh báo, cảm biến và đồng bộ đầu cuối được xem xét riêng theo 
+trạng thái ở Bảng 6. 
+ 
+Hình 7. Kết quả đánh giá trên máy tính và mục tiêu thiết kế. Nguồn: metrics.json của 
+hai lần chạy ngày 29–30/10/2026; mục tiêu do nhóm đề xuất. 
+Precision và recall tầng phát hiện hiện là 75,86%, chưa đạt mục tiêu 90% và 95%. 
+Tầng bốn nhóm có accuracy 64,00% và macro -F1 0,5071, chưa đạt mục tiêu 85% và 
+0,75. Ưu tiên tiếp theo là cải thiện dữ liệu, kiểm tra nguồn độc lập và xác nhận hiệu 
+năng trên bo, trước khi kết luận phiên bản tích hợp đạt yêu cầu. 
+4.2. Đóng góp và tính sáng tạo của phương án 
+Thiết kế tách đường phát hiện sớm khỏi phân loại, ghép ngữ cảnh môi trường với 
+nhật ký và tạo vòng phản hồi giữa nhiều người chăm sóc. Hiệu quả của từng phần 
+được kiểm chứng bằng cấu hình đối chứng: mô hình cơ sở, bổ sung dữ liệu/nhiễu, 
+INT8 và thêm ngữ cảnh. Mỗi thay đổi cần số đo trên cùng phép thử trước khi kết luận 
+có cải thiện. 
+4.3. Kết luận theo bằng chứng 
+CrySense đã có mô hình gọn, dữ liệu đánh giá trên máy tính và hồ sơ firmware 
+biên dịch thành công. Những kết quả này là cơ sở phát triển nguyên mẫu. Chưa có đủ 
+minh chứng để kết luận phiên bản hai tầng với SHT31 và ứng dụng đã vận hành tin 
+cậy trong điều kiện thực tế. Các chức năng chưa kiểm chứng được giữ ở mức thiết kế 
+và hướng hoàn thiện. 
+ 

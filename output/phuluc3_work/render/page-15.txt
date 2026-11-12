@@ -1,0 +1,47 @@
+15 
+PHỤ LỤC MINH CHỨNG 
+A. Quy ước truy vết 
+Mỗi lần thử dùng một mã và lưu ngày giờ, người thực hiện bằng mã thành viên, 
+phiên bản thiết bị, firmware, mô hình, ứng dụng, cấu hình, đầu vào và kết quả. Nhật ký 
+gốc được lưu ngoài báo cáo; phụ lục ghi tên minh chứng để đối chiếu. Khi ẩn danh, 
+không đưa tên trường, học sinh hoặc giáo viên vào tệp nộp. 
+Bảng 7. Danh mục truy vết minh chứng 
+Nội dung cần chứng 
+minh Hồ sơ cần có Trạng thái tài liệu 
+Phiên bản được kiểm 
+tra 
+Ảnh nguyên mẫu; mã bo; hash 
+mô hình; bản firmware và ứng 
+dụng. 
+Đặc tả đã có; bản tích hợp 
+mới chưa nghiệm thu. 
+Dữ liệu và nhãn Nguồn, quyền sử dụng; bản kê; nhóm nguồn; lịch sử loại dữ liệu. Quy mô mở rộng là mục tiêu; quyền dùng nguồn mới chưa xác nhận. 
+Huấn luyện và đánh 
+giá AI 
+Cấu hình; lịch sử; dự đoán từng 
+mẫu; đối chứng; ma trận nhầm 
+lẫn. 
+Hình 6 dùng MH-AI; hồ sơ 
+[7], [8] là bản tham chiếu 
+khác. 
+Thiết bị và cảnh báo Log RAM, thời gian; đoạn ghi; mã sự kiện; phép thử liên tục. MH-01–MH-04 là giả định; chưa có log đo tương ứng. 
+Ứng dụng và đồng 
+bộ 
+Ca kiểm tra; ảnh giao diện; 
+quyền; xác nhận và gửi lại sự 
+kiện. 
+MH-05–MH-06 là giả 
+định; chưa có biên bản 
+nghiệm thu. 
+Chi phí và đóng góp Dự toán Bảng 3; chứng từ; nhật ký; mã thành viên và phần việc. Ngân sách 1.500.000 đồng; chi thực tế và đóng góp chưa xác nhận. 
+Nguồn: Nhóm nghiên cứu xây dựng để đối chiếu với kết quả báo cáo. 
+B. Ví dụ mô tả một phép kiểm tra 
+Mã MH-04; loại hồ sơ: giả định minh họa, không gán ngày đo. Điều kiện: ba cặp 
+24 °C/45%RH, 28 °C/60%RH, 32 °C/75%RH, mỗi cặp 30 quan sát giả định. MAE 
+minh họa: 0,18 °C và 1,6%RH. Giá trị tham chiếu chưa gắn với dụng cụ chuẩn thật; ví 
+dụ này chỉ chỉ ra nội dung cần ghi khi thực hiện phép thử. 
+C. Xác nhận trước khi nộp 
+Trước khi nộp, đối chiếu lĩnh vực đăng ký và thay các kịch bản giả định bằng số 
+đo có minh chứng. Kiểm tra nguồn dữ liệu, chi phí thực tế, phiên bản và đóng góp. 
+Những tính năng chưa kiểm chứng giữ ở mức thiết kế hoặc hướng phát triển. Sau khi 
+thay số liệu và hình ảnh, kiểm tra lại giới hạn 15 trang kể cả bìa và phụ lục. 

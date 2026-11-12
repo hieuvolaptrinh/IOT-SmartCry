@@ -1,0 +1,56 @@
+11 
+3.6. Kế hoạch kiểm thử đầu cuối và trạng thái minh chứng 
+Nhóm phân biệt kết quả đánh giá AI trên máy tính với khả năng vận hành đầu 
+cuối. Hồ sơ đã lưu xác nhận firmware biên dịch thành công; việc chạy trên mạch, cảm 
+biến môi trường, đồng bộ và ứng dụng cần có phép kiểm tra riêng. Bảng 6 ghi trạng 
+thái theo minh chứng hiện có, không gán số đo khi chưa có dữ liệu. 
+Bảng 6. Các phép kiểm tra đầu cuối và trạng thái minh chứng 
+Phép kiểm tra Chỉ số cần ghi Trạng thái kết quả 
+Khoảng cách 0,5/1/2 m 
+và nhiễu sinh hoạt. 
+Sự kiện được phát hiện; 
+độ trễ trung vị và P95. 
+Chưa có biên bản thử trên 
+thiết bị tích hợp. 
+Nền không khóc trong ít 
+nhất 2 giờ. 
+Số cảnh báo nhầm; thời 
+lượng; số báo nhầm/giờ. 
+Chưa có bản ghi liên tục và 
+thống kê sự kiện. 
+Thiết bị chạy liên tục ít 
+nhất 8 giờ. 
+Reset, mất mẫu, RAM 
+nhỏ nhất; thời gian suy 
+luận. 
+Có hồ sơ biên dịch; chưa có 
+log chạy liên tục trên bo. 
+SHT31 tại ba mức môi 
+trường. 
+MAE nhiệt độ/độ ẩm và 
+sai số lớn nhất so với 
+chuẩn. 
+Chưa có số đo đối chiếu và 
+dụng cụ tham chiếu được 
+xác nhận. 
+Ngắt mạng và phục hồi 
+10 lần. 
+Sự kiện thiếu/trùng và 
+thời gian đồng bộ sau 
+phục hồi. 
+Chưa có kết quả kiểm thử 
+kết nối đầu cuối. 
+Nhật ký, nhắc lịch và 
+quyền chia sẻ. 
+Đúng hồ sơ, đúng giờ, 
+đúng quyền và xác nhận. 
+Ứng dụng có adapter thử 
+nghiệm; chưa có biên bản 
+kết nối thiết bị thật. 
+Nguồn: build_validation.json, RECALL_INTEGRATION.md và mô tả adapter 
+thiết bị trong ứng dụng. Kết quả biên dịch không xác nhận hiệu năng trên bo. 
+Khi thực hiện, mỗi phép thử ghi thời gian, phiên bản, nguồn âm, vị trí, độ ồn và 
+đơn vị đo. Nhật ký sự kiện phải cho phép đối chiếu thời điểm khóc, phát cảnh báo và 
+nhận trên ứng dụng. Số đo nhiệt độ/độ ẩm phải kèm thiết bị tham chiếu; kết quả không 
+được suy từ thông số danh định của chip. 
+ 

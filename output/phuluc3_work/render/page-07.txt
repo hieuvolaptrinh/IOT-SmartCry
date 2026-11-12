@@ -1,0 +1,31 @@
+7 
+2.4. Ứng dụng và quy trình chăm sóc có phản hồi 
+Ứng dụng tổ chức dữ liệu theo hồ sơ trẻ và thiết bị được gán. Màn hình theo dõi 
+hiển thị thời điểm phát hiện, nhóm nhãn tham khảo, mức tin cậy, trạng thái kết nối và 
+số đo môi trường. Nhật ký ghi lần bú, giấc ngủ, thao tác chăm sóc và người nhập; dữ 
+liệu do người dùng xác nhận được phân biệt với kết quả tự động. 
+ 
+Hình 4. Luồng chăm sóc và phản hồi dự kiến. Nguồn: nhóm nghiên cứu tự xây dựng. 
+Gợi ý kiểm tra kết hợp nhãn âm thanh, thời điểm bú/ngủ và SHT31 theo quy tắc 
+giải thích được. Người dùng đặt khoảng nhiệt độ/độ ẩm; cảnh báo vượt ngưỡng chỉ xác 
+nhận sau 3 lượt đo hợp lệ, với độ trễ hồi phục cấu hình để hạn chế dao động. Số đo cũ 
+hoặc lỗi không tham gia gợi ý. Thêm cảm biến chưa chứng minh làm tăng độ chính 
+xác phân loại âm thanh; giá trị tăng thêm được kiểm tra bằng so sánh có và không có 
+ngữ cảnh. 
+2.4.1. Cá nhân hóa và nhắc lịch 
+Cá nhân hóa dự kiến thống kê các khoảng bú và ngủ từ nhật ký đã xác nhận, cho 
+phép người chăm sóc chọn giai đoạn dữ liệu và sửa lịch nhắc. Khi chưa đủ lịch sử, 
+dùng lịch do người dùng đặt. Nhóm không suy ra tính cách từ tiếng khóc hoặc coi mọi 
+lần xác nhận của người dùng là nhãn y khoa để tự động huấn luyện lại mô hình. 
+2.4.2. Phối hợp nhiều người chăm sóc 
+Chủ hồ sơ cấp quyền xem, ghi nhật ký hoặc quản lý chia sẻ. Cảnh báo có trạng 
+thái đã gửi, đã nhận và đã xác nhận; các trạng thái này không được gộp thành một. 
+Nếu quá thời gian cấu hình mà chưa có xác nhận, dịch vụ dự kiến gửi đến người dự 
+phòng. Khi có nhiều người phản hồi, ứng dụng giữ lịch sử và tránh tạo nhiều sự kiện 
+cho cùng một lần báo khóc. 
+2.5. Bảo vệ dữ liệu trong thiết kế 
+Chỉ đồng bộ dữ liệu cần thiết, xác thực thiết bị và tài khoản, mã hóa kết nối, hỗ trợ 
+thu hồi quyền và xóa hồ sơ. Mặc định không gửi liên tục âm thanh thô. Việc thu âm 
+riêng để nghiên cứu cần sự đồng ý phù hợp; dữ liệu minh chứng phải loại thông tin 
+nhận diện trước khi đưa vào báo cáo. 
+ 

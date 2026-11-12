@@ -1,0 +1,52 @@
+2 
+1. VẤN ĐỀ NGHIÊN CỨU HOẶC CẦN GIẢI QUYẾT 
+1.1. Nhu cầu thực tiễn 
+CrySense được thiết kế để hỗ trợ người chăm sóc nhận biết sự kiện trẻ khóc, theo 
+dõi diễn biến và kiểm tra nhu cầu của trẻ dựa trên âm thanh cùng nhật ký chăm sóc. Hệ 
+thống gồm thiết bị xử lý tại biên, ứng dụng di động và dịch vụ đồng bộ. Giá trị cần 
+kiểm chứng là khả năng cung cấp thông tin đúng lúc, có ngữ cảnh và có phản hồi của 
+người chăm sóc. 
+Trẻ nhỏ chưa diễn đạt nhu cầu bằng lời. Trong sinh hoạt, người chăm sóc thường 
+phải kết hợp tiếng khóc với thời điểm bú, giấc ngủ, môi trường phòng và quan sát trực 
+tiếp. Khi làm việc ở vị trí khác hoặc thay ca chăm sóc, thông tin này có thể bị phân tán 
+giữa nhiều người và khó theo dõi liên tục. 
+Tổng quan của Wolke và cộng sự tổng hợp 28 nghiên cứu nhật ký với 8.690 trẻ; 
+thời gian quấy và khóc trung bình trong sáu tuần đầu khoảng 117 –133 phút mỗi ngày 
+[1]. Đây là dữ liệu nghiên cứu quốc tế, không phải khảo sát của nhóm tại Việt Nam. 
+Kết quả cho thấy tiếng khóc là một phần thường gặp trong chăm sóc trẻ, nhưng không 
+chứng minh một nguyên nhân cụ thể chỉ từ âm thanh. 
+1.2. Các hướng giải quyết và khoảng trống 
+Bảng 1. So sánh các hướng giải quyết theo chức năng 
+Hướng tiếp cận Khả năng đáp ứng Hạn chế cần xem xét 
+Theo dõi trực 
+tiếp 
+Quan sát biểu hiện và hoàn 
+cảnh của trẻ. 
+Phụ thuộc người có mặt; nhật ký 
+khó thống nhất khi đổi người chăm 
+sóc. 
+Truyền âm hoặc 
+camera 
+Cho phép nghe hoặc xem từ 
+vị trí khác. 
+Người dùng vẫn phải theo dõi, diễn 
+giải và ghi lại sự kiện. 
+Nhận diện tiếng 
+khóc 
+Tự động phát hiện sự kiện 
+trong âm thanh. 
+Kết quả âm thanh đơn lẻ thiếu thông 
+tin về bú, ngủ và điều kiện phòng. 
+CrySense kết 
+hợp ngữ cảnh 
+Gắn phát hiện khóc với môi 
+trường, lịch sử và phản hồi. 
+Cần kiểm tra đồng thời chất lượng 
+AI, độ trễ, kết nối và tính đúng của 
+gợi ý. 
+Nguồn: Nhóm nghiên cứu phân tích theo chức năng; không phải kết quả thử nghiệm 
+sản phẩm thương mại. 
+Khoảng trống nhóm lựa chọn là một quy trình thống nhất từ phát hiện, cảnh báo 
+đến kiểm tra và ghi nhận kết quả chăm sóc. Mỗi bước phải truy vết được để người 
+dùng biết thông tin đến từ cảm biến, từ AI hay từ nội dung đã nhập. 
+ 

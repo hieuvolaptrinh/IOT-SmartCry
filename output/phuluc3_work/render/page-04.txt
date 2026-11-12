@@ -1,0 +1,31 @@
+4 
+2. THIẾT KẾ VÀ PHƯƠNG PHÁP NGHIÊN CỨU 
+2.1. Lựa chọn giải pháp và kiến trúc tổng thể 
+Nhóm lựa chọn xử lý âm thanh trên ESP32-S3 để chức năng phát hiện và cảnh báo 
+tại chỗ không phụ thuộc Internet. Xử lý tại biên giảm nhu cầu truyền âm thanh liên 
+tục, nhưng bị giới hạn bởi bộ nhớ và thời gian tính toán. Vì vậy, kiến trúc ưu tiên mô 
+hình gọn, phân loại theo tầng và truyền bản ghi sự kiện thay cho luồng âm thanh thô 
+[2], [3]. 
+ 
+Hình 1. Kiến trúc thiết kế CrySense. Nguồn: nhóm nghiên cứu tự xây dựng. 
+Thiết bị nhận âm thanh và số đo môi trường, thực hiện suy luận, xác nhận sự kiện 
+và kích hoạt cảnh báo. BLE, kết nối không dây công suất thấp, phục vụ ghép nối và 
+cấu hình ban đầu. Wi -Fi đưa bản ghi sự kiện đến dịch vụ đồng bộ; dịch vụ phân phối 
+thông báo đến các tài khoản có quyền xem hồ sơ trẻ. 
+Ứng dụng lưu dữ liệu cần thiết trong cơ sở dữ liệu cục bộ để người dùng xem lịch 
+sử và nhập nhật ký khi mạng gián đoạn. Khi kết nối phục hồi, các thay đổi được đồng 
+bộ theo mã bản ghi. Việc nhận thông báo từ xa phụ thuộc kết nối và dịch vụ phân phối; 
+cảnh báo tại chỗ có luồng xử lý độc lập. 
+2.1.1. Nội dung một bản ghi sự kiện 
+Mỗi sự kiện có mã duy nhất, mã thiết bị, hồ sơ trẻ được gán, thời điểm thu nhận, 
+phiên bản mô hình, điểm phát hiện khóc, nhóm nhãn tham khảo và mức tin cậy. Dữ 
+liệu môi trường đi kèm thời điểm đo; thông tin xác nhận gồm người phản hồi, thời 
+điểm và nội dung kiểm tra. Nếu đồng hồ chưa đồng bộ, sự kiện được đánh dấu để 
+tránh diễn giải sai trình tự. 
+2.1.2. Xử lý gián đoạn 
+Hàng đợi trên thiết bị có giới hạn và ghi rõ khi đầy; thiết bị không âm thầm bỏ dữ 
+liệu. Mỗi lần gửi lại giữ nguyên mã sự kiện để máy chủ chống trùng. Lỗi micro hoặc 
+chuỗi mẫu âm thanh bị đứt làm hủy cửa sổ đang xử lý. Khi chưa nhận được số đo môi 
+trường mới, ứng dụng hiển thị thời điểm đo gần nhất và không coi dữ liệu cũ là trạng 
+thái hiện tại. 
+ 

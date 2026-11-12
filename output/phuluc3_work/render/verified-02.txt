@@ -1,0 +1,55 @@
+2 
+1. VẤN ĐỀ NGHIÊN CỨU HOẶC CẦN GIẢI QUYẾT 
+1.1. Nhu cầu thực tiễn 
+CrySense được thiết kế để hỗ trợ người chăm sóc nhận biết sự kiện trẻ khóc, theo 
+dõi diễn biến và kiểm tra nhu cầu của trẻ dựa trên âm thanh cùng nhật ký chăm sóc. Hệ 
+thống gồm thiết bị xử lý tại biên, ứng dụng di động và dịch vụ đồng bộ. Giá trị cần 
+kiểm chứng là khả năng cung cấp thông tin đúng lúc, có ngữ cảnh và có phản hồi của 
+người chăm sóc. 
+Trẻ nhỏ chưa diễn đạt nhu cầu bằng lời. Trong sinh hoạt, người chăm sóc thường 
+phải kết hợp tiếng khóc với thời điểm bú, giấc ngủ, môi trường phòng và quan sát trực 
+tiếp. Khi làm việc ở vị trí khác hoặc thay ca chăm sóc, thông tin này có thể bị phân tán 
+giữa nhiều người và khó theo dõi liên tục. 
+Từ nhu cầu trên, nhóm tập trung vào phát hiện sự kiện, tổ chức lịch sử và hỗ trợ 
+người chăm sóc kiểm tra thông tin. Hiệu quả sử dụng cần đánh giá bằng số đo kỹ thuật 
+và phản hồi thực tế, không suy ra từ số chức năng được thiết kế. 
+1.2. Các hướng giải quyết và khoảng trống 
+Bảng 1. So sánh các hướng giải quyết theo chức năng 
+Hướng tiếp cận Khả năng đáp ứng Hạn chế cần xem xét 
+Theo dõi trực 
+tiếp 
+Quan sát biểu hiện và hoàn 
+cảnh của trẻ. 
+Phụ thuộc người có mặt; nhật ký 
+khó thống nhất khi đổi người chăm 
+sóc. 
+Truyền âm hoặc 
+camera 
+Cho phép nghe hoặc xem từ 
+vị trí khác. 
+Người dùng vẫn phải theo dõi, diễn 
+giải và ghi lại sự kiện. 
+Nhận diện tiếng 
+khóc 
+Tự động phát hiện sự kiện 
+trong âm thanh. 
+Kết quả âm thanh đơn lẻ thiếu thông 
+tin về bú, ngủ và điều kiện phòng. 
+CrySense kết 
+hợp ngữ cảnh 
+Gắn phát hiện khóc với môi 
+trường, lịch sử và phản hồi. 
+Cần kiểm tra đồng thời chất lượng 
+AI, độ trễ, kết nối và tính đúng của 
+gợi ý. 
+Khoảng trống nhóm lựa  chọn là một quy trình thống nhất từ phát hiện, cảnh báo 
+đến kiểm tra và ghi nhận kết quả chăm sóc. Mỗi bước phải truy vết được để người 
+dùng biết thông tin đến từ cảm biến, từ AI hay từ nội dung đã nhập. 
+1.3. Mục tiêu và yêu cầu thiết kế 
+Mục tiêu tổng quát là xây dựng hệ thống AIoT, kết hợp trí tuệ nhân tạo với thiết bị 
+kết nối, để phát hiện tiếng khóc tại chỗ và cung cấp thông tin hỗ trợ chăm sóc trên ứng 
+dụng. Nhóm tổ chức đánh giá theo các yêu cầu dưới đây. Các mốc số là mục tiêu thiết 
+kế ban đầu, không phải kết quả đã đạt; chúng được chốt trước phép kiểm tra cuối cùng. 
+Bảng 2. Mục tiêu thiết kế và phương pháp kiểm chứng 
+Yêu cầu Mục tiêu thiết kế Cách đánh giá 
+Phát hiện khóc Recall ≥ 95%; precision ≥ 90% trên tập kiểm tra độc lập. Nêu cỡ mẫu, TP, FP, FN và ma trận nhầm lẫn. 

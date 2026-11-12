@@ -1,0 +1,34 @@
+13 
+4.4. Khả năng ứng dụng 
+CrySense hướng đến hỗ trợ theo dõi tại phòng ở và chia sẻ thông tin khi nhiều 
+người cùng chăm sóc một trẻ. Sự kiện có thời gian, lịch sử phản hồi và lịch nhắc giúp 
+tổ chức thông tin cho người dùng. Hiệu quả sử dụng cần đánh giá bằng khả năng hoàn 
+thành thao tác, mức dễ hiểu của cảnh báo và phản hồi có ghi nhận, không chỉ bằng chỉ 
+số mô hình. 
+Trong học tập, dự án kết nối xử lý tín hiệu, học máy, hệ thống nhúng, truyền thông 
+và ứng dụng. Giá trị kỹ thuật nằm ở tiêu chí đo, đối chứng và giải thích sai số. Ngân 
+sách 1.500.000 đồng ở Bảng 3 dành cho một nguyên mẫu có cảm biến, nguồn dự 
+phòng, vỏ, công hoàn thiện và dự phòng chi phí; chưa phải giá bán hoặc số tiền đã chi. 
+Dịch vụ định kỳ và bảo trì được lập riêng khi triển khai. 
+4.5. Giới hạn của nghiên cứu 
+Dữ liệu hiện có còn ít và mất cân bằng; chưa xác nhận độc lập theo trẻ ở mọi 
+nguồn. Nhãn phụ thuộc cách gán và hoàn cảnh thu, nên kết quả không xác lập nguyên 
+nhân khóc. Bộ kiểm tra tiếp theo cần phủ đầy đủ tiếng cười, im lặng và nhiễu sinh 
+hoạt. 
+Thử phát lại qua loa khác thu trực tiếp tiếng khóc; mức âm, khoảng cách và tiếng 
+nền ảnh hưởng đầu vào. Tỷ lệ dương tính giả theo cửa sổ không phản ánh đầy đủ báo 
+nhầm theo thời gian. Xác nhận nhiều cửa sổ giảm sự kiện thoáng qua nhưng có thể 
+tăng độ trễ hoặc bỏ sót tiếng khóc ngắn; cần báo cáo đồng thời các mặt này. 
+Nhật ký không đầy đủ và số đo môi trường cũ có thể làm gợi ý kém phù hợp. Phản 
+hồi người dùng chưa xác nhận chuyên môn không được coi là sự thật về sức khỏe. Độ 
+trễ thông báo từ xa còn phụ thuộc mạng, dịch vụ và hệ điều hành; chỉ phần xử lý tại 
+chỗ được thiết kế hoạt động độc lập với Internet. 
+4.6. Hướng hoàn thiện 
+Giai đoạn tiếp theo ưu tiên bổ sung dữ liệu độc lập, xác minh nguồn và nhãn, rồi 
+đánh giá lại mô hình với bộ kiểm tra được giữ riêng. Sau đó hoàn thiện hai tầng trên 
+bo, đo RAM và thời gian thực thi, bổ sung môi trường và chạy các ca gián đoạn. Chỉ 
+khi đường sự kiện ổn định mới mở rộng cá nhân hóa và chia sẻ đến nhiều người. 
+Thử nghiệm người dùng quy mô nhỏ chỉ thực hiện sau khi xác định tiêu chí, cách 
+đồng ý tham gia và bảo vệ dữ liệu. Nhóm thu phản hồi về thao tác và độ dễ hiểu, chưa 
+dùng để tuyên bố hiệu quả sức khỏe. Kết quả từng giai đoạn là căn cứ điều chỉnh thiết 
+kế, thay vì mở rộng tính năng khi các yêu cầu cơ bản còn chưa đạt. 

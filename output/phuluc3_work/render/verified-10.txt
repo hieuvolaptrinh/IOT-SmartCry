@@ -1,0 +1,22 @@
+10 
+3.5. Kết quả đánh giá AI trên tập kiểm tra 
+Kết quả dưới đây lấy từ tệp đánh giá INT8 đã lưu của hai lần chạy: detector ngày 
+30/10/2026 và phân loại bốn nhóm ngày 29/10/2026. Tầng phát hiện được kiểm tra 
+trên 67 mẫu, tầng phân loại trên 125 mẫu. Đây là kết quả trên máy tính; chất lượng của 
+phiên bản tích hợp cần được kiểm tra riêng trên thiết bị. 
+ 
+Hình 6. Ma trận đánh giá phát hiện và phân loại. Nguồn: metrics.json của detector 
+20261030T051258_000545Z và student 20261029T173658_011411Z. 
+Tầng phát hiện nhận đúng 31/38 mẫu không khóc và 22/29 mẫu khóc, có 7 báo 
+nhầm và 7 bỏ sót. Precision, recall và F1 lớp khóc đều 75,86%; accuracy 79,10%. Tỷ 
+lệ dương tính giả là 7/38 = 18,42%. Chỉ số theo từng mẫu này không tương đương số 
+báo nhầm mỗi giờ trên luồng âm thanh liên tục. 
+Tầng bốn nhóm nhận đúng 80/125 mẫu, đạt accuracy 64,00%; macro-F1 0,5071 và 
+balanced accuracy 0,4940. F1 của các nhóm đau bụng, đói, cô đơn/sợ hãi, mệt/khó 
+chịu lần lượt là 0,8333; 0,7342; 0,2000; 0,2609. Dự đoán lớp phổ biến nhất có macro -
+F1 0,1936 trên cùng bộ kiểm tra. 
+Mẫu giữa các lớp chưa cân bằng: số mẫu kiểm tra tương ứng là 19, 79, 6 và 21. 
+Nhóm cô đơn/sợ hãi ít mẫu nên kết quả dễ biến động. Tập kiểm tra detector chưa phủ 
+đủ im lặng và tiếng cười; nhóm nguồn suy từ tên tệp chưa chứng minh độc lập theo trẻ. 
+Các giới hạn này cần được xem xét khi diễn giải kết quả. 
+ 

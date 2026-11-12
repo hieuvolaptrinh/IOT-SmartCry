@@ -1,0 +1,30 @@
+{
+  "output": "D:\\IT\\IOT-SmartCry\\output\\CrySense_Bao_cao_Phu_luc_3_1tr5.docx",
+  "pages_planned": [
+    "Bìa",
+    "1 Vấn đề nghiên cứu",
+    "1 Mục tiêu và tiêu chí",
+    "2 Kiến trúc tổng thể",
+    "2 Phần cứng và nguồn",
+    "2 AI hai tầng",
+    "2 Ứng dụng và ngữ cảnh",
+    "3 Dữ liệu và chế tạo",
+    "3 Huấn luyện và tích hợp",
+    "3 Kịch bản đánh giá AI",
+    "3 Kiểm tra đầu cuối",
+    "4 Kết quả và kết luận",
+    "4 Ứng dụng và phát triển",
+    "Tài liệu tham khảo",
+    "Phụ lục minh chứng"
+  ],
+  "figure_count": 7,
+  "table_count": 7,
+  "baseline_sources": [
+    "D:\\IT\\IOT-SmartCry\\baby-cry-dection\\output_v4_transfer\\20261030T051258_000545Z\\metrics.json",
+    "D:\\IT\\IOT-SmartCry\\baby-emotion\\output_v3_4class\\20261029T173658_011411Z\\metrics.json"
+  ],
+  "page_size": "A4",
+  "font": "Times New Roman",
+  "size_pt": 13,
+  "placeholder_count": 0
+}

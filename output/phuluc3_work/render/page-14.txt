@@ -1,0 +1,35 @@
+14 
+TÀI LIỆU THAM KHẢO 
+Nguồn trực tuyến và giá được đối chiếu ngày 06/11/2026; tên liên kết mở đến 
+trang gốc. Hồ sơ [6] –[8] là minh chứng nội bộ. Giá niêm yết không phải chứng từ 
+mua; trạng thái hàng và điều kiện thuế cần xác nhận khi đặt. 
+[1] Wolke D, Bilgin A, Samara M. Systematic Review and Meta-Analysis: Fussing 
+and Crying Durations and Prevalence of Colic in Infants. J Pediatr. 2017;185:55–
+61.e4. DOI: 10.1016/j.jpeds.2017.02.020. Nguồn trực tuyến 
+[2] Espressif Systems. ESP32-S3 Product Overview. Nguồn trực tuyến 
+[3] Google AI Edge. LiteRT for Microcontrollers. Nguồn trực tuyến 
+[4] TensorFlow Models. YAMNet, mã nguồn và mô hình nền. Nguồn trực tuyến 
+[5] Google AI Edge. Post-training integer quantization. Nguồn trực tuyến 
+[6] Nhóm nghiên cứu. Hồ sơ tích hợp 30/10/2026: RECALL_INTEGRATION.md, 
+cry_integration.json và build_validation.json. 
+[7] Nhóm nghiên cứu. Detector 20261030T051258_000545Z: REPORT.md, 
+metrics.json, split_counts.csv và dự đoán INT8. 
+[8] Nhóm nghiên cứu. Bốn nhóm 20261029T173658_011411Z: REPORT.md, 
+metrics.json, split_distribution.csv và class_mapping.json. 
+[9] Nhóm nghiên cứu. Kế hoạch mở rộng dữ liệu âm thanh. Nguồn và giấy phép của 
+từng bộ mới chưa chốt; không suy từ số mẫu giả định thành dữ liệu đã thu thập. 
+[10] Sensirion. SHT31-DIS-B và Datasheet SHT3x-DIS v7, 12/2022. Thông số điển 
+hình theo điều kiện công bố. Nguồn trực tuyến 
+[11] Nguồn giá tham khảo cho bốn dòng đầu Bảng 3. Nguồn dự phòng, PCB, vỏ, 
+công lắp và dự phòng chi phí là khoản phân bổ ngân sách; chưa có báo giá hoặc chứng 
+từ thanh toán. 
+Thegioiic, ESP32-S3-DevKitC N16R8: 192.660 đồng. 
+Hshop, INMP441: 45.000 đồng. 
+Hshop, MAX98357A: 40.000 đồng. 
+Điện Tử Tuyết Nga, SHT31: 80.000 đồng. 
+Điện Tử Tương Lai, loa 4Ω/3W: 25.000 đồng. 
+Nshop, adapter 5V/2A: 34.000 đồng. 
+[12] MH-AI và MH-01–MH-06. Bộ số liệu giả định minh họa do trợ lý soạn thảo 
+tạo để điền mẫu theo yêu cầu. Không phải dữ liệu quan sát, log phần cứng hoặc đầu ra 
+huấn luyện; chỉ số ma trận được tính lại từ số đếm giả định. 
+ 

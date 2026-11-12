@@ -1,0 +1,150 @@
+{
+  "pdf_pages": 15,
+  "page_details": [
+    {
+      "page": 1,
+      "characters": 311,
+      "opening": "BÁO CÁO KẾT QUẢ THỰC HIỆN DỰ ÁN DỰ THI  CUỘC THI NGHIÊN CỨU KHOA HỌC KỸ THUẬT  NĂM HỌC 2026–2027          CRYSENSE ",
+      "end": "t  Lĩnh vực đề xuất: Hệ thống nhúng            Báo cáo theo cấu trúc Phụ lục 3  Tháng 11 năm 2026   "
+    },
+    {
+      "page": 2,
+      "characters": 2160,
+      "opening": "2  1. VẤN ĐỀ NGHIÊN CỨU HOẶC CẦN GIẢI QUYẾT  1.1. Nhu cầu thực tiễn  CrySense được thiết kế để hỗ trợ người chăm só",
+      "end": " phải truy vết được để người  dùng biết thông tin đến từ cảm biến, từ AI hay từ nội dung đã nhập.   "
+    },
+    {
+      "page": 3,
+      "characters": 2285,
+      "opening": "3  1.3. Mục tiêu và yêu cầu thiết kế  Mục tiêu tổng quát là xây dựng hệ thống AIoT, kết hợp trí tuệ nhân tạo với th",
+      "end": "cấu hình chỉ dùng âm  thanh và các phép kiểm tra chức năng, thay vì suy ra từ số lượng tính năng.   "
+    },
+    {
+      "page": 4,
+      "characters": 1881,
+      "opening": "4  2. THIẾT KẾ VÀ PHƯƠNG PHÁP NGHIÊN CỨU  2.1. Lựa chọn giải pháp và kiến trúc tổng thể  Nhóm lựa chọn xử lý âm tha",
+      "end": "ng mới, ứng dụng hiển thị thời điểm đo gần nhất và không coi dữ liệu cũ là trạng  thái hiện tại.    "
+    },
+    {
+      "page": 5,
+      "characters": 1618,
+      "opening": "5  2.2. Thiết kế phần cứng và bố trí thiết bị  Cấu hình nâng cấp đề xuất dùng ESP32 -S3-DevKitC N16R8, micro INMP44",
+      "end": "a cần xác nhận thuế, tình trạng hàng và cấu hình nguồn; chi phí dịch vụ định kỳ  được lập riêng.    "
+    },
+    {
+      "page": 6,
+      "characters": 1852,
+      "opening": "6  2.3. Thiết kế AI hai tầng và phương pháp xử lý âm thanh  Âm thanh được chuẩn hóa mono 16 kHz. Tầng 1 xét cửa sổ ",
+      "end": "n tán sang nhiều tập.  Tập xác thực dùng chọn cấu hình; tập kiểm tra được giữ cho đánh giá cuối.    "
+    },
+    {
+      "page": 7,
+      "characters": 1961,
+      "opening": "7  2.4. Ứng dụng và quy trình chăm sóc có phản hồi  Ứng dụng tổ chức dữ liệu theo hồ sơ trẻ và thiết bị được gán. M",
+      "end": " sự đồng ý phù hợp; dữ liệu minh chứng phải loại thông tin  nhận diện trước khi đưa vào báo cáo.    "
+    },
+    {
+      "page": 8,
+      "characters": 1875,
+      "opening": "8  3. THỰC HIỆN, CHẾ TẠO VÀ KIỂM TRA  3.1. Chuẩn bị dữ liệu và cấu hình đối chứng  Dữ liệu tham chiếu hiện có gồm 4",
+      "end": "hành  viên được ghi khi thực hiện; phần này chưa gán ngày chế tạo hoặc ảnh minh chứng giả  định.    "
+    },
+    {
+      "page": 9,
+      "characters": 2566,
+      "opening": "9  3.3. Huấn luyện và lựa chọn mô hình  Đối chứng đơn giản cho phát hiện là cấu hình dùng ngưỡng năng lượng âm; đối",
+      "end": "u hình hai tầng hoàn  chỉnh được chấp nhận khi không làm gián đoạn đường cảnh báo sớm của tầng 1.   "
+    },
+    {
+      "page": 10,
+      "characters": 1337,
+      "opening": "10  3.5. Kịch bản số liệu minh họa cho đánh giá AI  Để trình bày đầy đủ cách phân tích phiên bản mở rộng, nhóm xây ",
+      "end": " trong hình là giả định thiết kế, chưa chứng minh độ chính  xác hoặc khả năng khái quát thực tế.    "
+    },
+    {
+      "page": 11,
+      "characters": 2116,
+      "opening": "11  3.6. Bảng kiểm thử với số liệu giả định minh họa  Bảng 6 điền đầy đủ một kịch bản minh họa cho cách báo cáo, kh",
+      "end": "và tác  động của ngữ cảnh; không suy từ bảng minh họa rằng các chức năng đã vận hành  thành công.   "
+    },
+    {
+      "page": 12,
+      "characters": 1529,
+      "opening": "12  4. KẾT QUẢ, KẾT LUẬN VÀ KHẢ NĂNG ỨNG DỤNG  4.1. Kết quả và đối chiếu mục tiêu  CrySense hướng đến một luồng thố",
+      "end": "trên dữ liệu độc lập, log  phần cứng và kết quả đầu cuối được thu sau khi hoàn thiện nguyên mẫu.    "
+    },
+    {
+      "page": 13,
+      "characters": 2467,
+      "opening": "13  4.4. Khả năng ứng dụng  CrySense hướng đến hỗ trợ theo dõi tại phòng ở và chia sẻ thông tin khi nhiều  người cù",
+      "end": "ạn là căn cứ điều chỉnh thiết  kế, thay vì mở rộng tính năng khi các yêu cầu cơ bản còn chưa đạt.   "
+    },
+    {
+      "page": 14,
+      "characters": 2032,
+      "opening": "14  TÀI LIỆU THAM KHẢO  Nguồn trực tuyến và giá được đối chiếu ngày 06/11/2026; tên liên kết mở đến  trang gốc. Hồ ",
+      "end": "quan sát, log phần cứng hoặc đầu ra  huấn luyện; chỉ số ma trận được tính lại từ số đếm giả định.   "
+    },
+    {
+      "page": 15,
+      "characters": 2077,
+      "opening": "15  PHỤ LỤC MINH CHỨNG  A. Quy ước truy vết  Mỗi lần thử dùng một mã và lưu ngày giờ, người thực hiện bằng mã thành",
+      "end": "phát triển. Sau khi  thay số liệu và hình ảnh, kiểm tra lại giới hạn 15 trang kể cả bìa và phụ lục. "
+    }
+  ],
+  "tables": 7,
+  "figures": 7,
+  "body_font": "Times New Roman",
+  "body_size_pt": 13.0,
+  "margins_cm": {
+    "top_margin": 2.0,
+    "bottom_margin": 2.0,
+    "left_margin": 3.0,
+    "right_margin": 2.0
+  },
+  "author": "",
+  "last_modified_by": "",
+  "budget_vnd": 1500000,
+  "illustrative_detector_metrics": {
+    "n": 750,
+    "accuracy": 0.94,
+    "precision": [
+      0.9655172413793104,
+      0.9047619047619048
+    ],
+    "recall": [
+      0.9333333333333333,
+      0.95
+    ],
+    "f1": [
+      0.9491525423728815,
+      0.9268292682926829
+    ],
+    "macro_f1": 0.9379909053327822,
+    "balanced_accuracy": 0.9416666666666667
+  },
+  "illustrative_class_metrics": {
+    "n": 600,
+    "accuracy": 0.86,
+    "precision": [
+      0.8843537414965986,
+      0.8543046357615894,
+      0.8581081081081081,
+      0.8441558441558441
+    ],
+    "recall": [
+      0.8666666666666667,
+      0.86,
+      0.8466666666666667,
+      0.8666666666666667
+    ],
+    "f1": [
+      0.8754208754208754,
+      0.8571428571428571,
+      0.8523489932885906,
+      0.8552631578947368
+    ],
+    "macro_f1": 0.860043970936765,
+    "balanced_accuracy": 0.86
+  }
+}

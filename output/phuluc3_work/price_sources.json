@@ -1,0 +1,34 @@
+{
+  "checked_on": "2026-11-06",
+  "prices": [
+    [
+      "Thegioiic, ESP32-S3-DevKitC N16R8: 192.660 đồng.",
+      "https://www.thegioiic.com/san-pham/mach-wifi?prid=13685"
+    ],
+    [
+      "Hshop, INMP441: 45.000 đồng.",
+      "https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone"
+    ],
+    [
+      "Hshop, MAX98357A: 40.000 đồng.",
+      "https://hshop.vn/mach-khuech-dai-am-thanh-max98357a-i2s-digital-audio-to-class-d-amplifier-3w"
+    ],
+    [
+      "Điện Tử Tuyết Nga, SHT31: 80.000 đồng.",
+      "https://dientutuyetnga.com/products/sht31-cam-bien-do-am-nhiet-do"
+    ],
+    [
+      "Điện Tử Tương Lai, loa 4Ω/3W: 25.000 đồng.",
+      "https://dientutuonglai.com/loa-4ohm-3w.html"
+    ],
+    [
+      "Nshop, adapter 5V/2A: 34.000 đồng.",
+      "https://nshopvn.com/product/nguon-adapter-5v-2a-2/"
+    ]
+  ],
+  "quoted_subtotal_vnd": 416660,
+  "allowance_vnd": 860000,
+  "subtotal_vnd": 1276660,
+  "contingency_and_delivery_vnd": 223340,
+  "budget_vnd": 1500000
+}

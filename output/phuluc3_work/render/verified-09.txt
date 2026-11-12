@@ -1,0 +1,40 @@
+9 
+3.3. Huấn luyện và lựa chọn mô hình 
+Đối chứng đơn giản cho phát hiện là cấu hình dùng ngưỡng năng lượng âm; đối 
+chứng cho phân loại là luôn dự đoán lớp phổ biến nhất trong tập huấn luyện. Các mô 
+hình học máy được so sánh trên cùng bản chia tập. Kết quả của đối chứng năng lượng 
+sẽ được bổ sung sau khi chạy; không coi tính nhạy với âm lượng là khả năng nhận biết 
+tiếng khóc. 
+Nhóm chọn kiến trúc và thời điểm dừng theo tập xác thực, lưu cấu hình, seed và 
+lịch sử huấn luyện. Với phát hiện, ngưỡng phải cân bằng bỏ sót và báo nhầm; với bốn 
+nhóm, macro-F1 giúp quan sát các lớp ít mẫu. Sau khi cố định mô hình và ngưỡng, 
+chạy đánh giá cuối trên tập kiểm tra. Nếu dùng các kết quả đã xem để tiếp tục sửa mô 
+hình, cần một tập kiểm tra mới cho kết luận cuối. 
+Bảng 5. Cấu hình tham chiếu dùng xây dựng phương án tích hợp 
+Thành phần Cấu hình tham chiếu Nội dung phải giữ đồng bộ 
+Tầng phát hiện YAMNet prefix4; 34.817 tham số; cửa sổ 1 giây; ngưỡng 0,60. Mono 16 kHz; log-mel 98 × 64; tensor và ngưỡng INT8. 
+Tầng phân loại Mô hình gọn dùng MFCC; 4.444 tham số; cửa sổ 5 giây. 20 hệ số × 309 khung; bốn nhãn và thứ tự mã lớp. 
+Xác nhận sự 
+kiện 
+Hai trong ba cửa sổ; tái kích hoạt 
+sau ba cửa sổ không khóc. 
+Quy tắc, phiên bản và thời điểm 
+bắt đầu sự kiện. 
+Đóng gói nhúng TFLite INT8 và cấu hình tiền xử lý. Mã băm mô hình; phiên bản firmware; phép kiểm tra tương đương đặc trưng. 
+Nguồn: Cấu hình xuất mô hình và hồ sơ tích hợp của dự án. 
+Phương án nâng chất lượng bổ sung nhiễu thực theo nhiều tỷ lệ tín hiệu/nhiễu, 
+dịch thời gian và che vùng phổ trong tập huấn luyện; dùng trọng số lớp để xử lý mất 
+cân bằng. Các mẫu báo nhầm được rà nhãn rồi bổ sung vào vòng phát triển, không lấy 
+từ tập kiểm tra cuối. Thử tối đa ba seed để xem độ ổn định; đánh giá INT8 lại sau mỗi 
+lần đổi mô hình hoặc tiền xử lý. 
+3.4. Kiểm tra tích hợp trên thiết bị 
+Trước khi đo đầu cuối, cùng một đoạn âm được đưa qua tiền xử lý trên máy tính 
+và trên thiết bị để kiểm tra sai lệch đặc trưng, hình dạng tensor và thứ tự nhãn. Kích 
+thước tệp mô hình không đại diện cho tổng RAM: còn có vùng tensor, bộ đệm âm 
+thanh, hàng đợi và tác vụ kết nối. Với mô hình tầng 2 cần năm giây âm thanh, nhóm 
+phải đo ảnh hưởng của bộ đệm đến RAM và độ trễ. 
+Các phép đo trên bo gồm thời gian thu và xử lý một cửa sổ, thời gian suy luận 
+từng tầng, RAM còn lại và lỗi thu âm. Build thành công chỉ xác nhận khả năng biên 
+dịch; kết luận chạy được cần log và ảnh của đúng thiết bị. Cấu hình hai tầng hoàn 
+chỉnh được chấp nhận khi không làm gián đoạn đường cảnh báo sớm của tầng 1. 
+ 

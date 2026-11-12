@@ -1,0 +1,25 @@
+12 
+4. KẾT QUẢ, KẾT LUẬN VÀ KHẢ NĂNG ỨNG DỤNG 
+4.1. Kết quả và đối chiếu mục tiêu 
+CrySense hướng đến một luồng thống nhất từ âm thanh, SHT31, AI tại biên đến 
+cảnh báo và phản hồi. Hình 7 đối chiếu kịch bản minh họa với mục tiêu thiết kế. Cả 
+hai nhóm cột đều chưa phải kết quả đo mới; nhóm cột màu xanh được tính từ ma trận 
+giả định của Hình 6, còn nhóm màu vàng là yêu cầu ở Bảng 2. 
+ 
+Hình 7. Kịch bản giả định và mục tiêu thiết kế. Nguồn: MH-AI [12]; chưa đo thực tế. 
+Trong kịch bản giả định, recall phát hiện là 95,00%, precision 90,48%; accuracy 
+bốn nhóm 86,00% và macro -F1 0,8600. Các số minh họa nằm trên hoặc bằng mục 
+tiêu; điều này chỉ thể hiện tính nhất quán của ví dụ, không chứng minh mô hình đã đạt 
+các mức đó. Khi đo thật phải báo cáo cả trường hợp chưa đủ tin cậy. 
+4.2. Đóng góp và tính sáng tạo của phương án 
+Thiết kế tách đường phát hiện sớm khỏi phân loại, ghép ngữ cảnh môi trường với 
+nhật ký và tạo vòng phản hồi giữa nhiều người chăm sóc. Hiệu quả của từng phần 
+được kiểm chứng bằng cấu hình đối chứng: mô hình cơ sở, bổ sung dữ liệu/nhiễu, 
+INT8 và thêm ngữ cảnh. Mỗi thay đổi cần số đo trên cùng phép thử trước khi kết luận 
+có cải thiện. 
+4.3. Kết luận theo bằng chứng 
+Phương án đã xác định cấu hình, ngân sách và cách đánh giá từng chức năng. Bộ 
+số liệu minh họa cho phép kiểm tra cách tính và trình bày; chưa đủ cơ sở kết luận chất 
+lượng thực tế của sản phẩm. Kết luận nghiệm thu cần dựa trên dữ liệu độc lập, log 
+phần cứng và kết quả đầu cuối được thu sau khi hoàn thiện nguyên mẫu. 
+ 

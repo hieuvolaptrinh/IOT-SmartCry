@@ -1,0 +1,58 @@
+11 
+3.6. Bảng kiểm thử với số liệu giả định minh họa 
+Bảng 6 điền đầy đủ một kịch bản minh họa cho cách báo cáo, không phải biên bản 
+thử nghiệm. Các mã MH-01 đến MH-06 nhận diện giả định trong [12], không đại diện 
+cho log, ảnh hoặc phép đo trên phần cứng. Khi thực hiện thử nghiệm, nhóm dùng đúng 
+biểu mẫu này và thay bằng kết quả thực cùng minh chứng tương ứng. 
+Bảng 6. Kết quả giả định minh họa cho các phép kiểm thử 
+Phép kiểm tra và số lần Đầu ra cần ghi Số liệu giả định và mã kịch bản 
+Khoảng cách 0,5/1/2 m × 
+3 mức nhiễu; 20 sự 
+kiện/điều kiện. 
+180 sự kiện; recall sự 
+kiện; độ trễ trung vị và 
+P95. 
+MH-01: 171/180 phát hiện; 
+recall 95,00%; trung vị 2,8 s; 
+P95 4,6 s. 
+Nền không khóc; 8 giờ 
+gồm nói, cười, nhạc, quạt. 
+Số báo nhầm, thời lượng 
+hợp lệ và báo nhầm/giờ. 
+MH-02: 4 báo nhầm/8 giờ = 
+0,50 lần/giờ. 
+Vận hành liên tục 8 giờ. Reset, mất mẫu, heap nhỏ nhất; thời gian suy luận. MH-03: 0 reset; 0 lỗi mất mẫu; heap ≥ 68 KiB; tầng 1 trung vị 54 ms. 
+SHT31; 3 mức 24/28/32 
+°C và 45/60/75%RH; 30 
+cặp/mức. 
+90 cặp đo; MAE và sai số 
+tuyệt đối lớn nhất. 
+MH-04: MAE 0,18 °C và 
+1,6%RH; lớn nhất 0,42 °C và 
+2,9%RH. 
+Mất mạng/phục hồi 20 
+lần; 10 sự kiện/lần. 
+Số tạo, nhận, thiếu/trùng; 
+thời gian đồng bộ sau 
+phục hồi. 
+MH-05: tạo/nhận 200/200; 
+thiếu/trùng 0/0; trung vị 12 s; 
+lớn nhất 30 s. 
+Nhật ký, nhắc lịch, chia 
+sẻ; 20 ca/chức năng. 
+Đúng hồ sơ, thời gian, 
+quyền truy cập và xác 
+nhận. 
+MH-06: 60/60 ca phù hợp; 0 
+truy cập sai quyền; sai lệch 
+lịch ≤ 5 s. 
+Nguồn: Kịch bản minh họa [12]; tất cả số trong bảng là giả định, chưa có log đo thực. 
+Độ trễ tính từ lúc bắt đầu khóc đến cảnh báo; P95 là mức mà 95% thời gian không 
+vượt quá. MAE là trung bình sai số tuyệt đối so với giá trị tham chiếu. Ba cặp điều 
+kiện SHT31 và độ chính xác tham chiếu là giả định, không phải mô tả một phòng thử 
+hay thiết bị chuẩn đã có. 
+Khi kiểm chứng thực tế, bổ sung ca rút cảm biến, dữ liệu cũ, mất điện, hai người 
+xác nhận đồng thời và thu hồi quyền. Đánh giá thêm tỷ lệ sự kiện được trả nhãn và tác 
+động của ngữ cảnh; không suy từ bảng minh họa rằng các chức năng đã vận hành 
+thành công. 
+ 

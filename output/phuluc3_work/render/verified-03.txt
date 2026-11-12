@@ -1,0 +1,45 @@
+3 
+Yêu cầu Mục tiêu thiết kế Cách đánh giá 
+Phân loại bốn 
+nhóm 
+Accuracy ≥ 85%; macro-F1 ≥ 
+0,75; có trạng thái chưa tin 
+cậy. 
+So với lớp phổ biến nhất; báo cáo 
+đủ chất lượng từng lớp. 
+Nén mô hình Giảm dung lượng; macro-F1 hoặc F1 giảm không quá 0,03. So sánh float32 và INT8 với cùng dữ liệu, cùng quy tắc. 
+Cảnh báo đầu 
+cuối 
+Trung vị độ trễ tại chỗ ≤ 5 
+giây; báo nhầm ≤ 1 lần/giờ. 
+Đo theo sự kiện trên âm thanh liên 
+tục; công bố P95. 
+Ổn định và đồng 
+bộ 
+Chạy thử 8 giờ; không mất sự 
+kiện trong giới hạn hàng đợi đã 
+công bố. 
+Lưu log; ngắt mạng, khởi động lại 
+và kiểm tra chống trùng. 
+Ứng dụng và 
+chia sẻ 
+Mọi ca kiểm tra chức năng đã 
+định nghĩa đều đạt. 
+Kiểm tra nhật ký, nhắc lịch, phân 
+quyền và xác nhận cảnh báo. 
+Nguồn: Nhóm nghiên cứu đề xuất cho phiên bản tích hợp; cần đánh giá lại bằng số 
+đo. 
+1.4. Đối tượng sử dụng và phạm vi 
+Người dùng dự kiến là cha mẹ và người chăm sóc được cấp quyền. Thiết bị được 
+xem xét trong môi trường phòng ở, tại vị trí đặt và mức âm đã mô tả trong biên bản 
+thử. Nhiệt độ và độ ẩm là thông số không khí quanh cảm biến, không phải nhiệt độ cơ 
+thể hoặc tình trạng sinh lý của trẻ. 
+Đầu ra AI là nhãn tham khảo từ dữ liệu, không xác định chắc chắn nguyên nhân 
+tiếng khóc. Sản phẩm không thay thế quan sát trực tiếp, không đo hô hấp hoặc giấc 
+ngủ sinh lý và không tự động đưa ra chẩn đoán hay quyết định điều trị. 
+1.5. Đóng góp kỹ thuật dự kiến 
+Đóng góp tập trung ở việc phối hợp AI hai tầng với xác nhận sự kiện, duy trì cảnh 
+báo tại chỗ khi mất mạng, và khép kín thông tin bằng phản hồi của người chăm sóc. 
+Mức độ hữu ích của sự phối hợp này phải được đối chiếu với cấu hình chỉ dùng âm 
+thanh và các phép kiểm tra chức năng, thay vì suy ra từ số lượng tính năng. 
+ 

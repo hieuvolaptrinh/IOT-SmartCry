@@ -1,0 +1,32 @@
+8 
+3. THỰC HIỆN, CHẾ TẠO VÀ KIỂM TRA 
+3.1. Chuẩn bị dữ liệu và cấu hình đối chứng 
+Dữ liệu tham chiếu hiện có gồm 432 tệp phát hiện và 619 tệp phân loại sử dụng 
+được [7], [8]. Kế hoạch nâng cấp ưu tiên bản ghi có nguồn, quyền sử dụng, định danh 
+phiên thu và nhãn được đối chiếu. Kiểm tra tệp lỗi, trùng và chất lượng nhãn trước 
+chia tập; mọi đoạn cắt của cùng một nguồn phải ở cùng tập. 
+Bảng 4. Dữ liệu tham chiếu và chỉ tiêu mở rộng chưa thu thập 
+Tác vụ Hiện có Mục tiêu mới Chia tập dự kiến 
+Phát hiện khóc 432 5.000 3.500 / 750 / 750 
+Phân loại bốn nhóm 619 4.000 2.800 / 600 / 600 
+Nguồn: Hiện có theo [7], [8]; mục tiêu do nhóm đề xuất. Chia tập: huấn luyện / xác 
+thực / kiểm tra. 
+ 
+Hình 5. Kế hoạch mở rộng dữ liệu nguồn. Nguồn: nhóm nghiên cứu; màu vàng là mục 
+tiêu. 
+Mục tiêu phát hiện gồm 2.000 bản ghi khóc và 3.000 bản ghi không khóc, phủ 
+tiếng nói, cười, nhạc, quạt và im lặng. Mục tiêu phân loại là 1.000 bản ghi mỗi nhóm, 
+ưu tiên ít nhất 50 phiên thu phân biệt nếu điều kiện cho phép. Chia theo trẻ hoặc phiên 
+thu, với tỷ lệ gần 70/15/15; tỷ lệ chính xác phụ thuộc kích thước nhóm nguồn. Hai tác 
+vụ có thể dùng chung bản ghi nên không cộng thành 9.000 nguồn độc lập. 
+Quy mô mới chưa được thu thập và không bảo đảm tự động tăng chất lượng. 
+Nhóm dự kiến học đường cong theo 25%, 50%, 75% và 100% dữ liệu huấn luyện trên 
+cùng tập xác thực; chỉ vẽ điểm số sau khi chạy. Dữ liệu gắn ngữ cảnh phải thu đồng 
+thời âm thanh, SHT31 và nhật ký, có đồng ý phù hợp. 
+3.2. Trình tự chế tạo và hồ sơ quá trình 
+Các bước gồm kiểm tra thu âm và nguồn, tích hợp hai tầng, lắp SHT31, hoàn thiện 
+kết nối rồi thử đầu cuối. Mỗi vòng lưu vấn đề, thay đổi, phiên bản và kết luận; khi đổi 
+cấu hình phải chạy lại phép đo liên quan. Nhật ký, ảnh nguyên mẫu và đóng góp thành 
+viên được ghi khi thực hiện; phần này chưa gán ngày chế tạo hoặc ảnh minh chứng giả 
+định. 
+ 
