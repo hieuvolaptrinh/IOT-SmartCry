@@ -63,14 +63,18 @@ class MainShell extends StatelessWidget {
                 NavigationDestination(
                   icon: Badge(
                     isLabelVisible: unread > 0,
+                    backgroundColor: AppColors.accent,
+                    textColor: Colors.white,
                     label: Text(unread > 99 ? '99+' : '$unread'),
-                    child: const Icon(Icons.monitor_heart_outlined),
+                    child: const Icon(Icons.graphic_eq_rounded),
                   ),
                   selectedIcon: Badge(
                     isLabelVisible: unread > 0,
+                    backgroundColor: AppColors.accent,
+                    textColor: Colors.white,
                     label: Text(unread > 99 ? '99+' : '$unread'),
                     child: const Icon(
-                      Icons.monitor_heart_rounded,
+                      Icons.graphic_eq_rounded,
                       color: AppColors.primary,
                     ),
                   ),

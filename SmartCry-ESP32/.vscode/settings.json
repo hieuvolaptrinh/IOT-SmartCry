@@ -1,15 +1,23 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
   "idf.extensionActivationMode": "always",
-  "idf.buildPath": "${workspaceFolder}/build-recall",
+  "idf.buildPath": "${workspaceFolder}/build",
   "clangd.arguments": [
     "--background-index",
-    "--compile-commands-dir=${workspaceFolder}/build-recall"
+    "--query-driver=**",
+    "--compile-commands-dir=d:\\IOT-SmartCry\\SmartCry-ESP32/build"
   ],
   "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "terminal.integrated.profiles.windows": {
     "Command Prompt": {
       "path": "C:\\Windows\\System32\\cmd.exe"
     }
-  }
+  },
+  "idf.currentSetup": "D:\\esp\\v5.5.5\\esp-idf",
+  "idf.port": "COM6",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "idf.flashType": "UART",
+  "clangd.path": "D:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe"
 }

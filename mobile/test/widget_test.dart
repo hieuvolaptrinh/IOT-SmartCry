@@ -5,6 +5,7 @@ import 'package:esp32_setup/models/baby_cry_event_payload.dart';
 import 'package:esp32_setup/models/baby_cry_reason.dart';
 import 'package:esp32_setup/models/esp_device.dart';
 import 'package:esp32_setup/services/mock_baby_cry_device_adapter.dart';
+import 'package:esp32_setup/ui/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,7 +39,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('BabyCry'), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('Trang chủ'), findsOneWidget);
     expect(find.text('Theo dõi'), findsOneWidget);
     expect(find.text('Trẻ'), findsOneWidget);

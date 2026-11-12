@@ -6,8 +6,6 @@ import '../../data/repository/device_repository.dart';
 import '../../models/esp_device.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/configuration_viewmodel.dart';
-import '../widgets/section_header.dart';
-import '../widgets/status_card.dart';
 
 class ConfigurationPage extends StatefulWidget {
   const ConfigurationPage({super.key});
@@ -75,6 +73,12 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                 onPressed: _showSetup ? null : () => _openSetup(vm),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Thêm'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
               ),
             ],
           ),
@@ -91,7 +95,10 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
             ),
             const SizedBox(height: 24),
           ],
-          const SectionHeader(title: 'Thiết bị đã lưu'),
+          const Text(
+            'Thiết bị đã lưu',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 10),
           if (vm.savedDevices.isEmpty)
             Container(
@@ -110,7 +117,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Chưa có thiết bị BabyCry',
+                    'Chưa có thiết bị CrySense',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
@@ -148,12 +155,42 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
               ),
             ),
           const SizedBox(height: 18),
-          const StatusCard(
-            icon: Icons.lock_outline_rounded,
-            title: 'Bảo mật thông tin mạng',
-            description:
-                'BabyCry chỉ truyền mật khẩu trong lúc cấu hình và không lưu mật khẩu Wi-Fi vào ứng dụng.',
-            color: AppColors.primary,
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 20),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bảo mật thông tin mạng',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          fontSize: 13,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'CrySense chỉ truyền mật khẩu trong lúc cấu hình và không lưu mật khẩu Wi-Fi vào ứng dụng.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -259,7 +296,7 @@ class _SetupPanel extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'Thiết lập BabyCry mới',
+                  'Thiết lập CrySense mới',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                 ),
               ),
@@ -316,12 +353,35 @@ class _SetupPanel extends StatelessWidget {
               ),
           ],
           if (step == 2) ...[
-            StatusCard(
-              icon: Icons.bluetooth_connected_rounded,
-              title: vm.setupDevice!.name,
-              description: 'BLE đã kết nối. Tiếp tục nhập thông tin Wi-Fi.',
-              color: AppColors.success,
-              background: AppColors.successSoft,
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.successSoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.bluetooth_connected_rounded,
+                      color: AppColors.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          vm.setupDevice!.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const Text(
+                          'BLE đã kết nối. Tiếp tục nhập thông tin Wi-Fi.',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -383,14 +443,35 @@ class _SetupPanel extends StatelessWidget {
             ),
           ],
           if (step == 3) ...[
-            StatusCard(
+            Container(
               key: const ValueKey('provision_success'),
-              icon: Icons.check_circle_rounded,
-              title: 'Thiết bị đã sẵn sàng',
-              description:
-                  'Wi-Fi đã cấu hình thành công • IP ${vm.provisionedIp}',
-              color: AppColors.success,
-              background: AppColors.successSoft,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.successSoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: AppColors.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Thiết bị đã sẵn sàng',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          'Wi-Fi đã cấu hình thành công • IP ${vm.provisionedIp}',
+                          style: const TextStyle(
+                              color: AppColors.textSecondary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             SizedBox(
