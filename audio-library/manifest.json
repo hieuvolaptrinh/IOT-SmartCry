@@ -1,100 +1,17 @@
 {
-  "schema_version": 1,
-  "playback_format": {
-    "container": "wav",
-    "codec": "pcm_s16le",
-    "sample_rate_hz": 16000,
-    "channels": 1
-  },
-  "safety": {
-    "continuous_sound_max_dba_at_baby": 50,
-    "alerts_play_near_crib": false,
-    "default_timer_minutes": 30
-  },
-  "tracks": [
-    {
-      "id": "alert_cry",
-      "category": "alert",
-      "title": "Cry detected",
-      "file": "alerts/cry_detected.wav",
-      "default_volume_percent": 45,
-      "loop": false,
-      "fade_in_ms": 10,
-      "fade_out_ms": 80,
-      "license": "SmartCry generated",
-      "duration_seconds": 0.54
-    },
-    {
-      "id": "alert_offline",
-      "category": "alert",
-      "title": "Device offline",
-      "file": "alerts/device_offline.wav",
-      "default_volume_percent": 45,
-      "loop": false,
-      "fade_in_ms": 10,
-      "fade_out_ms": 80,
-      "license": "SmartCry generated",
-      "duration_seconds": 0.68
-    },
-    {
-      "id": "alert_low_battery",
-      "category": "alert",
-      "title": "Low battery",
-      "file": "alerts/low_battery.wav",
-      "default_volume_percent": 40,
-      "loop": false,
-      "fade_in_ms": 10,
-      "fade_out_ms": 80,
-      "license": "SmartCry generated",
-      "duration_seconds": 0.42
-    },
-    {
-      "id": "lullaby_gentle",
-      "category": "lullaby",
-      "title": "Gentle cradle",
-      "file": "lullabies/gentle_cradle.wav",
-      "default_volume_percent": 25,
-      "loop": true,
-      "fade_in_ms": 3000,
-      "fade_out_ms": 3000,
-      "license": "SmartCry generated",
-      "duration_seconds": 30.0
-    },
-    {
-      "id": "noise_white",
-      "category": "noise",
-      "title": "Soft white noise",
-      "file": "noise/white_noise.wav",
-      "default_volume_percent": 18,
-      "loop": true,
-      "fade_in_ms": 3000,
-      "fade_out_ms": 3000,
-      "license": "SmartCry generated",
-      "duration_seconds": 30.0
-    },
-    {
-      "id": "noise_pink",
-      "category": "noise",
-      "title": "Soft pink noise",
-      "file": "noise/pink_noise.wav",
-      "default_volume_percent": 22,
-      "loop": true,
-      "fade_in_ms": 3000,
-      "fade_out_ms": 3000,
-      "license": "SmartCry generated",
-      "duration_seconds": 30.0
-    },
-    {
-      "id": "noise_heartbeat",
-      "category": "noise",
-      "title": "Soft heartbeat",
-      "file": "noise/heartbeat.wav",
-      "default_volume_percent": 20,
-      "loop": true,
-      "fade_in_ms": 3000,
-      "fade_out_ms": 3000,
-      "license": "SmartCry generated",
-      "duration_seconds": 30.0
-    }
-  ]
+    "schema_version":  1,
+    "playback_format":  {
+                            "container":  "wav",
+                            "codec":  "pcm_s16le",
+                            "sample_rate_hz":  16000,
+                            "channels":  1
+                        },
+    "safety":  {
+                   "continuous_sound_max_dba_at_baby":  50,
+                   "alerts_play_near_crib":  false,
+                   "default_timer_minutes":  30
+               },
+    "tracks":  [
+
+               ]
 }
