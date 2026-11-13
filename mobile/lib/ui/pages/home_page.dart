@@ -336,7 +336,7 @@ class _HeroStatusCard extends StatelessWidget {
         child: Column(
           children: [
             const Icon(
-              Icons.wifi_off_rounded,
+              Icons.bluetooth_disabled_rounded,
               size: 44,
               color: AppColors.accent,
             ),
@@ -351,7 +351,7 @@ class _HeroStatusCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Kiểm tra nguồn điện hoặc Wi-Fi của thiết bị.',
+              'Kiểm tra nguồn điện hoặc kết nối Bluetooth của thiết bị.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textSecondary,

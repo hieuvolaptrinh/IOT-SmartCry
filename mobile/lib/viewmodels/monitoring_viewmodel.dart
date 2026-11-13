@@ -95,6 +95,7 @@ class MonitoringViewModel extends ChangeNotifier {
   }
 
   void simulateCry() => _adapter.simulateCry();
+  Future<void> testSpeaker() => _adapter.testSpeaker();
   Future<void> assign(CryEvent event, int? childId) =>
       _eventsRepository.assign(event.id, childId);
   Future<void> markRead(CryEvent event) => _eventsRepository.markRead(event.id);

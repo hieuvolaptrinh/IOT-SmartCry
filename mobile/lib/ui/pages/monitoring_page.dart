@@ -40,6 +40,8 @@ class MonitoringPage extends StatelessWidget {
           _NotificationBar(vm: vm),
           const SizedBox(height: 16),
           _HeroSection(vm: vm, hvm: hvm, state: state),
+          const SizedBox(height: 16),
+          _QuickActionCard(vm: vm, hvm: hvm),
           const SizedBox(height: 20),
           if (state == _MonitorState.crying) ...[
             _ConfidenceCard(vm: vm),
@@ -54,6 +56,108 @@ class MonitoringPage extends StatelessWidget {
             const SizedBox(height: 20),
           ],
           _SoundLogSection(vm: vm),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Quick Action Card ────────────────────────────────────────────────────────
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({required this.vm, required this.hvm});
+  final MonitoringViewModel vm;
+  final HomeViewModel hvm;
+
+  @override
+  Widget build(BuildContext context) {
+    final isConnected = hvm.isConnected;
+    final device = hvm.connectedDevice;
+    final deviceName = device?.displayName ?? 'SmartCry-01';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: isConnected ? AppColors.success : AppColors.textSecondary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isConnected
+                      ? 'Đã kết nối: $deviceName'
+                      : 'Chưa kết nối Bluetooth với mạch',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              if (!isConnected)
+                TextButton(
+                  onPressed: () => hvm.toggleConnection(),
+                  child: const Text('Kết nối ngay'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('test_speaker_button'),
+            onPressed: () {
+              if (isConnected) {
+                vm.testSpeaker();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('🔊 Đang phát chuông test trên loa mạch ESP32!'),
+                    backgroundColor: AppColors.primary,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('⚠️ Chưa kết nối Bluetooth với ESP32. Hãy bấm "Kết nối ngay"!'),
+                    backgroundColor: AppColors.warning,
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.volume_up_rounded, size: 22),
+            label: const Text(
+              'Test Loa trên Thiết Bị (ESP32)',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+            style: FilledButton.styleFrom(
+              backgroundColor: isConnected ? AppColors.primary : AppColors.textSecondary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -157,7 +261,6 @@ class _ListeningHeroState extends State<_ListeningHero>
   Widget build(BuildContext context) {
     final device = widget.hvm.connectedDevice;
     final deviceName = device?.displayName ?? 'CrySense';
-    final ssid = device?.ssid ?? '—';
     // Responsive circle: fit inside screen minus horizontal padding (32px)
     final circleSize = (MediaQuery.of(context).size.width - 48).clamp(0.0, 220.0);
     final innerSize = circleSize * 0.636; // ~140/220
@@ -225,7 +328,7 @@ class _ListeningHeroState extends State<_ListeningHero>
               ),
               const SizedBox(width: 6),
               Text(
-                '$deviceName  •  $ssid',
+                '$deviceName  •  BLE Online',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,

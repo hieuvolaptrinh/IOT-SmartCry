@@ -92,6 +92,12 @@ class MockBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
   }
 
   @override
+  Future<void> testSpeaker() async {}
+
+  @override
+  Future<void> rebootDevice() async {}
+
+  @override
   void dispose() {
     _connections.close();
     _events.close();

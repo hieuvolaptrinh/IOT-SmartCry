@@ -14,5 +14,7 @@ abstract interface class BabyCryDeviceAdapter {
     required String password,
   });
   void simulateCry();
+  Future<void> testSpeaker();
+  Future<void> rebootDevice();
   void dispose();
 }

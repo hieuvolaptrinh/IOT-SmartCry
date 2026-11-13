@@ -16,9 +16,8 @@ extern "C" {
 #include "sdkconfig.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "wifi_manager.h"
-#include "mqtt_manager.h"
-#include "wifi_config.h"
+#include "nvs_flash.h"
+#include "ble_manager.h"  // BLE Only mode - thay thế WiFi/MQTT
 
 namespace {
 constexpr char TAG[] = "SMARTCRY";
@@ -34,29 +33,6 @@ struct AudioChunk {
 };
 
 QueueHandle_t audio_queue = nullptr;
-
-static void on_remote_wifi_config(const char *new_ssid, const char *new_pass,
-                                  const char *request_id)
-{
-    if (!wifi_manager_connect(new_ssid, new_pass, request_id))
-    {
-        mqtt_manager_publish_wifi_result(request_id, nullptr, "invalid_or_unavailable");
-    }
-}
-
-static void on_wifi_status(bool connected, const char *ip_str)
-{
-    if (connected)
-    {
-        printf("\n>>> [NET] Wi-Fi da ket noi! IP: %s\n", ip_str);
-        // Khoi tao ket noi MQTT Broker Cloud
-        mqtt_manager_init("SmartCry-01", NULL);
-    }
-    else
-    {
-        printf("\n>>> [NET] Wi-Fi mat ket noi!\n");
-    }
-}
 
 void capture_task(void *) {
     AudioChunk chunk = {};
@@ -94,7 +70,18 @@ void capture_task(void *) {
 }  // namespace
 
 extern "C" void app_main(void) {
-    ESP_LOGI(TAG, "Starting ESP32-S3 cry detector with IoT Cloud");
+    ESP_LOGI(TAG, "==================================================");
+    ESP_LOGI(TAG, " SmartCry ESP32-S3 - BLE Only Mode");
+    ESP_LOGI(TAG, " Kết nối trực tiếp qua Bluetooth Low Energy");
+    ESP_LOGI(TAG, "==================================================");
+
+    // Initialize NVS (bắt buộc cho WiFi/Bluetooth RF và hiệu chuẩn PHY)
+    esp_err_t nvs_ret = nvs_flash_init();
+    if (nvs_ret == ESP_ERR_NVS_NO_FREE_PAGES || nvs_ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        nvs_ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(nvs_ret);
 
     // Reserve capture memory before the large tensor arena consumes the heap.
     audio_queue = xQueueCreate(kQueueChunks, sizeof(AudioChunk));
@@ -113,12 +100,16 @@ extern "C" void app_main(void) {
     }
 #endif
 
-    // Đăng ký callback nhận cấu hình Wi-Fi mới từ Cloud/App
-    mqtt_manager_set_wifi_config_callback(on_remote_wifi_config);
+    // Khởi tạo BLE Server thay vì WiFi/MQTT
+    if (!ble_manager_init()) {
+        stop_startup("BLE initialization failed");
+    }
 
-    // Khoi tao mang Wi-Fi va luu tru NVS (tu dong ket noi neu da co cau hinh)
-    wifi_manager_init(on_wifi_status, mqtt_manager_publish_wifi_result);
-
+    ESP_LOGI(TAG, "==================================================");
+    ESP_LOGI(TAG, " ✅ SmartCry đã sẵn sàng!");
+    ESP_LOGI(TAG, " 📱 Mở App và quét Bluetooth để kết nối");
+    ESP_LOGI(TAG, " 🔋 Tiết kiệm pin: BLE dùng ít năng lượng hơn WiFi 70%%");
+    ESP_LOGI(TAG, "==================================================");
     ESP_LOGI(TAG, "Ready; free_internal=%u largest_internal=%u",
              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
              static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
@@ -142,7 +133,7 @@ extern "C" void app_main(void) {
 
         emotion_state_t state = EMOTION_UNKNOWN;
         if (inference_run(chunk.pcm, kChunkSamples, &state)) {
-            // 1. Chuyen state thanh ly do de gui MQTT
+            // 1. Xác định lý do khóc
             const char *reason_str = "cry";
             switch (state) {
                 case EMOTION_BELLY_PAIN:       reason_str = "belly_pain"; break;
@@ -152,12 +143,12 @@ extern "C" void app_main(void) {
                 default:                       reason_str = "cry"; break;
             }
 
-            // 2. GUI MQTT TRUOC KHI PHAT LOA
-            mqtt_manager_publish_cry_event(reason_str, 0.88f,
-                                           battery_get_voltage_mv(),
-                                           battery_get_percentage());
+            // 2. GỬI CẢNH BÁO QUA BLE (thay vì MQTT)
+            ble_manager_notify_cry_event(reason_str, 0.88f,
+                                        battery_get_voltage_mv(),
+                                        battery_get_percentage());
 
-            // 3. Phat chuong bao qua Loa phan cung MAX98357A (sau khi da gui Cloud)
+            // 3. Phát chuông báo qua loa phần cứng MAX98357A
             alarm_type_t type = ALARM_CRY_DETECTED;
             switch (state) {
                 case EMOTION_BELLY_PAIN:       type = ALARM_BELLY_PAIN; break;
@@ -169,11 +160,11 @@ extern "C" void app_main(void) {
             if (!alarm_trigger(type)) ESP_LOGW(TAG, "Alarm trigger failed");
         }
 
-        // Gui heartbeat dinh ky moi 30 giay len Cloud
+        // Gửi status định kỳ qua BLE mỗi 30 giây
         uint32_t current_tick = xTaskGetTickCount();
         if ((current_tick - last_status_tick) > pdMS_TO_TICKS(30000)) {
             last_status_tick = current_tick;
-            mqtt_manager_publish_status(battery_get_voltage_mv(), battery_get_percentage());
+            ble_manager_notify_status(battery_get_voltage_mv(), battery_get_percentage());
         }
     }
 }

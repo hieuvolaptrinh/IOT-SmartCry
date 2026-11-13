@@ -15,17 +15,7 @@ class ConfigurationPage extends StatefulWidget {
 }
 
 class _ConfigurationPageState extends State<ConfigurationPage> {
-  final _ssidController = TextEditingController();
-  final _passwordController = TextEditingController();
   bool _showSetup = false;
-  bool _showPassword = false;
-
-  @override
-  void dispose() {
-    _ssidController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
 
   void _openSetup(ConfigurationViewModel vm) {
     setState(() => _showSetup = true);
@@ -34,8 +24,6 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   }
 
   void _closeSetup(ConfigurationViewModel vm) {
-    _ssidController.clear();
-    _passwordController.clear();
     vm.clearSetup();
     setState(() => _showSetup = false);
   }
@@ -56,13 +44,13 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cấu hình',
+                      'Cấu hình Bluetooth',
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 5),
                     const Text(
-                      'Kết nối BLE và thiết lập Wi-Fi tại một nơi',
+                      'Quét và kết nối BLE trực tiếp với SmartCry',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
@@ -86,11 +74,6 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
           if (_showSetup) ...[
             _SetupPanel(
               vm: vm,
-              ssidController: _ssidController,
-              passwordController: _passwordController,
-              showPassword: _showPassword,
-              onTogglePassword: () =>
-                  setState(() => _showPassword = !_showPassword),
               onClose: () => _closeSetup(vm),
             ),
             const SizedBox(height: 24),
@@ -111,18 +94,18 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
               child: Column(
                 children: [
                   const Icon(
-                    Icons.devices_other_rounded,
+                    Icons.bluetooth_searching_rounded,
                     size: 45,
-                    color: AppColors.textSecondary,
+                    color: AppColors.primary,
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Chưa có thiết bị CrySense',
+                    'Chưa có thiết bị SmartCry',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Quét BLE và cấu hình Wi-Fi để lưu thiết bị đầu tiên.',
+                    'Quét và kết nối BLE để ghép đôi thiết bị.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -133,7 +116,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   OutlinedButton.icon(
                     onPressed: () => _openSetup(vm),
                     icon: const Icon(Icons.bluetooth_searching_rounded),
-                    label: const Text('Bắt đầu thiết lập'),
+                    label: const Text('Bắt đầu quét'),
                   ),
                 ],
               ),
@@ -164,14 +147,14 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 20),
+                Icon(Icons.bluetooth_rounded, color: AppColors.primary, size: 20),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bảo mật thông tin mạng',
+                        'Chế độ Bluetooth Low Energy (BLE)',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
@@ -180,7 +163,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'CrySense chỉ truyền mật khẩu trong lúc cấu hình và không lưu mật khẩu Wi-Fi vào ứng dụng.',
+                        'SmartCry kết nối trực tiếp với điện thoại qua BLE, không cần Wi-Fi/Internet, phản hồi tức thì và tiết kiệm 70% pin.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -260,27 +243,15 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
 class _SetupPanel extends StatelessWidget {
   const _SetupPanel({
     required this.vm,
-    required this.ssidController,
-    required this.passwordController,
-    required this.showPassword,
-    required this.onTogglePassword,
     required this.onClose,
   });
 
   final ConfigurationViewModel vm;
-  final TextEditingController ssidController;
-  final TextEditingController passwordController;
-  final bool showPassword;
-  final VoidCallback onTogglePassword;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    final step = vm.provisionedIp != null
-        ? 3
-        : vm.setupDevice != null
-        ? 2
-        : 1;
+    final step = vm.isSetupComplete ? 2 : 1;
     return Container(
       key: const ValueKey('device_setup_panel'),
       padding: const EdgeInsets.all(18),
@@ -296,7 +267,7 @@ class _SetupPanel extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'Thiết lập CrySense mới',
+                  'Ghép đôi SmartCry mới',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                 ),
               ),
@@ -315,7 +286,7 @@ class _SetupPanel extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'Chọn thiết bị BLE ở gần',
+                    'Chọn thiết bị SmartCry ở gần',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -338,7 +309,8 @@ class _SetupPanel extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: Text(
-                    'Không tìm thấy thiết bị.',
+                    'Không tìm thấy thiết bị SmartCry.\nHãy đảm bảo ESP32 đã bật nguồn và đang phát BLE.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
@@ -354,131 +326,47 @@ class _SetupPanel extends StatelessWidget {
           ],
           if (step == 2) ...[
             Container(
-              padding: const EdgeInsets.all(14),
+              key: const ValueKey('provision_success'),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.bluetooth_connected_rounded,
-                      color: AppColors.success),
-                  const SizedBox(width: 10),
+                  const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 28),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          vm.setupDevice!.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          vm.setupDevice?.name ?? 'SmartCry',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                         ),
+                        const SizedBox(height: 2),
                         const Text(
-                          'BLE đã kết nối. Tiếp tục nhập thông tin Wi-Fi.',
+                          '✅ Đã kết nối BLE và lưu thiết bị thành công! Sẵn sàng nhận cảnh báo tiếng khóc.',
                           style: TextStyle(
-                              color: AppColors.textSecondary, fontSize: 12),
+                            color: AppColors.success,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              key: const ValueKey('ssid_field'),
-              controller: ssidController,
-              enabled: !vm.isProvisioning,
-              decoration: const InputDecoration(
-                labelText: 'Tên Wi-Fi *',
-                hintText: 'SSID',
-                prefixIcon: Icon(Icons.wifi_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('password_field'),
-              controller: passwordController,
-              enabled: !vm.isProvisioning,
-              obscureText: !showPassword,
-              decoration: InputDecoration(
-                labelText: 'Mật khẩu Wi-Fi',
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
-                suffixIcon: IconButton(
-                  onPressed: onTogglePassword,
-                  icon: Icon(
-                    showPassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                  ),
-                ),
               ),
             ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                key: const ValueKey('submit_wifi'),
-                onPressed: vm.isProvisioning
-                    ? null
-                    : () => vm.provision(
-                        ssid: ssidController.text,
-                        password: passwordController.text,
-                      ),
-                icon: vm.isProvisioning
-                    ? const SizedBox(
-                        width: 17,
-                        height: 17,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.wifi_tethering_rounded),
-                label: Text(
-                  vm.isProvisioning
-                      ? 'Đang chờ ESP32 xác nhận…'
-                      : 'Gửi cấu hình và lưu',
-                ),
-              ),
-            ),
-          ],
-          if (step == 3) ...[
-            Container(
-              key: const ValueKey('provision_success'),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.check_circle_rounded, color: AppColors.success),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Thiết bị đã sẵn sàng',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Wi-Fi đã cấu hình thành công • IP ${vm.provisionedIp}',
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
                 onPressed: onClose,
-                child: const Text('Hoàn tất'),
+                icon: const Icon(Icons.done_all_rounded),
+                label: const Text('Hoàn tất'),
               ),
             ),
           ],
@@ -501,7 +389,7 @@ class _StepHeader extends StatelessWidget {
   final int current;
   @override
   Widget build(BuildContext context) {
-    const labels = ['BLE', 'Wi-Fi', 'Hoàn tất'];
+    const labels = ['1. Quét BLE', '2. Ghép đôi'];
     return Row(
       children: List.generate(labels.length, (index) {
         final step = index + 1;
@@ -575,7 +463,13 @@ class _DiscoveredDeviceTile extends StatelessWidget {
     trailing: FilledButton(
       key: ValueKey('connect_${device.id}'),
       onPressed: device.isCompatible && !busy ? onConnect : null,
-      child: const Text('Kết nối'),
+      child: busy
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            )
+          : const Text('Kết nối'),
     ),
   );
 }
@@ -612,7 +506,7 @@ class _SavedDeviceCard extends StatelessWidget {
           child: Icon(
             connected
                 ? Icons.bluetooth_connected_rounded
-                : Icons.memory_rounded,
+                : Icons.bluetooth_rounded,
             color: connected ? AppColors.success : AppColors.primary,
           ),
         ),
@@ -626,9 +520,9 @@ class _SavedDeviceCard extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 3),
-              Text(
-                '${device.ssid ?? 'Chưa có Wi-Fi'}${device.assignedIp == null ? '' : ' • ${device.assignedIp}'}',
-                style: const TextStyle(
+              const Text(
+                'Bluetooth LE • Trực tiếp',
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                 ),

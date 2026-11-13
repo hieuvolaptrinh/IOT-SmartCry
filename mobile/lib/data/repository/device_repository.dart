@@ -16,6 +16,36 @@ class DeviceRepository {
     _db.devices,
   )..where((row) => row.bleIdentifier.equals(identifier))).getSingleOrNull();
 
+  Future<int> saveDevice({
+    required EspDevice device,
+  }) async {
+    final existing = await findByIdentifier(device.id);
+    final now = DateTime.now();
+    if (existing != null) {
+      await (_db.update(
+        _db.devices,
+      )..where((row) => row.id.equals(existing.id))).write(
+        DevicesCompanion(
+          originalName: Value(device.name),
+          isProvisioned: const Value(true),
+          lastSeenAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+      return existing.id;
+    }
+    return _db.into(_db.devices).insert(
+      DevicesCompanion.insert(
+        bleIdentifier: device.id,
+        originalName: device.name,
+        isProvisioned: const Value(true),
+        lastSeenAt: Value(now),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+
   Future<int> saveProvisioned({
     required EspDevice device,
     required String ssid,

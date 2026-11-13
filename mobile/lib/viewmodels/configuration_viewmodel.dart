@@ -22,7 +22,6 @@ class ConfigurationViewModel extends ChangeNotifier {
   final BabyCryDeviceAdapter _adapter;
   late final StreamSubscription<List<Device>> _devicesSubscription;
   late final StreamSubscription<String?> _connectionSubscription;
-  bool _disposed = false;
 
   List<Device> savedDevices = const [];
   List<EspDevice> discoveredDevices = const [];
@@ -37,6 +36,8 @@ class ConfigurationViewModel extends ChangeNotifier {
   bool isDeviceConnected(Device device) =>
       device.bleIdentifier == connectedIdentifier;
   bool get canProvision =>
+      setupDevice != null && setupDevice?.id == connectedIdentifier;
+  bool get isSetupComplete =>
       setupDevice != null && setupDevice?.id == connectedIdentifier;
 
   Future<void> scan() async {
@@ -64,6 +65,7 @@ class ConfigurationViewModel extends ChangeNotifier {
     try {
       await _adapter.connect(device);
       setupDevice = device;
+      await _repository.saveDevice(device: device);
     } catch (error) {
       errorMessage = error.toString().replaceFirst('Bad state: ', '');
     } finally {
@@ -83,8 +85,8 @@ class ConfigurationViewModel extends ChangeNotifier {
   }
 
   Future<bool> provision({
-    required String ssid,
-    required String password,
+    String ssid = '',
+    String password = '',
   }) async {
     if (isProvisioning) return false;
     final device = setupDevice;
@@ -93,42 +95,28 @@ class ConfigurationViewModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    if (ssid.trim().isEmpty) {
-      errorMessage = 'Tên Wi-Fi không được để trống.';
-      notifyListeners();
-      return false;
-    }
     isProvisioning = true;
     errorMessage = null;
-    provisionedIp = null;
     notifyListeners();
     try {
-      final ip = await _adapter.provisionWifi(ssid: ssid, password: password);
-      if (_disposed ||
-          setupDevice != device ||
-          connectedIdentifier != device.id) {
-        return false;
+      if (ssid.trim().isNotEmpty) {
+        final ip = await _adapter.provisionWifi(ssid: ssid, password: password);
+        await _repository.saveProvisioned(
+          device: device,
+          ssid: ssid.trim(),
+          ip: ip,
+        );
+        provisionedIp = ip;
+      } else {
+        await _repository.saveDevice(device: device);
       }
-      await _repository.saveProvisioned(
-        device: device,
-        ssid: ssid.trim(),
-        ip: ip,
-      );
-      if (_disposed ||
-          setupDevice != device ||
-          connectedIdentifier != device.id) {
-        return false;
-      }
-      provisionedIp = ip;
       return true;
     } catch (error) {
-      if (!_disposed && setupDevice == device) {
-        errorMessage = error.toString().replaceFirst('Bad state: ', '');
-      }
+      errorMessage = error.toString().replaceFirst('Bad state: ', '');
       return false;
     } finally {
       isProvisioning = false;
-      if (!_disposed) notifyListeners();
+      notifyListeners();
     }
   }
 
@@ -150,7 +138,6 @@ class ConfigurationViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _devicesSubscription.cancel();
     _connectionSubscription.cancel();
     super.dispose();

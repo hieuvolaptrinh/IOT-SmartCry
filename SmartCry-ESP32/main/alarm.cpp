@@ -10,7 +10,7 @@
 namespace {
 
 constexpr size_t kChunkSamples = ALARM_SAMPLE_RATE_HZ / 50;  // 20 ms
-constexpr uint8_t kDefaultVolume = 35;
+constexpr uint8_t kDefaultVolume = 100;
 constexpr uint32_t kTaskStackSize = 3072;
 constexpr UBaseType_t kTaskPriority = 4;
 
@@ -23,7 +23,9 @@ struct ToneStep {
 
 // Short, distinct patterns. A zero frequency is a pause.
 constexpr ToneStep kCryPattern[] = {
-    {880, 180}, {0, 80}, {880, 180}, {0, 80}, {1175, 260},
+    {880, 300}, {0, 100}, {880, 300}, {0, 100}, {1175, 400},
+    {0, 150},
+    {880, 300}, {0, 100}, {880, 300}, {0, 100}, {1175, 400},
 };
 constexpr ToneStep kBellyPainPattern[] = {
     {1047, 180}, {0, 70}, {784, 260}, {0, 70}, {1047, 180},

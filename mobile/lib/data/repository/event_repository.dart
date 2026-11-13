@@ -22,20 +22,25 @@ class EventRepository {
             .getSingleOrNull();
     if (duplicate != null || !payload.isCry) return false;
     final device = await _devices.findByIdentifier(payload.deviceIdentifier);
-    await _db
-        .into(_db.cryEvents)
-        .insert(
-          CryEventsCompanion.insert(
-            sourceEventId: payload.sourceEventId,
-            deviceId: Value(device?.id),
-            deviceIdentifier: payload.deviceIdentifier,
-            deviceNameSnapshot: device?.displayName ?? payload.deviceIdentifier,
-            reason: (payload.reason ?? BabyCryReason.other).code,
-            confidence: payload.confidence.clamp(0, 1),
-            occurredAt: payload.occurredAt,
-          ),
-        );
-    return true;
+    try {
+      await _db
+          .into(_db.cryEvents)
+          .insert(
+            CryEventsCompanion.insert(
+              sourceEventId: payload.sourceEventId,
+              deviceId: Value(device?.id),
+              deviceIdentifier: payload.deviceIdentifier,
+              deviceNameSnapshot: device?.displayName ?? payload.deviceIdentifier,
+              reason: (payload.reason ?? BabyCryReason.other).code,
+              confidence: payload.confidence.clamp(0, 1),
+              occurredAt: payload.occurredAt,
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   Future<void> assign(int eventId, int? childId) =>

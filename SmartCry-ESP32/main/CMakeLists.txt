@@ -11,21 +11,24 @@ idf_component_register(
         "alarm.cpp"
         "battery.cpp"
         ${smartcry_optional_sources}
-        "wifi_manager.cpp"
-        "mqtt_manager.cpp"
+        "ble_manager.cpp"
+        # "wifi_manager.cpp"   # TẮT - không dùng WiFi
+        # "mqtt_manager.cpp"   # TẮT - không dùng MQTT
 
     INCLUDE_DIRS "."
-    PRIV_REQUIRES esp_driver_i2s esp_adc esp_timer esp_psram
 
     REQUIRES
         nvs_flash
-        esp_wifi
-        esp_netif
-        esp_event
+        bt                  # BLE Bluetooth
+        esp_event           # Cần cho BLE event system
         esp_adc
         driver
-        mqtt
         json
+
+    PRIV_REQUIRES
+        esp_driver_i2s
+        esp_timer
+        esp_psram
 
     EMBED_FILES "smartcry_model.tflite"
 )
