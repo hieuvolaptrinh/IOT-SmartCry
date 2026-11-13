@@ -5,8 +5,14 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../local/entities/app_settings_local_entity.dart';
+import '../local/entities/child_local_entity.dart';
+import '../local/entities/cry_event_local_entity.dart';
+import '../local/entities/device_local_entity.dart';
+
 part 'app_database.g.dart';
 
+@UseRowClass(ChildLocalEntity)
 class Children extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 80)();
@@ -17,6 +23,7 @@ class Children extends Table {
   DateTimeColumn get updatedAt => dateTime()();
 }
 
+@UseRowClass(DeviceLocalEntity)
 class Devices extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get bleIdentifier => text().unique()();
@@ -31,6 +38,7 @@ class Devices extends Table {
   DateTimeColumn get updatedAt => dateTime()();
 }
 
+@UseRowClass(CryEventLocalEntity)
 class CryEvents extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get sourceEventId => text().unique()();
@@ -52,10 +60,16 @@ class CryEvents extends Table {
   BoolColumn get isRead => boolean().withDefault(const Constant(false))();
 }
 
+@UseRowClass(AppSettingsLocalEntity)
 class AppSettings extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   BoolColumn get notificationsEnabled =>
       boolean().withDefault(const Constant(false))();
+  IntColumn get selectedChildId => integer().nullable().references(
+    Children,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -70,7 +84,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase.forTesting(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +94,11 @@ class AppDatabase extends _$AppDatabase {
         const AppSettingsCompanion(id: Value(1)),
         mode: InsertMode.insertOrIgnore,
       );
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(appSettings, appSettings.selectedChildId);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

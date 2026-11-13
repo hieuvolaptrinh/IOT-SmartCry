@@ -2,34 +2,39 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/database/app_database.dart';
+import '../data/local/entities/child_local_entity.dart';
+import '../data/local/entities/cry_event_local_entity.dart';
+import '../data/local/entities/device_local_entity.dart';
 import '../data/repository/child_repository.dart';
 import '../data/repository/device_repository.dart';
 import '../data/repository/event_repository.dart';
+import '../data/repository/settings_repository.dart';
 import '../models/esp_device.dart';
 import '../services/baby_cry_device_adapter.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel(
     ChildRepository children,
-    DeviceRepository devices,
+    this._devices,
     EventRepository events,
     this._adapter,
+    this._settings,
   ) {
     _subscriptions.add(
       children.watchAll().listen((value) {
         childrenList = value;
         childCount = value.length;
-        if (selectedChildId == null && value.isNotEmpty) {
-          selectedChildId = value.first.id;
-        } else if (value.every((c) => c.id != selectedChildId)) {
-          selectedChildId = value.isNotEmpty ? value.first.id : null;
-        }
         notifyListeners();
       }),
     );
     _subscriptions.add(
-      devices.watchAll().listen((value) {
+      _settings.watchSelectedChildId().listen((id) {
+        selectedChildId = id;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
+      _devices.watchAll().listen((value) {
         savedDevices = value;
         notifyListeners();
       }),
@@ -46,21 +51,21 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   final BabyCryDeviceAdapter _adapter;
+  final DeviceRepository _devices;
+  final SettingsRepository _settings;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   int childCount = 0;
-  List<ChildrenData> childrenList = const [];
+  List<ChildLocalEntity> childrenList = const [];
   int? selectedChildId;
-  List<Device> savedDevices = const [];
-  List<CryEvent> cryEvents = const [];
+  List<DeviceLocalEntity> savedDevices = const [];
+  List<CryEventLocalEntity> cryEvents = const [];
+  bool isConnecting = false;
+  String? connectionError;
 
-  ChildrenData? get selectedChild =>
-      childrenList.where((c) => c.id == selectedChildId).firstOrNull ??
-      childrenList.firstOrNull;
+  ChildLocalEntity? get selectedChild =>
+      childrenList.where((c) => c.id == selectedChildId).firstOrNull;
 
-  void selectChild(int? id) {
-    selectedChildId = id;
-    notifyListeners();
-  }
+  Future<void> selectChild(int? id) => _settings.selectChild(id);
 
   String childName(int? id) =>
       childrenList.where((c) => c.id == id).firstOrNull?.name ?? 'Chưa gán';
@@ -69,43 +74,51 @@ class HomeViewModel extends ChangeNotifier {
   int get unreadCount => cryEvents.where((event) => !event.isRead).length;
   int get unassignedCount =>
       cryEvents.where((event) => event.childId == null).length;
-  CryEvent? get latestEvent => cryEvents.firstOrNull;
+  CryEventLocalEntity? get latestEvent =>
+      cryEvents.where((event) => event.childId == selectedChildId).firstOrNull;
   bool get isConnected => _adapter.connectedIdentifier != null;
-  Device? get connectedDevice {
+  DeviceLocalEntity? get connectedDevice {
     final connectedId = _adapter.connectedIdentifier;
     if (connectedId == null) return null;
     return savedDevices
         .where((device) => device.bleIdentifier == connectedId)
-        .firstOrNull ??
-        savedDevices.firstOrNull;
+        .firstOrNull;
   }
 
   Future<void> toggleConnection() async {
+    if (isConnecting) return;
+    connectionError = null;
     if (isConnected) {
       await _adapter.disconnect();
-    } else {
-      try {
-        final scanned = await _adapter.scan();
-        final savedBleIds = savedDevices.map((d) => d.bleIdentifier).toSet();
-        final target = scanned.where((d) => savedBleIds.contains(d.id)).firstOrNull ??
-            scanned.where((d) => d.isCompatible).firstOrNull ??
-            (savedDevices.isNotEmpty
-                ? EspDevice(
-                    id: savedDevices.first.bleIdentifier,
-                    name: savedDevices.first.displayName,
-                    rssi: -50,
-                  )
-                : const EspDevice(
-                    id: 'BC:01:32:A1',
-                    name: 'CrySense',
-                    rssi: -50,
-                  ));
-        await _adapter.connect(target);
-      } catch (_) {
-        // Ignored in preview
-      }
+      notifyListeners();
+      return;
     }
+
+    isConnecting = true;
     notifyListeners();
+    try {
+      final scanned = (await _adapter.scan()).where((d) => d.isCompatible);
+      final savedBleIds = savedDevices.map((d) => d.bleIdentifier).toSet();
+      final saved = savedDevices.firstOrNull;
+      final target =
+          scanned.where((d) => savedBleIds.contains(d.id)).firstOrNull ??
+          scanned.firstOrNull ??
+          (saved == null
+              ? null
+              : EspDevice(id: saved.bleIdentifier, name: saved.originalName));
+      if (target == null) {
+        connectionError = 'Không tìm thấy thiết bị SmartCry qua Bluetooth.';
+      } else {
+        await _adapter.connect(target);
+        await _devices.saveDevice(device: target);
+      }
+    } catch (_) {
+      connectionError =
+          'Không thể kết nối SmartCry. Hãy kiểm tra Bluetooth và thử lại.';
+    } finally {
+      isConnecting = false;
+      notifyListeners();
+    }
   }
 
   @override

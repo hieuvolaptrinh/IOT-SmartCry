@@ -9,12 +9,6 @@ abstract interface class BabyCryDeviceAdapter {
   Future<List<EspDevice>> scan();
   Future<void> connect(EspDevice device);
   Future<void> disconnect();
-  Future<String> provisionWifi({
-    required String ssid,
-    required String password,
-  });
-  void simulateCry();
-  Future<void> testSpeaker();
   Future<void> rebootDevice();
   void dispose();
 }

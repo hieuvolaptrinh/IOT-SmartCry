@@ -1,4 +1,4 @@
-  import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app_dependencies.dart';
@@ -35,13 +35,13 @@ class BabyCryBootstrap extends StatelessWidget {
             dependencies.devices,
             dependencies.events,
             dependencies.adapter,
+            dependencies.settings,
           ),
         ),
         ChangeNotifierProvider(
           lazy: false,
           create: (_) => MonitoringViewModel(
             dependencies.events,
-            dependencies.devices,
             dependencies.settings,
             dependencies.adapter,
             dependencies.notifications,

@@ -4,7 +4,7 @@ part of 'app_database.dart';
 
 // ignore_for_file: type=lint
 class $ChildrenTable extends Children
-    with TableInfo<$ChildrenTable, ChildrenData> {
+    with TableInfo<$ChildrenTable, ChildLocalEntity> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -104,7 +104,7 @@ class $ChildrenTable extends Children
   static const String $name = 'children';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ChildrenData> instance, {
+    Insertable<ChildLocalEntity> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -163,9 +163,9 @@ class $ChildrenTable extends Children
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ChildrenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ChildLocalEntity map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChildrenData(
+    return ChildLocalEntity(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -203,147 +203,7 @@ class $ChildrenTable extends Children
   }
 }
 
-class ChildrenData extends DataClass implements Insertable<ChildrenData> {
-  final int id;
-  final String name;
-  final DateTime? dateOfBirth;
-  final String? gender;
-  final String notes;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  const ChildrenData({
-    required this.id,
-    required this.name,
-    this.dateOfBirth,
-    this.gender,
-    required this.notes,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || dateOfBirth != null) {
-      map['date_of_birth'] = Variable<DateTime>(dateOfBirth);
-    }
-    if (!nullToAbsent || gender != null) {
-      map['gender'] = Variable<String>(gender);
-    }
-    map['notes'] = Variable<String>(notes);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  ChildrenCompanion toCompanion(bool nullToAbsent) {
-    return ChildrenCompanion(
-      id: Value(id),
-      name: Value(name),
-      dateOfBirth: dateOfBirth == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dateOfBirth),
-      gender: gender == null && nullToAbsent
-          ? const Value.absent()
-          : Value(gender),
-      notes: Value(notes),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory ChildrenData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ChildrenData(
-      id: serializer.fromJson<int>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      dateOfBirth: serializer.fromJson<DateTime?>(json['dateOfBirth']),
-      gender: serializer.fromJson<String?>(json['gender']),
-      notes: serializer.fromJson<String>(json['notes']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'name': serializer.toJson<String>(name),
-      'dateOfBirth': serializer.toJson<DateTime?>(dateOfBirth),
-      'gender': serializer.toJson<String?>(gender),
-      'notes': serializer.toJson<String>(notes),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  ChildrenData copyWith({
-    int? id,
-    String? name,
-    Value<DateTime?> dateOfBirth = const Value.absent(),
-    Value<String?> gender = const Value.absent(),
-    String? notes,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) => ChildrenData(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    dateOfBirth: dateOfBirth.present ? dateOfBirth.value : this.dateOfBirth,
-    gender: gender.present ? gender.value : this.gender,
-    notes: notes ?? this.notes,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  ChildrenData copyWithCompanion(ChildrenCompanion data) {
-    return ChildrenData(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      dateOfBirth: data.dateOfBirth.present
-          ? data.dateOfBirth.value
-          : this.dateOfBirth,
-      gender: data.gender.present ? data.gender.value : this.gender,
-      notes: data.notes.present ? data.notes.value : this.notes,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ChildrenData(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('dateOfBirth: $dateOfBirth, ')
-          ..write('gender: $gender, ')
-          ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(id, name, dateOfBirth, gender, notes, createdAt, updatedAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ChildrenData &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.dateOfBirth == this.dateOfBirth &&
-          other.gender == this.gender &&
-          other.notes == this.notes &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class ChildrenCompanion extends UpdateCompanion<ChildrenData> {
+class ChildrenCompanion extends UpdateCompanion<ChildLocalEntity> {
   final Value<int> id;
   final Value<String> name;
   final Value<DateTime?> dateOfBirth;
@@ -371,7 +231,7 @@ class ChildrenCompanion extends UpdateCompanion<ChildrenData> {
   }) : name = Value(name),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
-  static Insertable<ChildrenData> custom({
+  static Insertable<ChildLocalEntity> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<DateTime>? dateOfBirth,
@@ -453,7 +313,8 @@ class ChildrenCompanion extends UpdateCompanion<ChildrenData> {
   }
 }
 
-class $DevicesTable extends Devices with TableInfo<$DevicesTable, Device> {
+class $DevicesTable extends Devices
+    with TableInfo<$DevicesTable, DeviceLocalEntity> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -593,7 +454,7 @@ class $DevicesTable extends Devices with TableInfo<$DevicesTable, Device> {
   static const String $name = 'devices';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Device> instance, {
+    Insertable<DeviceLocalEntity> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -681,9 +542,9 @@ class $DevicesTable extends Devices with TableInfo<$DevicesTable, Device> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Device map(Map<String, dynamic> data, {String? tablePrefix}) {
+  DeviceLocalEntity map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Device(
+    return DeviceLocalEntity(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -733,206 +594,7 @@ class $DevicesTable extends Devices with TableInfo<$DevicesTable, Device> {
   }
 }
 
-class Device extends DataClass implements Insertable<Device> {
-  final int id;
-  final String bleIdentifier;
-  final String originalName;
-  final String? customName;
-  final String? ssid;
-  final String? assignedIp;
-  final bool isProvisioned;
-  final DateTime? lastSeenAt;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  const Device({
-    required this.id,
-    required this.bleIdentifier,
-    required this.originalName,
-    this.customName,
-    this.ssid,
-    this.assignedIp,
-    required this.isProvisioned,
-    this.lastSeenAt,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['ble_identifier'] = Variable<String>(bleIdentifier);
-    map['original_name'] = Variable<String>(originalName);
-    if (!nullToAbsent || customName != null) {
-      map['custom_name'] = Variable<String>(customName);
-    }
-    if (!nullToAbsent || ssid != null) {
-      map['ssid'] = Variable<String>(ssid);
-    }
-    if (!nullToAbsent || assignedIp != null) {
-      map['assigned_ip'] = Variable<String>(assignedIp);
-    }
-    map['is_provisioned'] = Variable<bool>(isProvisioned);
-    if (!nullToAbsent || lastSeenAt != null) {
-      map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  DevicesCompanion toCompanion(bool nullToAbsent) {
-    return DevicesCompanion(
-      id: Value(id),
-      bleIdentifier: Value(bleIdentifier),
-      originalName: Value(originalName),
-      customName: customName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(customName),
-      ssid: ssid == null && nullToAbsent ? const Value.absent() : Value(ssid),
-      assignedIp: assignedIp == null && nullToAbsent
-          ? const Value.absent()
-          : Value(assignedIp),
-      isProvisioned: Value(isProvisioned),
-      lastSeenAt: lastSeenAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastSeenAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory Device.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Device(
-      id: serializer.fromJson<int>(json['id']),
-      bleIdentifier: serializer.fromJson<String>(json['bleIdentifier']),
-      originalName: serializer.fromJson<String>(json['originalName']),
-      customName: serializer.fromJson<String?>(json['customName']),
-      ssid: serializer.fromJson<String?>(json['ssid']),
-      assignedIp: serializer.fromJson<String?>(json['assignedIp']),
-      isProvisioned: serializer.fromJson<bool>(json['isProvisioned']),
-      lastSeenAt: serializer.fromJson<DateTime?>(json['lastSeenAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'bleIdentifier': serializer.toJson<String>(bleIdentifier),
-      'originalName': serializer.toJson<String>(originalName),
-      'customName': serializer.toJson<String?>(customName),
-      'ssid': serializer.toJson<String?>(ssid),
-      'assignedIp': serializer.toJson<String?>(assignedIp),
-      'isProvisioned': serializer.toJson<bool>(isProvisioned),
-      'lastSeenAt': serializer.toJson<DateTime?>(lastSeenAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  Device copyWith({
-    int? id,
-    String? bleIdentifier,
-    String? originalName,
-    Value<String?> customName = const Value.absent(),
-    Value<String?> ssid = const Value.absent(),
-    Value<String?> assignedIp = const Value.absent(),
-    bool? isProvisioned,
-    Value<DateTime?> lastSeenAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) => Device(
-    id: id ?? this.id,
-    bleIdentifier: bleIdentifier ?? this.bleIdentifier,
-    originalName: originalName ?? this.originalName,
-    customName: customName.present ? customName.value : this.customName,
-    ssid: ssid.present ? ssid.value : this.ssid,
-    assignedIp: assignedIp.present ? assignedIp.value : this.assignedIp,
-    isProvisioned: isProvisioned ?? this.isProvisioned,
-    lastSeenAt: lastSeenAt.present ? lastSeenAt.value : this.lastSeenAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  Device copyWithCompanion(DevicesCompanion data) {
-    return Device(
-      id: data.id.present ? data.id.value : this.id,
-      bleIdentifier: data.bleIdentifier.present
-          ? data.bleIdentifier.value
-          : this.bleIdentifier,
-      originalName: data.originalName.present
-          ? data.originalName.value
-          : this.originalName,
-      customName: data.customName.present
-          ? data.customName.value
-          : this.customName,
-      ssid: data.ssid.present ? data.ssid.value : this.ssid,
-      assignedIp: data.assignedIp.present
-          ? data.assignedIp.value
-          : this.assignedIp,
-      isProvisioned: data.isProvisioned.present
-          ? data.isProvisioned.value
-          : this.isProvisioned,
-      lastSeenAt: data.lastSeenAt.present
-          ? data.lastSeenAt.value
-          : this.lastSeenAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Device(')
-          ..write('id: $id, ')
-          ..write('bleIdentifier: $bleIdentifier, ')
-          ..write('originalName: $originalName, ')
-          ..write('customName: $customName, ')
-          ..write('ssid: $ssid, ')
-          ..write('assignedIp: $assignedIp, ')
-          ..write('isProvisioned: $isProvisioned, ')
-          ..write('lastSeenAt: $lastSeenAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    bleIdentifier,
-    originalName,
-    customName,
-    ssid,
-    assignedIp,
-    isProvisioned,
-    lastSeenAt,
-    createdAt,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Device &&
-          other.id == this.id &&
-          other.bleIdentifier == this.bleIdentifier &&
-          other.originalName == this.originalName &&
-          other.customName == this.customName &&
-          other.ssid == this.ssid &&
-          other.assignedIp == this.assignedIp &&
-          other.isProvisioned == this.isProvisioned &&
-          other.lastSeenAt == this.lastSeenAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class DevicesCompanion extends UpdateCompanion<Device> {
+class DevicesCompanion extends UpdateCompanion<DeviceLocalEntity> {
   final Value<int> id;
   final Value<String> bleIdentifier;
   final Value<String> originalName;
@@ -970,7 +632,7 @@ class DevicesCompanion extends UpdateCompanion<Device> {
        originalName = Value(originalName),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
-  static Insertable<Device> custom({
+  static Insertable<DeviceLocalEntity> custom({
     Expression<int>? id,
     Expression<String>? bleIdentifier,
     Expression<String>? originalName,
@@ -1077,7 +739,7 @@ class DevicesCompanion extends UpdateCompanion<Device> {
 }
 
 class $CryEventsTable extends CryEvents
-    with TableInfo<$CryEventsTable, CryEvent> {
+    with TableInfo<$CryEventsTable, CryEventLocalEntity> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1221,7 +883,7 @@ class $CryEventsTable extends CryEvents
   static const String $name = 'cry_events';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CryEvent> instance, {
+    Insertable<CryEventLocalEntity> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1310,9 +972,9 @@ class $CryEventsTable extends CryEvents
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CryEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+  CryEventLocalEntity map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CryEvent(
+    return CryEventLocalEntity(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -1362,200 +1024,7 @@ class $CryEventsTable extends CryEvents
   }
 }
 
-class CryEvent extends DataClass implements Insertable<CryEvent> {
-  final int id;
-  final String sourceEventId;
-  final int? deviceId;
-  final String deviceIdentifier;
-  final String deviceNameSnapshot;
-  final int? childId;
-  final String reason;
-  final double confidence;
-  final DateTime occurredAt;
-  final bool isRead;
-  const CryEvent({
-    required this.id,
-    required this.sourceEventId,
-    this.deviceId,
-    required this.deviceIdentifier,
-    required this.deviceNameSnapshot,
-    this.childId,
-    required this.reason,
-    required this.confidence,
-    required this.occurredAt,
-    required this.isRead,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['source_event_id'] = Variable<String>(sourceEventId);
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<int>(deviceId);
-    }
-    map['device_identifier'] = Variable<String>(deviceIdentifier);
-    map['device_name_snapshot'] = Variable<String>(deviceNameSnapshot);
-    if (!nullToAbsent || childId != null) {
-      map['child_id'] = Variable<int>(childId);
-    }
-    map['reason'] = Variable<String>(reason);
-    map['confidence'] = Variable<double>(confidence);
-    map['occurred_at'] = Variable<DateTime>(occurredAt);
-    map['is_read'] = Variable<bool>(isRead);
-    return map;
-  }
-
-  CryEventsCompanion toCompanion(bool nullToAbsent) {
-    return CryEventsCompanion(
-      id: Value(id),
-      sourceEventId: Value(sourceEventId),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      deviceIdentifier: Value(deviceIdentifier),
-      deviceNameSnapshot: Value(deviceNameSnapshot),
-      childId: childId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(childId),
-      reason: Value(reason),
-      confidence: Value(confidence),
-      occurredAt: Value(occurredAt),
-      isRead: Value(isRead),
-    );
-  }
-
-  factory CryEvent.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CryEvent(
-      id: serializer.fromJson<int>(json['id']),
-      sourceEventId: serializer.fromJson<String>(json['sourceEventId']),
-      deviceId: serializer.fromJson<int?>(json['deviceId']),
-      deviceIdentifier: serializer.fromJson<String>(json['deviceIdentifier']),
-      deviceNameSnapshot: serializer.fromJson<String>(
-        json['deviceNameSnapshot'],
-      ),
-      childId: serializer.fromJson<int?>(json['childId']),
-      reason: serializer.fromJson<String>(json['reason']),
-      confidence: serializer.fromJson<double>(json['confidence']),
-      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
-      isRead: serializer.fromJson<bool>(json['isRead']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'sourceEventId': serializer.toJson<String>(sourceEventId),
-      'deviceId': serializer.toJson<int?>(deviceId),
-      'deviceIdentifier': serializer.toJson<String>(deviceIdentifier),
-      'deviceNameSnapshot': serializer.toJson<String>(deviceNameSnapshot),
-      'childId': serializer.toJson<int?>(childId),
-      'reason': serializer.toJson<String>(reason),
-      'confidence': serializer.toJson<double>(confidence),
-      'occurredAt': serializer.toJson<DateTime>(occurredAt),
-      'isRead': serializer.toJson<bool>(isRead),
-    };
-  }
-
-  CryEvent copyWith({
-    int? id,
-    String? sourceEventId,
-    Value<int?> deviceId = const Value.absent(),
-    String? deviceIdentifier,
-    String? deviceNameSnapshot,
-    Value<int?> childId = const Value.absent(),
-    String? reason,
-    double? confidence,
-    DateTime? occurredAt,
-    bool? isRead,
-  }) => CryEvent(
-    id: id ?? this.id,
-    sourceEventId: sourceEventId ?? this.sourceEventId,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    deviceIdentifier: deviceIdentifier ?? this.deviceIdentifier,
-    deviceNameSnapshot: deviceNameSnapshot ?? this.deviceNameSnapshot,
-    childId: childId.present ? childId.value : this.childId,
-    reason: reason ?? this.reason,
-    confidence: confidence ?? this.confidence,
-    occurredAt: occurredAt ?? this.occurredAt,
-    isRead: isRead ?? this.isRead,
-  );
-  CryEvent copyWithCompanion(CryEventsCompanion data) {
-    return CryEvent(
-      id: data.id.present ? data.id.value : this.id,
-      sourceEventId: data.sourceEventId.present
-          ? data.sourceEventId.value
-          : this.sourceEventId,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      deviceIdentifier: data.deviceIdentifier.present
-          ? data.deviceIdentifier.value
-          : this.deviceIdentifier,
-      deviceNameSnapshot: data.deviceNameSnapshot.present
-          ? data.deviceNameSnapshot.value
-          : this.deviceNameSnapshot,
-      childId: data.childId.present ? data.childId.value : this.childId,
-      reason: data.reason.present ? data.reason.value : this.reason,
-      confidence: data.confidence.present
-          ? data.confidence.value
-          : this.confidence,
-      occurredAt: data.occurredAt.present
-          ? data.occurredAt.value
-          : this.occurredAt,
-      isRead: data.isRead.present ? data.isRead.value : this.isRead,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CryEvent(')
-          ..write('id: $id, ')
-          ..write('sourceEventId: $sourceEventId, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('deviceIdentifier: $deviceIdentifier, ')
-          ..write('deviceNameSnapshot: $deviceNameSnapshot, ')
-          ..write('childId: $childId, ')
-          ..write('reason: $reason, ')
-          ..write('confidence: $confidence, ')
-          ..write('occurredAt: $occurredAt, ')
-          ..write('isRead: $isRead')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    sourceEventId,
-    deviceId,
-    deviceIdentifier,
-    deviceNameSnapshot,
-    childId,
-    reason,
-    confidence,
-    occurredAt,
-    isRead,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CryEvent &&
-          other.id == this.id &&
-          other.sourceEventId == this.sourceEventId &&
-          other.deviceId == this.deviceId &&
-          other.deviceIdentifier == this.deviceIdentifier &&
-          other.deviceNameSnapshot == this.deviceNameSnapshot &&
-          other.childId == this.childId &&
-          other.reason == this.reason &&
-          other.confidence == this.confidence &&
-          other.occurredAt == this.occurredAt &&
-          other.isRead == this.isRead);
-}
-
-class CryEventsCompanion extends UpdateCompanion<CryEvent> {
+class CryEventsCompanion extends UpdateCompanion<CryEventLocalEntity> {
   final Value<int> id;
   final Value<String> sourceEventId;
   final Value<int?> deviceId;
@@ -1595,7 +1064,7 @@ class CryEventsCompanion extends UpdateCompanion<CryEvent> {
        reason = Value(reason),
        confidence = Value(confidence),
        occurredAt = Value(occurredAt);
-  static Insertable<CryEvent> custom({
+  static Insertable<CryEventLocalEntity> custom({
     Expression<int>? id,
     Expression<String>? sourceEventId,
     Expression<int>? deviceId,
@@ -1703,7 +1172,7 @@ class CryEventsCompanion extends UpdateCompanion<CryEvent> {
 }
 
 class $AppSettingsTable extends AppSettings
-    with TableInfo<$AppSettingsTable, AppSetting> {
+    with TableInfo<$AppSettingsTable, AppSettingsLocalEntity> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1732,8 +1201,26 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _selectedChildIdMeta = const VerificationMeta(
+    'selectedChildId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, notificationsEnabled];
+  late final GeneratedColumn<int> selectedChildId = GeneratedColumn<int>(
+    'selected_child_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES children (id) ON DELETE SET NULL',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    notificationsEnabled,
+    selectedChildId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1741,7 +1228,7 @@ class $AppSettingsTable extends AppSettings
   static const String $name = 'app_settings';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AppSetting> instance, {
+    Insertable<AppSettingsLocalEntity> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1758,15 +1245,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('selected_child_id')) {
+      context.handle(
+        _selectedChildIdMeta,
+        selectedChildId.isAcceptableOrUnknown(
+          data['selected_child_id']!,
+          _selectedChildIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  AppSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+  AppSettingsLocalEntity map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AppSetting(
+    return AppSettingsLocalEntity(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -1775,6 +1271,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}notifications_enabled'],
       )!,
+      selectedChildId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}selected_child_id'],
+      ),
     );
   }
 
@@ -1784,107 +1284,42 @@ class $AppSettingsTable extends AppSettings
   }
 }
 
-class AppSetting extends DataClass implements Insertable<AppSetting> {
-  final int id;
-  final bool notificationsEnabled;
-  const AppSetting({required this.id, required this.notificationsEnabled});
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
-    return map;
-  }
-
-  AppSettingsCompanion toCompanion(bool nullToAbsent) {
-    return AppSettingsCompanion(
-      id: Value(id),
-      notificationsEnabled: Value(notificationsEnabled),
-    );
-  }
-
-  factory AppSetting.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AppSetting(
-      id: serializer.fromJson<int>(json['id']),
-      notificationsEnabled: serializer.fromJson<bool>(
-        json['notificationsEnabled'],
-      ),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
-    };
-  }
-
-  AppSetting copyWith({int? id, bool? notificationsEnabled}) => AppSetting(
-    id: id ?? this.id,
-    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
-  );
-  AppSetting copyWithCompanion(AppSettingsCompanion data) {
-    return AppSetting(
-      id: data.id.present ? data.id.value : this.id,
-      notificationsEnabled: data.notificationsEnabled.present
-          ? data.notificationsEnabled.value
-          : this.notificationsEnabled,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AppSetting(')
-          ..write('id: $id, ')
-          ..write('notificationsEnabled: $notificationsEnabled')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(id, notificationsEnabled);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is AppSetting &&
-          other.id == this.id &&
-          other.notificationsEnabled == this.notificationsEnabled);
-}
-
-class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
+class AppSettingsCompanion extends UpdateCompanion<AppSettingsLocalEntity> {
   final Value<int> id;
   final Value<bool> notificationsEnabled;
+  final Value<int?> selectedChildId;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
+    this.selectedChildId = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
+    this.selectedChildId = const Value.absent(),
   });
-  static Insertable<AppSetting> custom({
+  static Insertable<AppSettingsLocalEntity> custom({
     Expression<int>? id,
     Expression<bool>? notificationsEnabled,
+    Expression<int>? selectedChildId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (notificationsEnabled != null)
         'notifications_enabled': notificationsEnabled,
+      if (selectedChildId != null) 'selected_child_id': selectedChildId,
     });
   }
 
   AppSettingsCompanion copyWith({
     Value<int>? id,
     Value<bool>? notificationsEnabled,
+    Value<int?>? selectedChildId,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      selectedChildId: selectedChildId ?? this.selectedChildId,
     );
   }
 
@@ -1897,6 +1332,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (notificationsEnabled.present) {
       map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
     }
+    if (selectedChildId.present) {
+      map['selected_child_id'] = Variable<int>(selectedChildId.value);
+    }
     return map;
   }
 
@@ -1904,7 +1342,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   String toString() {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
-          ..write('notificationsEnabled: $notificationsEnabled')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('selectedChildId: $selectedChildId')
           ..write(')'))
         .toString();
   }
@@ -1943,6 +1382,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('cry_events', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'children',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('app_settings', kind: UpdateKind.update)],
+    ),
   ]);
 }
 
@@ -1968,10 +1414,10 @@ typedef $$ChildrenTableUpdateCompanionBuilder =
     });
 
 final class $$ChildrenTableReferences
-    extends BaseReferences<_$AppDatabase, $ChildrenTable, ChildrenData> {
+    extends BaseReferences<_$AppDatabase, $ChildrenTable, ChildLocalEntity> {
   $$ChildrenTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$CryEventsTable, List<CryEvent>>
+  static MultiTypedResultKey<$CryEventsTable, List<CryEventLocalEntity>>
   _cryEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.cryEvents,
     aliasName: $_aliasNameGenerator(db.children.id, db.cryEvents.childId),
@@ -1984,6 +1430,27 @@ final class $$ChildrenTableReferences
     ).filter((f) => f.childId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_cryEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppSettingsTable, List<AppSettingsLocalEntity>>
+  _appSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appSettings,
+    aliasName: $_aliasNameGenerator(
+      db.children.id,
+      db.appSettings.selectedChildId,
+    ),
+  );
+
+  $$AppSettingsTableProcessedTableManager get appSettingsRefs {
+    final manager = $$AppSettingsTableTableManager(
+      $_db,
+      $_db.appSettings,
+    ).filter((f) => f.selectedChildId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2050,6 +1517,31 @@ class $$ChildrenTableFilterComposer
           }) => $$CryEventsTableFilterComposer(
             $db: $db,
             $table: $db.cryEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> appSettingsRefs(
+    Expression<bool> Function($$AppSettingsTableFilterComposer f) f,
+  ) {
+    final $$AppSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.selectedChildId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.appSettings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2161,6 +1653,31 @@ class $$ChildrenTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> appSettingsRefs<T extends Object>(
+    Expression<T> Function($$AppSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$AppSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.selectedChildId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ChildrenTableTableManager
@@ -2168,15 +1685,15 @@ class $$ChildrenTableTableManager
         RootTableManager<
           _$AppDatabase,
           $ChildrenTable,
-          ChildrenData,
+          ChildLocalEntity,
           $$ChildrenTableFilterComposer,
           $$ChildrenTableOrderingComposer,
           $$ChildrenTableAnnotationComposer,
           $$ChildrenTableCreateCompanionBuilder,
           $$ChildrenTableUpdateCompanionBuilder,
-          (ChildrenData, $$ChildrenTableReferences),
-          ChildrenData,
-          PrefetchHooks Function({bool cryEventsRefs})
+          (ChildLocalEntity, $$ChildrenTableReferences),
+          ChildLocalEntity,
+          PrefetchHooks Function({bool cryEventsRefs, bool appSettingsRefs})
         > {
   $$ChildrenTableTableManager(_$AppDatabase db, $ChildrenTable table)
     : super(
@@ -2233,35 +1750,63 @@ class $$ChildrenTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({cryEventsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (cryEventsRefs) db.cryEvents],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (cryEventsRefs)
-                    await $_getPrefetchedData<
-                      ChildrenData,
-                      $ChildrenTable,
-                      CryEvent
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ChildrenTableReferences
-                          ._cryEventsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ChildrenTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).cryEventsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.childId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({cryEventsRefs = false, appSettingsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (cryEventsRefs) db.cryEvents,
+                    if (appSettingsRefs) db.appSettings,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (cryEventsRefs)
+                        await $_getPrefetchedData<
+                          ChildLocalEntity,
+                          $ChildrenTable,
+                          CryEventLocalEntity
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChildrenTableReferences
+                              ._cryEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChildrenTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cryEventsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.childId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (appSettingsRefs)
+                        await $_getPrefetchedData<
+                          ChildLocalEntity,
+                          $ChildrenTable,
+                          AppSettingsLocalEntity
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChildrenTableReferences
+                              ._appSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChildrenTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).appSettingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.selectedChildId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2270,15 +1815,15 @@ typedef $$ChildrenTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $ChildrenTable,
-      ChildrenData,
+      ChildLocalEntity,
       $$ChildrenTableFilterComposer,
       $$ChildrenTableOrderingComposer,
       $$ChildrenTableAnnotationComposer,
       $$ChildrenTableCreateCompanionBuilder,
       $$ChildrenTableUpdateCompanionBuilder,
-      (ChildrenData, $$ChildrenTableReferences),
-      ChildrenData,
-      PrefetchHooks Function({bool cryEventsRefs})
+      (ChildLocalEntity, $$ChildrenTableReferences),
+      ChildLocalEntity,
+      PrefetchHooks Function({bool cryEventsRefs, bool appSettingsRefs})
     >;
 typedef $$DevicesTableCreateCompanionBuilder =
     DevicesCompanion Function({
@@ -2308,10 +1853,10 @@ typedef $$DevicesTableUpdateCompanionBuilder =
     });
 
 final class $$DevicesTableReferences
-    extends BaseReferences<_$AppDatabase, $DevicesTable, Device> {
+    extends BaseReferences<_$AppDatabase, $DevicesTable, DeviceLocalEntity> {
   $$DevicesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$CryEventsTable, List<CryEvent>>
+  static MultiTypedResultKey<$CryEventsTable, List<CryEventLocalEntity>>
   _cryEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.cryEvents,
     aliasName: $_aliasNameGenerator(db.devices.id, db.cryEvents.deviceId),
@@ -2557,14 +2102,14 @@ class $$DevicesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $DevicesTable,
-          Device,
+          DeviceLocalEntity,
           $$DevicesTableFilterComposer,
           $$DevicesTableOrderingComposer,
           $$DevicesTableAnnotationComposer,
           $$DevicesTableCreateCompanionBuilder,
           $$DevicesTableUpdateCompanionBuilder,
-          (Device, $$DevicesTableReferences),
-          Device,
+          (DeviceLocalEntity, $$DevicesTableReferences),
+          DeviceLocalEntity,
           PrefetchHooks Function({bool cryEventsRefs})
         > {
   $$DevicesTableTableManager(_$AppDatabase db, $DevicesTable table)
@@ -2642,7 +2187,11 @@ class $$DevicesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (cryEventsRefs)
-                    await $_getPrefetchedData<Device, $DevicesTable, CryEvent>(
+                    await $_getPrefetchedData<
+                      DeviceLocalEntity,
+                      $DevicesTable,
+                      CryEventLocalEntity
+                    >(
                       currentTable: table,
                       referencedTable: $$DevicesTableReferences
                           ._cryEventsRefsTable(db),
@@ -2664,14 +2213,14 @@ typedef $$DevicesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $DevicesTable,
-      Device,
+      DeviceLocalEntity,
       $$DevicesTableFilterComposer,
       $$DevicesTableOrderingComposer,
       $$DevicesTableAnnotationComposer,
       $$DevicesTableCreateCompanionBuilder,
       $$DevicesTableUpdateCompanionBuilder,
-      (Device, $$DevicesTableReferences),
-      Device,
+      (DeviceLocalEntity, $$DevicesTableReferences),
+      DeviceLocalEntity,
       PrefetchHooks Function({bool cryEventsRefs})
     >;
 typedef $$CryEventsTableCreateCompanionBuilder =
@@ -2702,7 +2251,8 @@ typedef $$CryEventsTableUpdateCompanionBuilder =
     });
 
 final class $$CryEventsTableReferences
-    extends BaseReferences<_$AppDatabase, $CryEventsTable, CryEvent> {
+    extends
+        BaseReferences<_$AppDatabase, $CryEventsTable, CryEventLocalEntity> {
   $$CryEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $DevicesTable _deviceIdTable(_$AppDatabase db) => db.devices
@@ -3027,14 +2577,14 @@ class $$CryEventsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $CryEventsTable,
-          CryEvent,
+          CryEventLocalEntity,
           $$CryEventsTableFilterComposer,
           $$CryEventsTableOrderingComposer,
           $$CryEventsTableAnnotationComposer,
           $$CryEventsTableCreateCompanionBuilder,
           $$CryEventsTableUpdateCompanionBuilder,
-          (CryEvent, $$CryEventsTableReferences),
-          CryEvent,
+          (CryEventLocalEntity, $$CryEventsTableReferences),
+          CryEventLocalEntity,
           PrefetchHooks Function({bool deviceId, bool childId})
         > {
   $$CryEventsTableTableManager(_$AppDatabase db, $CryEventsTable table)
@@ -3166,26 +2716,57 @@ typedef $$CryEventsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $CryEventsTable,
-      CryEvent,
+      CryEventLocalEntity,
       $$CryEventsTableFilterComposer,
       $$CryEventsTableOrderingComposer,
       $$CryEventsTableAnnotationComposer,
       $$CryEventsTableCreateCompanionBuilder,
       $$CryEventsTableUpdateCompanionBuilder,
-      (CryEvent, $$CryEventsTableReferences),
-      CryEvent,
+      (CryEventLocalEntity, $$CryEventsTableReferences),
+      CryEventLocalEntity,
       PrefetchHooks Function({bool deviceId, bool childId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<bool> notificationsEnabled,
+      Value<int?> selectedChildId,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<bool> notificationsEnabled,
+      Value<int?> selectedChildId,
     });
+
+final class $$AppSettingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AppSettingsTable,
+          AppSettingsLocalEntity
+        > {
+  $$AppSettingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ChildrenTable _selectedChildIdTable(_$AppDatabase db) =>
+      db.children.createAlias(
+        $_aliasNameGenerator(db.appSettings.selectedChildId, db.children.id),
+      );
+
+  $$ChildrenTableProcessedTableManager? get selectedChildId {
+    final $_column = $_itemColumn<int>('selected_child_id');
+    if ($_column == null) return null;
+    final manager = $$ChildrenTableTableManager(
+      $_db,
+      $_db.children,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_selectedChildIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
 
 class $$AppSettingsTableFilterComposer
     extends Composer<_$AppDatabase, $AppSettingsTable> {
@@ -3205,6 +2786,29 @@ class $$AppSettingsTableFilterComposer
     column: $table.notificationsEnabled,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$ChildrenTableFilterComposer get selectedChildId {
+    final $$ChildrenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedChildId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableFilterComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -3225,6 +2829,29 @@ class $$AppSettingsTableOrderingComposer
     column: $table.notificationsEnabled,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$ChildrenTableOrderingComposer get selectedChildId {
+    final $$ChildrenTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedChildId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableOrderingComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -3243,6 +2870,29 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.notificationsEnabled,
     builder: (column) => column,
   );
+
+  $$ChildrenTableAnnotationComposer get selectedChildId {
+    final $$ChildrenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.selectedChildId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppSettingsTableTableManager
@@ -3250,18 +2900,15 @@ class $$AppSettingsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $AppSettingsTable,
-          AppSetting,
+          AppSettingsLocalEntity,
           $$AppSettingsTableFilterComposer,
           $$AppSettingsTableOrderingComposer,
           $$AppSettingsTableAnnotationComposer,
           $$AppSettingsTableCreateCompanionBuilder,
           $$AppSettingsTableUpdateCompanionBuilder,
-          (
-            AppSetting,
-            BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
-          ),
-          AppSetting,
-          PrefetchHooks Function()
+          (AppSettingsLocalEntity, $$AppSettingsTableReferences),
+          AppSettingsLocalEntity,
+          PrefetchHooks Function({bool selectedChildId})
         > {
   $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
     : super(
@@ -3278,22 +2925,71 @@ class $$AppSettingsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
+                Value<int?> selectedChildId = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 notificationsEnabled: notificationsEnabled,
+                selectedChildId: selectedChildId,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
+                Value<int?> selectedChildId = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 notificationsEnabled: notificationsEnabled,
+                selectedChildId: selectedChildId,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AppSettingsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({selectedChildId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (selectedChildId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.selectedChildId,
+                                referencedTable: $$AppSettingsTableReferences
+                                    ._selectedChildIdTable(db),
+                                referencedColumn: $$AppSettingsTableReferences
+                                    ._selectedChildIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ),
       );
 }
@@ -3302,18 +2998,15 @@ typedef $$AppSettingsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $AppSettingsTable,
-      AppSetting,
+      AppSettingsLocalEntity,
       $$AppSettingsTableFilterComposer,
       $$AppSettingsTableOrderingComposer,
       $$AppSettingsTableAnnotationComposer,
       $$AppSettingsTableCreateCompanionBuilder,
       $$AppSettingsTableUpdateCompanionBuilder,
-      (
-        AppSetting,
-        BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
-      ),
-      AppSetting,
-      PrefetchHooks Function()
+      (AppSettingsLocalEntity, $$AppSettingsTableReferences),
+      AppSettingsLocalEntity,
+      PrefetchHooks Function({bool selectedChildId})
     >;
 
 class $AppDatabaseManager {

@@ -118,8 +118,14 @@ bool audio_write(const int16_t *buffer, size_t samples) {
             tx_buffer[i] = static_cast<int32_t>(buffer[offset + i]) * 65536;
         }
         size_t written = 0;
-        const esp_err_t err = i2s_channel_write(tx_handle, tx_buffer, count * sizeof(int32_t), &written, kIoTimeoutMs);
-        if (err != ESP_OK || written != count * sizeof(int32_t)) return false;
+        const size_t bytes = count * sizeof(tx_buffer[0]);
+        const esp_err_t err = i2s_channel_write(
+            tx_handle, tx_buffer, bytes, &written, kIoTimeoutMs);
+        if (err != ESP_OK || written != bytes) {
+            ESP_LOGE(TAG, "I2S TX: %s, wrote %zu/%zu bytes",
+                     esp_err_to_name(err), written, bytes);
+            return false;
+        }
         offset += count;
     }
     return true;

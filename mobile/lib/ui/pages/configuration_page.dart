@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/database/app_database.dart';
-import '../../data/repository/device_repository.dart';
+import '../../data/local/entities/device_local_entity.dart';
 import '../../models/esp_device.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/configuration_viewmodel.dart';
@@ -183,7 +182,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   Future<void> _renameDevice(
     BuildContext context,
     ConfigurationViewModel vm,
-    Device device,
+    DeviceLocalEntity device,
   ) async {
     final controller = TextEditingController(text: device.displayName);
     final name = await showDialog<String>(
@@ -215,7 +214,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   Future<void> _forgetDevice(
     BuildContext context,
     ConfigurationViewModel vm,
-    Device device,
+    DeviceLocalEntity device,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -326,7 +325,7 @@ class _SetupPanel extends StatelessWidget {
           ],
           if (step == 2) ...[
             Container(
-              key: const ValueKey('provision_success'),
+              key: const ValueKey('ble_connection_success'),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.successSoft,
@@ -459,7 +458,9 @@ class _DiscoveredDeviceTile extends StatelessWidget {
       device.name,
       style: const TextStyle(fontWeight: FontWeight.w700),
     ),
-    subtitle: Text('${device.id} • ${device.rssi} dBm'),
+    subtitle: Text(
+      device.rssi == null ? device.id : '${device.id} • ${device.rssi} dBm',
+    ),
     trailing: FilledButton(
       key: ValueKey('connect_${device.id}'),
       onPressed: device.isCompatible && !busy ? onConnect : null,
@@ -483,7 +484,7 @@ class _SavedDeviceCard extends StatelessWidget {
     required this.onRename,
     required this.onForget,
   });
-  final Device device;
+  final DeviceLocalEntity device;
   final bool connected;
   final bool busy;
   final VoidCallback onConnect;

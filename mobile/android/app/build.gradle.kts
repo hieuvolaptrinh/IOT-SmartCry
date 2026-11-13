@@ -11,10 +11,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val crySoundResources = layout.buildDirectory.dir("generated/crySoundResources")
+val copyCrySounds by tasks.registering(Sync::class) {
+    from("../../assets/sound") {
+        include("belly_pain.wav", "hungry.wav", "lonely_scared.wav", "tired_discomfort.wav")
+        into("raw")
+    }
+    into(crySoundResources)
+}
+
 android {
     namespace = "com.example.esp32_setup"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
+    sourceSets.getByName("main").res.srcDir(crySoundResources)
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -48,6 +58,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+tasks.named("preBuild") {
+    dependsOn(copyCrySounds)
 }
 
 flutter { 

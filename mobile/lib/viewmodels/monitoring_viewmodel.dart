@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/database/app_database.dart';
+import '../data/local/entities/child_local_entity.dart';
+import '../data/local/entities/cry_event_local_entity.dart';
 import '../data/repository/child_repository.dart';
-import '../data/repository/device_repository.dart';
 import '../data/repository/event_repository.dart';
 import '../data/repository/settings_repository.dart';
 import '../models/baby_cry_event_payload.dart';
@@ -12,12 +12,11 @@ import '../models/baby_cry_reason.dart';
 import '../services/baby_cry_device_adapter.dart';
 import '../services/notification_service.dart';
 
-enum EventFilter { unassigned, all, assigned }
+enum EventFilter { all, unassigned, assigned }
 
 class MonitoringViewModel extends ChangeNotifier {
   MonitoringViewModel(
     this._eventsRepository,
-    this._devicesRepository,
     this._settingsRepository,
     this._adapter,
     this._notificationService,
@@ -41,28 +40,24 @@ class MonitoringViewModel extends ChangeNotifier {
         notifyListeners();
       }),
     );
-    _subscriptions.add(
-      _adapter.connectionChanges.listen((_) => notifyListeners()),
-    );
     _subscriptions.add(_adapter.events.listen(_handlePayload));
   }
 
   final EventRepository _eventsRepository;
-  final DeviceRepository _devicesRepository;
   final SettingsRepository _settingsRepository;
   final BabyCryDeviceAdapter _adapter;
   final NotificationService _notificationService;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
-  List<CryEvent> events = const [];
-  List<ChildrenData> childrenList = const [];
-  EventFilter filter = EventFilter.unassigned;
-  BabyCryEventPayload? livePayload;
+  List<CryEventLocalEntity> events = const [];
+  List<ChildLocalEntity> childrenList = const [];
+  EventFilter filter = EventFilter.all;
   bool notificationsEnabled = false;
   String? permissionMessage;
 
-  bool get isConnected => _adapter.connectedIdentifier != null;
-  List<CryEvent> get filteredEvents => switch (filter) {
+  CryEventLocalEntity? latestEventFor(int? childId) =>
+      events.where((event) => event.childId == childId).firstOrNull;
+  List<CryEventLocalEntity> get filteredEvents => switch (filter) {
     EventFilter.unassigned =>
       events.where((event) => event.childId == null).toList(),
     EventFilter.assigned =>
@@ -94,31 +89,31 @@ class MonitoringViewModel extends ChangeNotifier {
     await _settingsRepository.setNotificationsEnabled(enabled);
   }
 
-  void simulateCry() => _adapter.simulateCry();
-  Future<void> testSpeaker() => _adapter.testSpeaker();
-  Future<void> assign(CryEvent event, int? childId) =>
+  Future<void> assign(CryEventLocalEntity event, int? childId) =>
       _eventsRepository.assign(event.id, childId);
-  Future<void> markRead(CryEvent event) => _eventsRepository.markRead(event.id);
+  Future<void> markRead(CryEventLocalEntity event) =>
+      _eventsRepository.markRead(event.id);
 
   Future<void> _handlePayload(BabyCryEventPayload payload) async {
-    livePayload = payload;
-    notifyListeners();
     if (!payload.isCry) return;
-    final inserted = await _eventsRepository.addCry(payload);
-    debugPrint('[MonitoringVM] Sự kiện tiếng khóc được lưu vào DB: $inserted');
-    if (!inserted || !notificationsEnabled) return;
-
-    final device = await _devicesRepository.findByIdentifier(
-      payload.deviceIdentifier,
-    );
     try {
+      final event = await _eventsRepository.addCry(payload);
+      if (event == null ||
+          !await _settingsRepository.getNotificationsEnabled()) {
+        return;
+      }
       await _notificationService.showCryAlert(
-        deviceName: device?.displayName ?? payload.deviceIdentifier,
-        reason: (payload.reason ?? BabyCryReason.other).label,
-        confidence: payload.confidence,
+        eventId: event.id,
+        sourceName:
+            childrenList
+                .where((child) => child.id == event.childId)
+                .firstOrNull
+                ?.name ??
+            event.deviceNameSnapshot,
+        reason: BabyCryReasonLabel.fromCode(event.reason),
       );
     } catch (e) {
-      debugPrint('[MonitoringVM] Lỗi hiển thị thông báo: $e');
+      debugPrint('[MonitoringVM] Lỗi lưu hoặc thông báo sự kiện: $e');
     }
   }
 

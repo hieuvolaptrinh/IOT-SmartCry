@@ -10,6 +10,7 @@
 namespace {
 
 constexpr size_t kChunkSamples = ALARM_SAMPLE_RATE_HZ / 50;  // 20 ms
+constexpr size_t kToneRampSamples = ALARM_SAMPLE_RATE_HZ * 5 / 1000;  // 5 ms
 constexpr uint8_t kDefaultVolume = 100;
 constexpr uint32_t kTaskStackSize = 3072;
 constexpr UBaseType_t kTaskPriority = 4;
@@ -184,8 +185,10 @@ bool write_tone(uint16_t frequency_hz, uint16_t duration_ms)
 {
     int16_t pcm[kChunkSamples];
     uint32_t phase = 0;
-    size_t remaining =
+    const size_t total_samples =
         (static_cast<size_t>(duration_ms) * ALARM_SAMPLE_RATE_HZ) / 1000U;
+    const size_t ramp_samples = std::min(kToneRampSamples, total_samples / 2);
+    size_t remaining = total_samples;
 
     while (remaining > 0) {
         if (should_interrupt()) return false;
@@ -208,9 +211,16 @@ bool write_tone(uint16_t frequency_hz, uint16_t duration_ms)
                 const int32_t triangle = phase < half
                     ? static_cast<int32_t>(phase * 2U)
                     : static_cast<int32_t>((ALARM_SAMPLE_RATE_HZ - phase) * 2U);
-                pcm[i] = static_cast<int16_t>(
+                int32_t sample =
                     ((triangle - static_cast<int32_t>(half)) * amplitude) /
-                    static_cast<int32_t>(half));
+                    static_cast<int32_t>(half);
+                const size_t distance_to_edge = std::min(
+                    total_samples - remaining + i, remaining - i - 1);
+                if (distance_to_edge < ramp_samples) {
+                    sample = sample * static_cast<int32_t>(distance_to_edge) /
+                             static_cast<int32_t>(ramp_samples);
+                }
+                pcm[i] = static_cast<int16_t>(sample);
             }
         }
 
@@ -250,7 +260,12 @@ bool play_recording(const char *name, const uint8_t *begin, const uint8_t *end)
             const int32_t sample = raw <= 0x7fffU
                 ? static_cast<int32_t>(raw)
                 : static_cast<int32_t>(raw) - 0x10000;
-            pcm[i] = static_cast<int16_t>((sample * volume) / 100);
+            pcm[i] = static_cast<int16_t>(sample);
+        }
+        if (volume != 100) {
+            for (size_t i = 0; i < count; ++i) {
+                pcm[i] = static_cast<int16_t>((static_cast<int32_t>(pcm[i]) * volume) / 100);
+            }
         }
 
         if (!g_writer(pcm, count, g_writer_context)) {

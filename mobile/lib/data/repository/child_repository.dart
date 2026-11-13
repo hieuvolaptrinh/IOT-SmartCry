@@ -1,13 +1,14 @@
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
+import '../local/entities/child_local_entity.dart';
 
 class ChildRepository {
   ChildRepository(this._db);
 
   final AppDatabase _db;
 
-  Stream<List<ChildrenData>> watchAll() => (_db.select(
+  Stream<List<ChildLocalEntity>> watchAll() => (_db.select(
     _db.children,
   )..orderBy([(row) => OrderingTerm.asc(row.name)])).watch();
 

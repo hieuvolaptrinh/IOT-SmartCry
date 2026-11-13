@@ -8,6 +8,7 @@ import '../models/baby_cry_event_payload.dart';
 import '../models/baby_cry_reason.dart';
 import '../models/esp_device.dart';
 import 'baby_cry_device_adapter.dart';
+import 'notification_service.dart';
 
 /// Adapter kết nối trực tiếp giữa Mobile App và ESP32 SmartCry qua Bluetooth Low Energy (BLE).
 ///
@@ -23,8 +24,7 @@ import 'baby_cry_device_adapter.dart';
 /// - Tiết kiệm pin ESP32 (BLE dùng ít năng lượng hơn WiFi 70%)
 /// - Đơn giản, ít lỗi
 class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
-  RealBabyCryDeviceAdapter({String? brokerUri, int? brokerPort});
-
+  final _backgroundMonitoring = AndroidBleMonitoringService();
   final _connections = StreamController<String?>.broadcast();
   final _events = StreamController<BabyCryEventPayload>.broadcast();
 
@@ -39,15 +39,22 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
   static final _validBleAddress = RegExp(
     r'^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$',
   );
+  static final _validPeripheralId = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
 
   /// Yêu cầu quyền Bluetooth & Location runtime trên Android
   Future<bool> _requestPermissions() async {
     try {
       // flutter_blue_plus >= 1.31.0 tự xin quyền khi gọi turnOn hoặc startScan
       // Nhưng cần đảm bảo Bluetooth adapter đã bật
-      if (await FlutterBluePlus.adapterState.first !=
+      if (await FlutterBluePlus.adapterState
+              .firstWhere((state) => state != BluetoothAdapterState.unknown)
+              .timeout(const Duration(seconds: 5)) !=
           BluetoothAdapterState.on) {
         debugPrint('[SmartCry BLE] Đang bật Bluetooth...');
+        if (defaultTargetPlatform != TargetPlatform.android) return false;
         try {
           await FlutterBluePlus.turnOn();
         } catch (_) {
@@ -159,7 +166,7 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
         if (a.isCompatible != b.isCompatible) {
           return a.isCompatible ? -1 : 1;
         }
-        return b.rssi.compareTo(a.rssi);
+        return (b.rssi ?? -127).compareTo(a.rssi ?? -127);
       });
     } catch (e) {
       debugPrint('[SmartCry BLE] Lỗi khi quét BLE: $e');
@@ -177,20 +184,25 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
   @override
   Future<void> connect(EspDevice device) async {
     // Validate địa chỉ Bluetooth trước khi kết nối
-    if (!_validBleAddress.hasMatch(device.id)) {
+    final validId = defaultTargetPlatform == TargetPlatform.iOS
+        ? _validPeripheralId.hasMatch(device.id)
+        : _validBleAddress.hasMatch(device.id);
+    if (!validId) {
       throw StateError(
         'Địa chỉ Bluetooth không hợp lệ: ${device.id}. '
         'Vui lòng quên thiết bị cũ và quét lại.',
       );
     }
 
+    await disconnect();
     try {
       debugPrint('[SmartCry BLE] Đang kết nối ${device.name}...');
 
-      _connectedDevice = BluetoothDevice.fromId(device.id);
+      final peripheral = BluetoothDevice.fromId(device.id);
+      _connectedDevice = peripheral;
 
       // Kết nối BLE
-      await _connectedDevice!.connect(
+      await peripheral.connect(
         timeout: const Duration(seconds: 15),
         license: License.nonprofit,
       );
@@ -198,17 +210,16 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
       debugPrint('[SmartCry BLE] ✅ Đã kết nối ${device.name}');
 
       // Lắng nghe trạng thái ngắt kết nối
-      _deviceConnectionSub?.cancel();
-      _deviceConnectionSub = _connectedDevice!.connectionState.listen((state) {
+      _deviceConnectionSub = peripheral.connectionState.listen((state) {
         if (state == BluetoothConnectionState.disconnected) {
           debugPrint('[SmartCry BLE] ⚠️ Thiết bị bị ngắt kết nối ngoài ý muốn!');
-          _connectedIdentifier = null;
-          _connections.add(null);
+          unawaited(disconnect());
         }
       });
 
       // Discover services & characteristics
-      final services = await _connectedDevice!.discoverServices();
+      final services = await peripheral.discoverServices();
+      final sessionId = DateTime.now().microsecondsSinceEpoch;
 
       for (final service in services) {
         final serviceStr = service.uuid.str128.toLowerCase();
@@ -220,8 +231,10 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
 
             if (charStr.contains('2a6e')) {
               // Bật notification cho sự kiện khóc
+              _cryEventSub = char.onValueReceived.listen(
+                (value) => _handleCryEvent(value, device.id, sessionId),
+              );
               await char.setNotifyValue(true);
-              _cryEventSub = char.onValueReceived.listen(_handleCryEvent);
               debugPrint('[SmartCry BLE] ✅ Đã subscribe Cry Event Notification (${char.uuid})');
             } else if (charStr.contains('2a19')) {
               // Bật notification cho status (tùy chọn)
@@ -237,32 +250,51 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
         }
       }
 
+      if (_cryEventSub == null || !peripheral.isConnected) {
+        throw StateError('Thiết bị chưa sẵn sàng gửi cảnh báo tiếng khóc.');
+      }
+      await _backgroundMonitoring.start();
+      if (!peripheral.isConnected || _connectedDevice != peripheral) {
+        await _backgroundMonitoring.stop();
+        throw StateError('Thiết bị Bluetooth đã ngắt kết nối.');
+      }
       _connectedIdentifier = device.id;
       _connections.add(device.id);
 
       debugPrint('[SmartCry BLE] 🎉 Kết nối hoàn tất! Sẵn sàng nhận cảnh báo.');
     } catch (e) {
       debugPrint('[SmartCry BLE] ❌ Lỗi kết nối: $e');
+      await disconnect();
       rethrow;
     }
   }
 
-  void _handleCryEvent(List<int> value) {
+  void _handleCryEvent(List<int> value, String bleId, int sessionId) {
     try {
       final jsonStr = utf8.decode(value);
       final data = jsonDecode(jsonStr) as Map<String, dynamic>;
 
       debugPrint('[SmartCry BLE] 🔔 Nhận được CRY EVENT: $jsonStr');
 
+      final receivedAt = DateTime.now();
+      final seconds = (data['timestamp'] as num?)?.toInt();
+      final clockIsValid = seconds != null &&
+          seconds >= DateTime.utc(2024).millisecondsSinceEpoch ~/ 1000 &&
+          seconds <= receivedAt.add(const Duration(minutes: 5))
+                  .millisecondsSinceEpoch ~/ 1000;
+      final eventId = data['event_id'] as String;
       final payload = BabyCryEventPayload(
-        sourceEventId: data['event_id'] as String,
-        deviceIdentifier: data['device_id'] as String,
+        sourceEventId: clockIsValid
+            ? '$bleId/$eventId'
+            : '$bleId/$sessionId/$eventId',
+        deviceIdentifier: bleId,
+        deviceName: data['device_id'] as String?,
         isCry: data['is_cry'] as bool,
         reason: BabyCryReasonLabel.fromCode(data['reason'] as String),
         confidence: (data['confidence'] as num).toDouble(),
-        occurredAt: DateTime.fromMillisecondsSinceEpoch(
-          (data['timestamp'] as num).toInt() * 1000,
-        ),
+        occurredAt: clockIsValid
+            ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000)
+            : receivedAt,
       );
 
       _events.add(payload);
@@ -285,89 +317,35 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
 
   @override
   Future<void> disconnect() async {
-    await _deviceConnectionSub?.cancel();
+    final device = _connectedDevice;
+    final connection = _deviceConnectionSub;
+    final events = _cryEventSub;
+    final status = _statusSub;
+    _connectedDevice = null;
+    _connectedIdentifier = null;
     _deviceConnectionSub = null;
-    await _cryEventSub?.cancel();
-    await _statusSub?.cancel();
+    _cryEventSub = null;
+    _statusSub = null;
     _controlChar = null;
+    _connections.add(null);
 
-    if (_connectedDevice != null) {
+    await connection?.cancel();
+    await events?.cancel();
+    await status?.cancel();
+    if (device != null) {
       try {
-        await _connectedDevice!.disconnect();
+        await _backgroundMonitoring.stop();
+      } catch (e) {
+        debugPrint('[SmartCry BLE] Lỗi dừng theo dõi nền: $e');
+      }
+      try {
+        await device.disconnect();
         debugPrint('[SmartCry BLE] Đã ngắt kết nối');
       } catch (e) {
         debugPrint('[SmartCry BLE] Lỗi ngắt kết nối: $e');
       }
     }
 
-    _connectedDevice = null;
-    _connectedIdentifier = null;
-
-    _connections.add(null);
-  }
-
-  // ===========================================================================
-  // WiFi PROVISIONING (không cần trong BLE Only mode)
-  // ===========================================================================
-
-  @override
-  Future<String> provisionWifi({
-    required String ssid,
-    required String password,
-  }) async {
-    // BLE Only mode không cần WiFi provisioning
-    throw UnsupportedError(
-      'SmartCry đang chạy ở chế độ BLE Only, không cần cấu hình WiFi.\n'
-      'Thiết bị kết nối trực tiếp qua Bluetooth.',
-    );
-  }
-
-  // ===========================================================================
-  // TEST / SIMULATE CRY & REMOTE CONTROL
-  // ===========================================================================
-
-  @override
-  void simulateCry() {
-    final deviceId = _connectedIdentifier ?? 'SmartCry-01';
-
-    // Nếu đang kết nối với ESP32 qua BLE, gửi lệnh test_cry xuống mạch
-    if (_controlChar != null) {
-      try {
-        final payload = utf8.encode(jsonEncode({'cmd': 'test_cry'}));
-        _controlChar!.write(payload, withoutResponse: false);
-        debugPrint('[SmartCry BLE] 🚀 Đã gửi lệnh test_cry xuống mạch ESP32!');
-        return;
-      } catch (e) {
-        debugPrint('[SmartCry BLE] Gửi lệnh test_cry xuống ESP32 lỗi: $e');
-      }
-    }
-
-    debugPrint('[SmartCry BLE] Giả lập sự kiện test cry cục bộ');
-    _events.add(
-      BabyCryEventPayload(
-        sourceEventId: 'test-${DateTime.now().millisecondsSinceEpoch}',
-        deviceIdentifier: deviceId,
-        isCry: true,
-        reason: BabyCryReason.hungry,
-        confidence: 0.88,
-        occurredAt: DateTime.now(),
-      ),
-    );
-  }
-
-  @override
-  Future<void> testSpeaker() async {
-    if (_controlChar != null) {
-      try {
-        final payload = utf8.encode(jsonEncode({'cmd': 'test_speaker'}));
-        await _controlChar!.write(payload, withoutResponse: false);
-        debugPrint('[SmartCry BLE] 🔊 Đã gửi lệnh test_speaker xuống loa mạch ESP32!');
-      } catch (e) {
-        debugPrint('[SmartCry BLE] Gửi lệnh test_speaker xuống ESP32 lỗi: $e');
-      }
-    } else {
-      debugPrint('[SmartCry BLE] Chưa kết nối Bluetooth để test loa mạch.');
-    }
   }
 
   @override
@@ -385,10 +363,9 @@ class RealBabyCryDeviceAdapter implements BabyCryDeviceAdapter {
 
   @override
   void dispose() {
-    _cryEventSub?.cancel();
-    _statusSub?.cancel();
-    _connectedDevice?.disconnect();
-    _connections.close();
-    _events.close();
+    unawaited(disconnect().whenComplete(() {
+      unawaited(_connections.close());
+      unawaited(_events.close());
+    }));
   }
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/database/app_database.dart';
+import '../../data/local/entities/child_local_entity.dart';
+import '../../data/local/entities/cry_event_local_entity.dart';
 import '../../models/baby_cry_reason.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/children_viewmodel.dart';
+import '../../viewmodels/home_viewmodel.dart';
 
 class ChildrenPage extends StatelessWidget {
   const ChildrenPage({super.key});
@@ -12,6 +14,7 @@ class ChildrenPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ChildrenViewModel>();
+    final home = context.watch<HomeViewModel>();
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -51,6 +54,8 @@ class ChildrenPage extends StatelessWidget {
             ...vm.children.map((child) => _ChildCard(
                   child: child,
                   events: vm.eventsFor(child.id),
+                  isSelected: home.selectedChildId == child.id,
+                  onSelect: () => home.selectChild(child.id),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => ChangeNotifierProvider.value(
@@ -93,7 +98,7 @@ class ChildrenPage extends StatelessWidget {
   static Future<void> showChildForm(
     BuildContext context,
     ChildrenViewModel vm, {
-    ChildrenData? child,
+    ChildLocalEntity? child,
   }) async {
     final name = TextEditingController(text: child?.name ?? '');
     final notes = TextEditingController(text: child?.notes ?? '');
@@ -337,7 +342,7 @@ class ChildrenPage extends StatelessWidget {
   static Future<bool> confirmDelete(
     BuildContext context,
     ChildrenViewModel vm,
-    ChildrenData child,
+    ChildLocalEntity child,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -408,13 +413,17 @@ class _ChildCard extends StatelessWidget {
   const _ChildCard({
     required this.child,
     required this.events,
+    required this.isSelected,
+    required this.onSelect,
     required this.onTap,
     required this.onEdit,
     required this.onDelete,
   });
 
-  final ChildrenData child;
-  final List<CryEvent> events;
+  final ChildLocalEntity child;
+  final List<CryEventLocalEntity> events;
+  final bool isSelected;
+  final VoidCallback onSelect;
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -529,6 +538,12 @@ class _ChildCard extends StatelessWidget {
                           color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
+                      ),
+                      TextButton.icon(
+                        key: ValueKey('track_child_${child.id}'),
+                        onPressed: isSelected ? null : onSelect,
+                        icon: Icon(isSelected ? Icons.check : Icons.person_add_alt_1),
+                        label: Text(isSelected ? 'Đang theo dõi' : 'Theo dõi bé này'),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -965,7 +980,7 @@ class ChildDetailPage extends StatelessWidget {
     }).toList();
   }
 
-  List<Widget> _buildTimeline(List<CryEvent> events) {
+  List<Widget> _buildTimeline(List<CryEventLocalEntity> events) {
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
     final yesterdayStart = todayStart.subtract(const Duration(days: 1));
@@ -984,7 +999,7 @@ class ChildDetailPage extends StatelessWidget {
 
     final widgets = <Widget>[];
 
-    void addGroup(String label, List<CryEvent> items) {
+    void addGroup(String label, List<CryEventLocalEntity> items) {
       if (items.isEmpty) return;
       widgets.add(Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 8),
@@ -1012,7 +1027,7 @@ class ChildDetailPage extends StatelessWidget {
 
 class _TimelineItem extends StatelessWidget {
   const _TimelineItem({required this.event});
-  final CryEvent event;
+  final CryEventLocalEntity event;
 
   static const _reasonEmoji = {
     'hungry': '🍼',
@@ -1030,7 +1045,6 @@ class _TimelineItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final reason = BabyCryReasonLabel.fromCode(event.reason);
     final emoji = _reasonEmoji[event.reason] ?? '👶';
-    final pct = (event.confidence * 100).round();
     final time = event.occurredAt.toLocal();
     final timeStr =
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
@@ -1076,15 +1090,6 @@ class _TimelineItem extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            '$pct%',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(width: 6),
           const Icon(
             Icons.chevron_right_rounded,
             size: 18,

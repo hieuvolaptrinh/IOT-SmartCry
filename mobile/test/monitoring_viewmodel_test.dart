@@ -3,8 +3,9 @@ import 'package:esp32_setup/data/repository/child_repository.dart';
 import 'package:esp32_setup/data/repository/device_repository.dart';
 import 'package:esp32_setup/data/repository/event_repository.dart';
 import 'package:esp32_setup/data/repository/settings_repository.dart';
+import 'package:esp32_setup/models/baby_cry_event_payload.dart';
+import 'package:esp32_setup/models/baby_cry_reason.dart';
 import 'package:esp32_setup/models/esp_device.dart';
-import 'package:esp32_setup/services/mock_baby_cry_device_adapter.dart';
 import 'package:esp32_setup/viewmodels/monitoring_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,11 +18,10 @@ void main() {
     final devices = DeviceRepository(database);
     final events = EventRepository(database, devices);
     final settings = SettingsRepository(database);
-    final adapter = MockBabyCryDeviceAdapter();
+    final adapter = TestDeviceAdapter();
     final notifications = FakeNotificationService();
     final vm = MonitoringViewModel(
       events,
-      devices,
       settings,
       adapter,
       notifications,
@@ -32,23 +32,31 @@ void main() {
       name: 'BabyCry Alert',
       rssi: -40,
     );
-    await devices.saveProvisioned(
-      device: device,
-      ssid: 'Home',
-      ip: '192.168.1.20',
-    );
+    await devices.saveDevice(device: device);
     await adapter.connect(device);
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    expect(notifications.shownCount, 0, reason: 'non-cry không được cảnh báo');
-
     await vm.toggleNotifications(true);
+    await settings.selectChild(await children.save(name: 'Bé An'));
     await Future<void>.delayed(const Duration(milliseconds: 30));
-    adapter.simulateCry();
+
+    BabyCryEventPayload event(String id, {bool isCry = true}) =>
+        BabyCryEventPayload(
+          sourceEventId: id,
+          deviceIdentifier: device.id,
+          isCry: isCry,
+          occurredAt: DateTime.now(),
+          reason: BabyCryReason.hungry,
+        );
+
+    adapter.emit(event('quiet', isCry: false));
+    adapter.emit(event('cry-1'));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(notifications.shownCount, 1);
+    expect(notifications.lastSourceName, 'Bé An');
+    expect(notifications.lastReason, BabyCryReason.hungry);
+    expect((await events.watchAll().first).single.sourceEventId, 'cry-1');
 
     await vm.toggleNotifications(false);
-    adapter.simulateCry();
+    adapter.emit(event('cry-2'));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(notifications.shownCount, 1, reason: 'đã tắt thông báo');
 

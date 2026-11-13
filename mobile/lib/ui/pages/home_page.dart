@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/repository/device_repository.dart';
 import '../../models/baby_cry_reason.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/home_viewmodel.dart';
@@ -22,16 +21,14 @@ class HomePage extends StatelessWidget {
         children: [
           _HeaderBar(
             connected: vm.isConnected,
-            onToggleConnection: vm.toggleConnection,
+            onToggleConnection: vm.isConnecting ? null : vm.toggleConnection,
           ),
           const SizedBox(height: 16),
-          if (vm.isConnected) ...[
-            _BabySelectorBar(
-              vm: vm,
-              onSelectChild: () => _openChildPicker(context, vm),
-            ),
-            const SizedBox(height: 16),
-          ],
+          _BabySelectorBar(
+            vm: vm,
+            onSelectChild: () => _openChildPicker(context, vm),
+          ),
+          const SizedBox(height: 16),
           _HeroStatusCard(vm: vm, onNavigate: navigation.goTo),
           const SizedBox(height: 16),
           _MetricSummaryRow(vm: vm),
@@ -130,11 +127,18 @@ class HomePage extends StatelessWidget {
                   trailing: vm.selectedChildId == child.id
                       ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
                       : null,
-                  onTap: () {
-                    vm.selectChild(child.id);
-                    Navigator.pop(ctx);
+                  onTap: () async {
+                    await vm.selectChild(child.id);
+                    if (ctx.mounted) Navigator.pop(ctx);
                   },
                 ),
+              ),
+              ListTile(
+                title: const Text('Bỏ chọn bé đang theo dõi'),
+                onTap: vm.selectedChildId == null ? null : () async {
+                  await vm.selectChild(null);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
               ),
               const Divider(height: 20),
               ListTile(
@@ -168,7 +172,7 @@ class _HeaderBar extends StatelessWidget {
     required this.onToggleConnection,
   });
   final bool connected;
-  final VoidCallback onToggleConnection;
+  final VoidCallback? onToggleConnection;
 
   @override
   Widget build(BuildContext context) {
@@ -237,8 +241,8 @@ class _BabySelectorBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = vm.selectedChild;
     final hasChild = child != null;
-    final childName = hasChild ? child.name : 'Chưa có hồ sơ bé';
-    final ageText = hasChild ? _ageLabel(child.dateOfBirth) : 'Chưa có bé';
+    final childName = child?.name ?? '';
+    final ageText = hasChild ? _ageLabel(child.dateOfBirth) : 'Chưa chọn bé';
 
     return Row(
       children: [
@@ -360,10 +364,12 @@ class _HeroStatusCard extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             OutlinedButton.icon(
-              onPressed: vm.toggleConnection,
+              onPressed: vm.isConnecting ? null : vm.toggleConnection,
               icon: const Icon(Icons.sync_rounded),
-              label: const Text('Kết nối lại'),
+              label: Text(vm.isConnecting ? 'Đang kết nối' : 'Kết nối lại'),
             ),
+            if (vm.connectionError case final error?)
+              Text(error, style: const TextStyle(color: AppColors.danger)),
           ],
         ),
       );
@@ -387,7 +393,7 @@ class _HeroStatusCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Bé đang yên',
+                      'Đang lắng nghe',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
@@ -396,15 +402,13 @@ class _HeroStatusCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${vm.connectedDevice?.displayName ?? "Thiết bị CrySense"}\nđang lắng nghe',
+                      vm.connectedDevice?.displayName ?? 'Thiết bị CrySense',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                         height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    const _SoundWaveWidget(),
                   ],
                 ),
               ),
@@ -449,29 +453,6 @@ class _HeroStatusCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SoundWaveWidget extends StatelessWidget {
-  const _SoundWaveWidget();
-
-  @override
-  Widget build(BuildContext context) {
-    const heights = [8.0, 14.0, 22.0, 32.0, 24.0, 40.0, 28.0, 18.0, 12.0, 16.0, 8.0];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: heights.map((h) {
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2.2),
-          width: 4,
-          height: h,
-          decoration: BoxDecoration(
-            color: const Color(0xFF6BA6F7),
-            borderRadius: BorderRadius.circular(4),
-          ),
-        );
-      }).toList(),
     );
   }
 }
@@ -648,7 +629,7 @@ class _RecentAlertSection extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '${_confidenceLabel(event.confidence)}: ${BabyCryReasonLabel.fromCode(event.reason).label} • ${(event.confidence * 100).round()}%',
+                              BabyCryReasonLabel.fromCode(event.reason).label,
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
@@ -724,12 +705,6 @@ String _formatTime(DateTime time) {
   final h = time.hour.toString().padLeft(2, '0');
   final m = time.minute.toString().padLeft(2, '0');
   return '$h:$m';
-}
-
-String _confidenceLabel(double c) {
-  if (c >= 0.80) return 'Khả năng cao';
-  if (c >= 0.65) return 'Khá chắc chắn';
-  return 'Có thể là';
 }
 
 IconData _reasonIcon(String reason) => switch (reason) {

@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/database/app_database.dart';
+import '../data/local/entities/child_local_entity.dart';
+import '../data/local/entities/cry_event_local_entity.dart';
 import '../data/repository/child_repository.dart';
 import '../data/repository/event_repository.dart';
 
@@ -19,14 +20,14 @@ class ChildrenViewModel extends ChangeNotifier {
   }
 
   final ChildRepository _childrenRepository;
-  late final StreamSubscription<List<ChildrenData>> _childrenSubscription;
-  late final StreamSubscription<List<CryEvent>> _eventsSubscription;
-  List<ChildrenData> children = const [];
-  List<CryEvent> cryEvents = const [];
+  late final StreamSubscription<List<ChildLocalEntity>> _childrenSubscription;
+  late final StreamSubscription<List<CryEventLocalEntity>> _eventsSubscription;
+  List<ChildLocalEntity> children = const [];
+  List<CryEventLocalEntity> cryEvents = const [];
   String? errorMessage;
   bool isSaving = false;
 
-  List<CryEvent> eventsFor(int childId) =>
+  List<CryEventLocalEntity> eventsFor(int childId) =>
       cryEvents.where((event) => event.childId == childId).toList();
 
   Future<bool> save({
