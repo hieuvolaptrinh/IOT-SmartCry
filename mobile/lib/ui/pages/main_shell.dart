@@ -29,74 +29,80 @@ class MainShell extends StatelessWidget {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.97),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.border),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x140F172A),
-                blurRadius: 24,
-                offset: Offset(0, 8),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.97),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.border),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x140F172A),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: NavigationBar(
-              height: 68,
-              elevation: 0,
-              backgroundColor: Colors.transparent,
-              indicatorColor: AppColors.primarySoft,
-              selectedIndex: navigation.index,
-              onDestinationSelected: navigation.goTo,
-              destinations: [
-                const NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(
-                    Icons.home_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'Trang chủ',
-                ),
-                NavigationDestination(
-                  icon: Badge(
-                    isLabelVisible: unread > 0,
-                    backgroundColor: AppColors.accent,
-                    textColor: Colors.white,
-                    label: Text(unread > 99 ? '99+' : '$unread'),
-                    child: const Icon(Icons.graphic_eq_rounded),
-                  ),
-                  selectedIcon: Badge(
-                    isLabelVisible: unread > 0,
-                    backgroundColor: AppColors.accent,
-                    textColor: Colors.white,
-                    label: Text(unread > 99 ? '99+' : '$unread'),
-                    child: const Icon(
-                      Icons.graphic_eq_rounded,
-                      color: AppColors.primary,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: NavigationBar(
+                  height: 68,
+                  elevation: 0,
+                  backgroundColor: Colors.transparent,
+                  indicatorColor: AppColors.primarySoft,
+                  selectedIndex: navigation.index,
+                  onDestinationSelected: navigation.goTo,
+                  destinations: [
+                    const NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(
+                        Icons.home_rounded,
+                        color: AppColors.primary,
+                      ),
+                      label: 'Trang chủ',
                     ),
-                  ),
-                  label: 'Theo dõi',
+                    NavigationDestination(
+                      icon: Badge(
+                        isLabelVisible: unread > 0,
+                        backgroundColor: AppColors.accent,
+                        textColor: Colors.white,
+                        label: Text(unread > 99 ? '99+' : '$unread'),
+                        child: const Icon(Icons.graphic_eq_rounded),
+                      ),
+                      selectedIcon: Badge(
+                        isLabelVisible: unread > 0,
+                        backgroundColor: AppColors.accent,
+                        textColor: Colors.white,
+                        label: Text(unread > 99 ? '99+' : '$unread'),
+                        child: const Icon(
+                          Icons.graphic_eq_rounded,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      label: 'Theo dõi',
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.child_care_outlined),
+                      selectedIcon: Icon(
+                        Icons.child_care_rounded,
+                        color: AppColors.primary,
+                      ),
+                      label: 'Trẻ',
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.settings_outlined),
+                      selectedIcon: Icon(
+                        Icons.settings_rounded,
+                        color: AppColors.primary,
+                      ),
+                      label: 'Cấu hình',
+                    ),
+                  ],
                 ),
-                const NavigationDestination(
-                  icon: Icon(Icons.child_care_outlined),
-                  selectedIcon: Icon(
-                    Icons.child_care_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'Trẻ',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(
-                    Icons.settings_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'Cấu hình',
-                ),
-              ],
+              ),
             ),
           ),
         ),

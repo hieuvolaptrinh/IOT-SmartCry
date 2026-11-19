@@ -5,6 +5,7 @@ import '../../data/local/entities/device_local_entity.dart';
 import '../../models/esp_device.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/configuration_viewmodel.dart';
+import '../widgets/app_top_bar.dart';
 
 class ConfigurationPage extends StatefulWidget {
   const ConfigurationPage({super.key});
@@ -32,42 +33,28 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
     final vm = context.watch<ConfigurationViewModel>();
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Cấu hình Bluetooth',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      'Quét và kết nối BLE trực tiếp với SmartCry',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
+          AppTopBar(
+            title: 'Cấu hình Bluetooth',
+            subtitle: 'Quét và kết nối BLE trực tiếp với SmartCry',
+            crossAxisAlignment: CrossAxisAlignment.start,
+            trailing: FilledButton.icon(
+              key: const ValueKey('add_device'),
+              onPressed: _showSetup ? null : () => _openSetup(vm),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Thêm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              FilledButton.icon(
-                key: const ValueKey('add_device'),
-                onPressed: _showSetup ? null : () => _openSetup(vm),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Thêm'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 22),
           if (_showSetup) ...[
@@ -176,7 +163,9 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
           ),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   Future<void> _renameDevice(

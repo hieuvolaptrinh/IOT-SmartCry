@@ -172,13 +172,33 @@ class _ListeningHeroState extends State<_ListeningHero>
   @override
   void initState() {
     super.initState();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ListeningHero oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAnimation();
+  }
+
+  void _syncAnimation() {
     final inTest = WidgetsBinding.instance.runtimeType.toString().contains(
       'Test',
     );
-    if (!inTest) {
-      _ctrl.repeat();
-    } else {
+    if (inTest) {
       _ctrl.value = 0.5;
+      return;
+    }
+    // Only pulse when connected or actively connecting
+    if (widget.hvm.isConnected || widget.hvm.isConnecting) {
+      if (!_ctrl.isAnimating) {
+        _ctrl.repeat();
+      }
+    } else {
+      if (_ctrl.isAnimating) {
+        _ctrl.stop();
+        _ctrl.reset();
+      }
     }
   }
 
@@ -190,14 +210,45 @@ class _ListeningHeroState extends State<_ListeningHero>
 
   @override
   Widget build(BuildContext context) {
+    final isConnected = widget.hvm.isConnected;
+    final isConnecting = widget.hvm.isConnecting;
     final device = widget.hvm.connectedDevice;
     final deviceName = device?.displayName ?? 'CrySense';
+
     // Responsive circle: fit inside screen minus horizontal padding (32px)
     final circleSize = (MediaQuery.of(context).size.width - 48).clamp(
       0.0,
       220.0,
     );
     final innerSize = circleSize * 0.636; // ~140/220
+
+    final Color pulseColor = isConnecting
+        ? AppColors.warning
+        : AppColors.primary;
+
+    final Color innerBgColor = isConnected
+        ? AppColors.primarySoft
+        : isConnecting
+            ? const Color(0xFFFEF3C7)
+            : const Color(0xFFF1F5F9);
+
+    final Color innerBorderColor = isConnected
+        ? AppColors.primary.withValues(alpha: 0.3)
+        : isConnecting
+            ? AppColors.warning.withValues(alpha: 0.5)
+            : AppColors.border;
+
+    final String statusTitle = isConnecting
+        ? 'Đang kết nối...'
+        : isConnected
+            ? 'Đang lắng nghe'
+            : 'Chưa kết nối';
+
+    final Color statusColor = isConnecting
+        ? AppColors.warning
+        : isConnected
+            ? AppColors.textPrimary
+            : AppColors.textSecondary;
 
     return Column(
       children: [
@@ -207,7 +258,8 @@ class _ListeningHeroState extends State<_ListeningHero>
             builder: (_, child) => CustomPaint(
               painter: _PulsePainter(
                 progress: _ctrl.value,
-                color: AppColors.primary,
+                color: pulseColor,
+                isActive: isConnected || isConnecting,
               ),
               child: child,
             ),
@@ -219,17 +271,20 @@ class _ListeningHeroState extends State<_ListeningHero>
                   width: innerSize,
                   height: innerSize,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: innerBgColor,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+                      color: innerBorderColor,
                       width: 2,
                     ),
                   ),
                   child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/baby_sleeping.png',
-                      fit: BoxFit.cover,
+                    child: Opacity(
+                      opacity: isConnected ? 1.0 : (isConnecting ? 0.85 : 0.65),
+                      child: Image.asset(
+                        'assets/images/baby_sleeping.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
@@ -239,23 +294,28 @@ class _ListeningHeroState extends State<_ListeningHero>
         ),
         const SizedBox(height: 14),
         Text(
-          widget.hvm.isConnected ? 'Đang lắng nghe' : 'Chưa kết nối',
-          style: const TextStyle(
+          statusTitle,
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: statusColor,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           widget.hvm.selectedChild?.name ?? 'Chưa chọn bé theo dõi',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 10),
-        if (widget.hvm.isConnected)
+        if (isConnected)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 width: 8,
@@ -269,7 +329,62 @@ class _ListeningHeroState extends State<_ListeningHero>
               Flexible(
                 child: Text(
                   '$deviceName  •  BLE Online',
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          )
+        else if (isConnecting)
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 10,
+                height: 10,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.warning,
+                ),
+              ),
+              SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  'Đang tìm Bluetooth...',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.warning,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: AppColors.textSecondary.withValues(alpha: 0.5),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Flexible(
+                child: Text(
+                  'Chưa kết nối thiết bị',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -285,12 +400,18 @@ class _ListeningHeroState extends State<_ListeningHero>
 
 // ─── Pulse painter ───────────────────────────────────────────────────────────
 class _PulsePainter extends CustomPainter {
-  const _PulsePainter({required this.progress, required this.color});
+  const _PulsePainter({
+    required this.progress,
+    required this.color,
+    this.isActive = true,
+  });
   final double progress;
   final Color color;
+  final bool isActive;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (!isActive) return;
     final center = Offset(size.width / 2, size.height / 2);
     final maxR = size.width / 2;
     for (var i = 0; i < 3; i++) {
@@ -308,7 +429,10 @@ class _PulsePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PulsePainter old) => old.progress != progress;
+  bool shouldRepaint(_PulsePainter old) =>
+      old.progress != progress ||
+      old.color != color ||
+      old.isActive != isActive;
 }
 
 class _LatestCryCard extends StatelessWidget {
@@ -365,7 +489,19 @@ class _SmartSuggestion extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('💡', style: TextStyle(fontSize: 18)),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF3C7),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.tips_and_updates_rounded,
+              size: 17,
+              color: Color(0xFFD97706),
+            ),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -446,31 +582,64 @@ class _SoundLogSection extends StatelessWidget {
 
     void addGroup(String label, List<CryEventLocalEntity> items) {
       if (items.isEmpty) return;
+
+      // Section label
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 8),
+          padding: const EdgeInsets.only(top: 6, bottom: 6),
           child: Text(
-            label,
+            label.toUpperCase(),
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: AppColors.textSecondary,
-              letterSpacing: 0.5,
+              letterSpacing: 0.8,
             ),
           ),
         ),
       );
-      for (final event in items) {
-        widgets.add(
-          _EventRow(
-            event: event,
-            childName: vm.childName(event.childId),
-            isAssigned: event.childId != null,
-            onTap: () => _showEventAssignment(ctx, vm, event),
+
+      // White card wrapping all rows in the group
+      widgets.add(
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-        );
-        widgets.add(const Divider(height: 1, indent: 56));
-      }
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Column(
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  _EventRow(
+                    event: items[i],
+                    childName: vm.childName(items[i].childId),
+                    isAssigned: items[i].childId != null,
+                    onTap: () => _showEventAssignment(ctx, vm, items[i]),
+                  ),
+                  if (i < items.length - 1)
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 60,
+                      endIndent: 0,
+                      color: AppColors.border,
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     addGroup('Hôm nay', today);
@@ -580,6 +749,42 @@ class _FilterTabs extends StatelessWidget {
 }
 
 // ─── Event row ────────────────────────────────────────────────────────────────
+
+/// Maps each reason code to a (IconData, background color) pair.
+/// Replaces raw emoji with crisp Material icons in a tinted circle.
+class _ReasonIcon extends StatelessWidget {
+  const _ReasonIcon({required this.reasonCode});
+  final String reasonCode;
+
+  static const _map = <String, (IconData, Color)>{
+    'hungry': (Icons.local_cafe_rounded, Color(0xFFFF8A65)),
+    'belly_pain': (Icons.sick_rounded, Color(0xFFEF5350)),
+    'tired': (Icons.bedtime_rounded, Color(0xFF7986CB)),
+    'tired_discomfort': (Icons.bedtime_rounded, Color(0xFF7986CB)),
+    'lonely_scared': (Icons.sentiment_very_dissatisfied_rounded, Color(0xFFFFB74D)),
+    'burping': (Icons.air_rounded, Color(0xFF4DB6AC)),
+    'cold_hot': (Icons.thermostat_rounded, Color(0xFF29B6F6)),
+    'discomfort': (Icons.sentiment_dissatisfied_rounded, Color(0xFFBA68C8)),
+    'cry': (Icons.volume_up_rounded, Color(0xFFFF7043)),
+  };
+
+  static const _default = (Icons.child_care_rounded, Color(0xFF90A4AE));
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = _map[reasonCode] ?? _default;
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 18, color: color),
+    );
+  }
+}
+
 class _EventRow extends StatelessWidget {
   const _EventRow({
     required this.event,
@@ -592,22 +797,9 @@ class _EventRow extends StatelessWidget {
   final bool isAssigned;
   final VoidCallback onTap;
 
-  static const _reasonEmoji = {
-    'hungry': '🍼',
-    'tired': '😪',
-    'tired_discomfort': '😪',
-    'belly_pain': '😣',
-    'lonely_scared': '😢',
-    'burping': '💨',
-    'cold_hot': '🌡️',
-    'discomfort': '😖',
-    'cry': '😭',
-  };
-
   @override
   Widget build(BuildContext context) {
     final reason = BabyCryReasonLabel.fromCode(event.reason);
-    final emoji = _reasonEmoji[event.reason] ?? '👶';
     final time = event.occurredAt.toLocal();
     final timeStr =
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
@@ -616,11 +808,11 @@ class _EventRow extends StatelessWidget {
       key: ValueKey('event_${event.id}'),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
         child: Row(
           children: [
             SizedBox(
-              width: 44,
+              width: 40,
               child: Text(
                 timeStr,
                 style: const TextStyle(
@@ -630,7 +822,7 @@ class _EventRow extends StatelessWidget {
                 ),
               ),
             ),
-            Text(emoji, style: const TextStyle(fontSize: 20)),
+            _ReasonIcon(reasonCode: event.reason),
             const SizedBox(width: 10),
             Expanded(
               child: Wrap(

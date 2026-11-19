@@ -7,6 +7,7 @@ import '../../models/baby_cry_reason.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/children_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../widgets/app_top_bar.dart';
 
 class ChildrenPage extends StatelessWidget {
   const ChildrenPage({super.key});
@@ -17,35 +18,16 @@ class ChildrenPage extends StatelessWidget {
     final home = context.watch<HomeViewModel>();
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
-        children: [
-          Row(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Các bé',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Quản lý và theo dõi từng bé.',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
+              const AppTopBar(
+                title: 'Các bé',
+                subtitle: 'Quản lý và theo dõi từng bé.',
               ),
-            ],
-          ),
           const SizedBox(height: 18),
           if (vm.children.isEmpty) ...[
             _EmptyChildrenCard(onAdd: () => showChildForm(context, vm)),
@@ -92,7 +74,9 @@ class ChildrenPage extends StatelessWidget {
           const _EmpathyIllustration(),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   static Future<void> showChildForm(
@@ -510,23 +494,17 @@ class _ChildCard extends StatelessWidget {
                           ),
                           if (isGirl) ...[
                             const SizedBox(width: 4),
-                            const Text(
-                              '♀',
-                              style: TextStyle(
-                                color: Color(0xFFEC4899),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                            const Icon(
+                              Icons.female_rounded,
+                              size: 16,
+                              color: Color(0xFFEC4899),
                             ),
                           ] else if (isBoy) ...[
                             const SizedBox(width: 4),
-                            const Text(
-                              '♂',
-                              style: TextStyle(
-                                color: Color(0xFF0284C7),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                            const Icon(
+                              Icons.male_rounded,
+                              size: 16,
+                              color: Color(0xFF0284C7),
                             ),
                           ],
                         ],
@@ -743,69 +721,74 @@ class ChildDetailPage extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: isGirl
-                      ? const Color(0xFFFFF0ED)
-                      : const Color(0xFFEFF6FF),
-                  child: Text(
-                    child.name.isNotEmpty
-                        ? child.name.substring(0, 1).toUpperCase()
-                        : 'B',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: isGirl
-                          ? AppColors.accent
-                          : AppColors.primary,
-                    ),
-                  ),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: isGirl
+                          ? const Color(0xFFFFF0ED)
+                          : const Color(0xFFEFF6FF),
+                      child: Text(
+                        child.name.isNotEmpty
+                            ? child.name.substring(0, 1).toUpperCase()
+                            : 'B',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: isGirl
+                              ? AppColors.accent
+                              : AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            child.name,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (isGirl)
-                            const Text(
-                              ' ♀',
-                              style: TextStyle(
-                                color: Color(0xFFEC4899),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  child.name,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
+                              if (isGirl)
+                            const Icon(
+                              Icons.female_rounded,
+                              size: 16,
+                              color: Color(0xFFEC4899),
                             )
                           else if (isBoy)
-                            const Text(
-                              ' ♂',
-                              style: TextStyle(
-                                color: Color(0xFF0284C7),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                            const Icon(
+                              Icons.male_rounded,
+                              size: 16,
+                              color: Color(0xFF0284C7),
                             ),
-                          const Text('  🧡', style: TextStyle(fontSize: 13)),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.favorite_rounded,
+                            size: 13,
+                            color: Color(0xFFFB923C),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 2),
@@ -923,7 +906,9 @@ class ChildDetailPage extends StatelessWidget {
             ..._buildTimeline(events),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   List<Widget> _buildReasonBars(
@@ -1029,29 +1014,29 @@ class _TimelineItem extends StatelessWidget {
   const _TimelineItem({required this.event});
   final CryEventLocalEntity event;
 
-  static const _reasonEmoji = {
-    'hungry': '🍼',
-    'tired': '😪',
-    'tired_discomfort': '😪',
-    'belly_pain': '😣',
-    'lonely_scared': '😢',
-    'burping': '💨',
-    'cold_hot': '🌡️',
-    'discomfort': '😖',
-    'cry': '😭',
+  static const _iconMap = <String, (IconData, Color)>{
+    'hungry': (Icons.local_cafe_rounded, Color(0xFFFF8A65)),
+    'belly_pain': (Icons.sick_rounded, Color(0xFFEF5350)),
+    'tired': (Icons.bedtime_rounded, Color(0xFF7986CB)),
+    'tired_discomfort': (Icons.bedtime_rounded, Color(0xFF7986CB)),
+    'lonely_scared': (Icons.sentiment_very_dissatisfied_rounded, Color(0xFFFFB74D)),
+    'burping': (Icons.air_rounded, Color(0xFF4DB6AC)),
+    'cold_hot': (Icons.thermostat_rounded, Color(0xFF29B6F6)),
+    'discomfort': (Icons.sentiment_dissatisfied_rounded, Color(0xFFBA68C8)),
+    'cry': (Icons.volume_up_rounded, Color(0xFFFF7043)),
   };
 
   @override
   Widget build(BuildContext context) {
     final reason = BabyCryReasonLabel.fromCode(event.reason);
-    final emoji = _reasonEmoji[event.reason] ?? '👶';
+    final (icon, color) = _iconMap[event.reason] ?? (Icons.child_care_rounded, const Color(0xFF90A4AE));
     final time = event.occurredAt.toLocal();
     final timeStr =
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -1059,15 +1044,6 @@ class _TimelineItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 10),
           SizedBox(
             width: 44,
             child: Text(
@@ -1079,8 +1055,16 @@ class _TimelineItem extends StatelessWidget {
               ),
             ),
           ),
-          Text(emoji, style: const TextStyle(fontSize: 18)),
-          const SizedBox(width: 8),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               reason.label,

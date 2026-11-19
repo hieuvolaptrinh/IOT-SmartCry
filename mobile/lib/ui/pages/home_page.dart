@@ -5,6 +5,7 @@ import '../../models/baby_cry_reason.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../viewmodels/navigation_viewmodel.dart';
+import '../widgets/app_top_bar.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -16,27 +17,32 @@ class HomePage extends StatelessWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
-        children: [
-          _HeaderBar(
-            connected: vm.isConnected,
-            onToggleConnection: vm.isConnecting ? null : vm.toggleConnection,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
+            children: [
+              _HeaderBar(
+                connected: vm.isConnected,
+                onToggleConnection: vm.isConnecting ? null : vm.toggleConnection,
+              ),
+              const SizedBox(height: 16),
+              _BabySelectorBar(
+                vm: vm,
+                onSelectChild: () => _openChildPicker(context, vm),
+              ),
+              const SizedBox(height: 16),
+              _HeroStatusCard(vm: vm, onNavigate: navigation.goTo),
+              const SizedBox(height: 16),
+              _MetricSummaryRow(vm: vm),
+              const SizedBox(height: 20),
+              _RecentAlertSection(vm: vm, onNavigate: () => navigation.goTo(1)),
+              const SizedBox(height: 16),
+              const _EmpathyCareCard(),
+            ],
           ),
-          const SizedBox(height: 16),
-          _BabySelectorBar(
-            vm: vm,
-            onSelectChild: () => _openChildPicker(context, vm),
-          ),
-          const SizedBox(height: 16),
-          _HeroStatusCard(vm: vm, onNavigate: navigation.goTo),
-          const SizedBox(height: 16),
-          _MetricSummaryRow(vm: vm),
-          const SizedBox(height: 20),
-          _RecentAlertSection(vm: vm, onNavigate: () => navigation.goTo(1)),
-          const SizedBox(height: 16),
-          const _EmpathyCareCard(),
-        ],
+        ),
       ),
     );
   }
@@ -176,57 +182,16 @@ class _HeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/images/logo.png',
-          height: 62,
-          fit: BoxFit.contain,
-        ),
-        const Spacer(),
-        GestureDetector(
-          onTap: onToggleConnection,
-          child: _ConnectionTag(connected: connected),
-        ),
-      ],
-    );
-  }
-}
-
-class _ConnectionTag extends StatelessWidget {
-  const _ConnectionTag({required this.connected});
-  final bool connected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: connected ? AppColors.successSoft : const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: connected ? const Color(0xFFA7F3D0) : AppColors.border,
-        ),
+    return AppTopBar(
+      titleWidget: Image.asset(
+        'assets/images/logo.png',
+        height: 52,
+        fit: BoxFit.contain,
+        alignment: Alignment.centerLeft,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.circle,
-            size: 8,
-            color: connected ? AppColors.success : AppColors.textSecondary,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            connected ? 'Đã kết nối' : 'Ngoại tuyến',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: connected ? AppColors.success : AppColors.textSecondary,
-            ),
-          ),
-        ],
+      trailing: BleStatusTag(
+        isConnected: connected,
+        onTap: onToggleConnection,
       ),
     );
   }
@@ -246,38 +211,42 @@ class _BabySelectorBar extends StatelessWidget {
 
     return Row(
       children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onSelectChild,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  hasChild ? 'Đang theo dõi: $childName' : 'Chọn bé để theo dõi',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: hasChild ? AppColors.textPrimary : AppColors.primary,
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onSelectChild,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      hasChild ? 'Đang theo dõi: $childName' : 'Chọn bé để theo dõi',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: hasChild ? AppColors.textPrimary : AppColors.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  hasChild ? Icons.keyboard_arrow_down_rounded : Icons.add_rounded,
-                  size: 20,
-                  color: hasChild ? AppColors.textSecondary : AppColors.primary,
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Icon(
+                    hasChild ? Icons.keyboard_arrow_down_rounded : Icons.add_rounded,
+                    size: 20,
+                    color: hasChild ? AppColors.textSecondary : AppColors.primary,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 12),
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -385,44 +354,49 @@ class _HeroStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Đang lắng nghe',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final imgWidth = (constraints.maxWidth * 0.35).clamp(80.0, 140.0);
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Đang lắng nghe',
+                          style: TextStyle(
+                            fontSize: constraints.maxWidth < 340 ? 19 : 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          vm.connectedDevice?.displayName ?? 'Thiết bị CrySense',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      vm.connectedDevice?.displayName ?? 'Thiết bị CrySense',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/images/baby_sleeping.png',
+                      width: imgWidth,
+                      height: imgWidth * 0.9,
+                      fit: BoxFit.contain,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  'assets/images/baby_sleeping.png',
-                  width: 140,
-                  height: 125,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -465,8 +439,11 @@ class _MetricSummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Wrap(
+        alignment: WrapAlignment.spaceEvenly,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -483,7 +460,6 @@ class _MetricSummaryRow extends StatelessWidget {
               ),
             ],
           ),
-          const Text('|', style: TextStyle(color: Color(0xFFCBD5E1))),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -499,14 +475,13 @@ class _MetricSummaryRow extends StatelessWidget {
               ),
             ],
           ),
-          const Text('|', style: TextStyle(color: Color(0xFFCBD5E1))),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.assignment_outlined, size: 17, color: AppColors.primary),
               const SizedBox(width: 5),
               Text(
-                '${vm.unassignedCount} sự kiện chưa gán',
+                '${vm.unassignedCount} chưa gán',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
