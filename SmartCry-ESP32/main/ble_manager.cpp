@@ -135,7 +135,7 @@ static void handle_control_command(const uint8_t *data, uint16_t len)
     if (cmd) {
         if (strcmp(cmd, "test_speaker") == 0 || strcmp(cmd, "test_cry") == 0) {
             ESP_LOGI(TAG, "📱 Nhận lệnh TEST LOA từ App -> Phát chuông qua loa MAX98357A");
-            alarm_set_volume(100);
+            alarm_set_volume(90);
             bool ok = alarm_trigger(ALARM_CRY_DETECTED);
             ESP_LOGI(TAG, "🔊 alarm_trigger result: %s", ok ? "OK" : "FAILED");
             ble_manager_notify_cry_event("cry", 0.95f, 4000, 95);

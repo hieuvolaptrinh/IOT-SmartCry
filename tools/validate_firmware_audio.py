@@ -39,17 +39,18 @@ using esp_err_t=int; using i2s_chan_handle_t=void*;
 constexpr int ESP_OK=0, I2S_NUM_0=0, I2S_ROLE_MASTER=0;
 constexpr int I2S_GPIO_UNUSED=-1, GPIO_NUM_11=11, GPIO_NUM_12=12, GPIO_NUM_13=13, GPIO_NUM_14=14;
 constexpr int I2S_DATA_BIT_WIDTH_32BIT=32, I2S_SLOT_MODE_MONO=1;
+constexpr int I2S_MCLK_MULTIPLE_256=256, I2S_MCLK_MULTIPLE_384=384, I2S_MCLK_MULTIPLE_512=512;
 constexpr int I2S_STD_SLOT_LEFT=1, I2S_STD_SLOT_RIGHT=2, I2S_STD_SLOT_BOTH=3;
 struct i2s_chan_config_t {bool auto_clear_after_cb; int dma_desc_num; int dma_frame_num;};
 struct i2s_event_data_t {};
 using callback=bool (*)(i2s_chan_handle_t,i2s_event_data_t*,void*);
 struct i2s_event_callbacks_t {callback on_recv_q_ovf;};
-struct clock_config {int rate;};
+struct clock_config {int rate; int mclk_multiple;};
 struct slot_config {int width; int mode; int slot_mask;};
 struct gpio_config {int mclk,bclk,ws,dout,din; struct {bool mclk_inv,bclk_inv,ws_inv;} invert_flags;};
 struct i2s_std_config_t {clock_config clk_cfg; slot_config slot_cfg; gpio_config gpio_cfg;};
 #define I2S_CHANNEL_DEFAULT_CONFIG(...) {false,6,240}
-#define I2S_STD_CLK_DEFAULT_CONFIG(rate) {rate}
+#define I2S_STD_CLK_DEFAULT_CONFIG(rate) {rate, I2S_MCLK_MULTIPLE_256}
 #define I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(width,mode) {width,mode,1}
 const char *esp_err_to_name(esp_err_t);
 esp_err_t i2s_new_channel(const i2s_chan_config_t*,i2s_chan_handle_t*,i2s_chan_handle_t*);

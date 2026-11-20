@@ -55,6 +55,8 @@ bool audio_init(void) {
         return false;
     }
     // Shared BCLK/WS require identical slot and clock geometry in both directions.
+    // Full-duplex TX slave on ESP32-S3 requires MCLK/BCLK >= 6 (32-bit x 2 slots = 64 BCLK/frame,
+    // so 512x yields ratio 8 and eliminates TX sampling distortion on MAX98357A).
     i2s_std_config_t config = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(AUDIO_SAMPLE_RATE_HZ),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO),
@@ -64,6 +66,7 @@ bool audio_init(void) {
             .invert_flags = {.mclk_inv = false, .bclk_inv = false, .ws_inv = false},
         },
     };
+    config.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_512;
     config.slot_cfg.slot_mask = kRightSlot ? I2S_STD_SLOT_RIGHT : I2S_STD_SLOT_LEFT;
     err = i2s_channel_init_std_mode(rx_handle, &config);
     // Duplicate mono output to both wire slots, independent of amplifier L/R strap.

@@ -95,9 +95,7 @@ extern "C" void app_main(void) {
 #if CONFIG_SMARTCRY_ENABLE_BATTERY
     if (!battery_init(nullptr)) ESP_LOGW(TAG, "Battery monitor unavailable");
 #else
-    if (!battery_init(nullptr)) {
-        ESP_LOGI(TAG, "Battery init continuing...");
-    }
+    ESP_LOGI(TAG, "Battery monitor disabled (no ADC divider connected on GPIO 1)");
 #endif
 
     // Khởi tạo BLE Server thay vì WiFi/MQTT

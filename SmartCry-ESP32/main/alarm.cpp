@@ -9,11 +9,11 @@
 
 namespace {
 
-constexpr size_t kChunkSamples = ALARM_SAMPLE_RATE_HZ / 50;  // 20 ms
+constexpr size_t kChunkSamples = 512;  // 32 ms, matches audio.cpp kTransferSamples
 constexpr size_t kToneRampSamples = ALARM_SAMPLE_RATE_HZ * 5 / 1000;  // 5 ms
-constexpr uint8_t kDefaultVolume = 100;
-constexpr uint32_t kTaskStackSize = 3072;
-constexpr UBaseType_t kTaskPriority = 4;
+constexpr uint8_t kDefaultVolume = 90;
+constexpr uint32_t kTaskStackSize = 4096;
+constexpr UBaseType_t kTaskPriority = 6;  // Higher than capture_task (5) to prevent TX DMA underruns
 
 static const char *TAG = "ALARM";
 
@@ -274,6 +274,9 @@ bool play_recording(const char *name, const uint8_t *begin, const uint8_t *end)
         }
         offset += count * 2;
     }
+    // Flush one silent block so TX DMA drains cleanly without end-of-clip click.
+    std::memset(pcm, 0, sizeof(pcm));
+    g_writer(pcm, kChunkSamples, g_writer_context);
     return true;
 }
 
@@ -370,8 +373,9 @@ bool alarm_init(alarm_pcm_writer_t writer, void *context)
     taskEXIT_CRITICAL(&g_lock);
 
     TaskHandle_t task = nullptr;
-    if (xTaskCreate(alarm_task, "smartcry_alarm", kTaskStackSize, nullptr,
-                    kTaskPriority, &task) != pdPASS) {
+    // Pin alarm playback to Core 1 (away from BLE/WiFi on Core 0) to prevent I2S underrun crackles.
+    if (xTaskCreatePinnedToCore(alarm_task, "smartcry_alarm", kTaskStackSize, nullptr,
+                                kTaskPriority, &task, 1) != pdPASS) {
         ESP_LOGE(TAG, "Failed to create alarm task");
         taskENTER_CRITICAL(&g_lock);
         g_writer = nullptr;
