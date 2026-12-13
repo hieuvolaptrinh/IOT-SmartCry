@@ -30,12 +30,15 @@ bool ready = false;
 bool init_attempted = false;
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
 constexpr size_t kEmotionSamples = 80000;
+constexpr int kMinEmotionCryHits = 2;
 static_assert(kEmotionSamples % CRY_MODEL_SAMPLES == 0, "Legacy emotion window must align with detector windows");
 int16_t *emotion_audio = nullptr;
 size_t emotion_count = 0;
+int emotion_cry_hits = 0;
 bool emotion_ready = false;
 bool emotion_reported = false;
 #endif
+constexpr int32_t kMinCryRms = 700;
 extern const uint8_t model_start[] asm("_binary_smartcry_model_tflite_start");
 extern const uint8_t model_end[] asm("_binary_smartcry_model_tflite_end");
 
@@ -57,7 +60,6 @@ bool detect(bool *cry) {
     if (detector->Invoke() != kTfLiteOk) { ESP_LOGE(TAG, "Cry Invoke failed"); return false; }
     const int8_t raw = tflite::GetTensorData<int8_t>(output)[0];
     const float score = (static_cast<int>(raw) - output->params.zero_point) * output->params.scale;
-    *cry = score >= CRY_MODEL_THRESHOLD;
     const int64_t elapsed_ms = (esp_timer_get_time() - started) / 1000;
     int64_t sum_sq = 0;
     int32_t peak = 0;
@@ -70,6 +72,7 @@ bool detect(bool *cry) {
         if (i > 0 && ((audio_window[i - 1] < 0) != (s < 0))) ++zcr;
     }
     const int32_t rms = static_cast<int32_t>(std::sqrt(static_cast<double>(sum_sq) / CRY_MODEL_SAMPLES));
+    *cry = (score >= CRY_MODEL_THRESHOLD) && (rms >= kMinCryRms);
     ESP_LOGI(TAG, "Sound=%s score=%.4f threshold=%.4f processing=%lldms mic(rms=%ld peak=%ld zcr=%ld)",
              *cry ? "BABY_CRY" : "NON_CRY", score, CRY_MODEL_THRESHOLD, elapsed_ms,
              static_cast<long>(rms), static_cast<long>(peak), static_cast<long>(zcr));
@@ -83,6 +86,7 @@ void inference_reset(void) {
     confirmation.reset();
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
     emotion_count = 0;
+    emotion_cry_hits = 0;
     emotion_reported = false;
 #endif
 }
@@ -92,6 +96,7 @@ void inference_discard_audio(void) {
     confirmation.discard_audio();
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
     emotion_count = 0;
+    emotion_cry_hits = 0;
 #endif
 }
 
@@ -166,6 +171,7 @@ bool inference_run(const int16_t *audio, uint32_t samples, emotion_state_t *stat
                         // speaker audio would reset this window before a voice
                         // prompt could be selected.
                         emotion_count = 0;
+                        emotion_cry_hits = 0;
                         ESP_LOGI(TAG, "Collecting audio for reason classification");
                     } else {
                         event = true;
@@ -175,8 +181,12 @@ bool inference_run(const int16_t *audio, uint32_t samples, emotion_state_t *stat
 #endif
                 }
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
+                else if (confirmation.latched && !emotion_reported && cry) {
+                    ++emotion_cry_hits;
+                }
                 if (!confirmation.latched) {
                     emotion_count = 0;
+                    emotion_cry_hits = 0;
                     emotion_reported = false;
                 }
 #endif
@@ -185,18 +195,27 @@ bool inference_run(const int16_t *audio, uint32_t samples, emotion_state_t *stat
                 confirmation.reset();
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
                 emotion_count = 0;
+                emotion_cry_hits = 0;
                 emotion_reported = false;
 #endif
             }
             audio_count = 0;
 #if CONFIG_SMARTCRY_ENABLE_EMOTION
             if (emotion_ready && emotion_count == kEmotionSamples) {
-                if (confirmation.latched && !emotion_reported &&
-                    emotion_classifier_run(emotion_audio, state)) {
-                    event = true;
-                    emotion_reported = true;
+                if (confirmation.latched && !emotion_reported) {
+                    if (emotion_cry_hits >= kMinEmotionCryHits) {
+                        if (emotion_classifier_run(emotion_audio, state)) {
+                            event = true;
+                            emotion_reported = true;
+                        }
+                    } else {
+                        ESP_LOGI(TAG, "Cry not sustained (%d/5 windows); alarm skipped", emotion_cry_hits);
+                        confirmation.reset();
+                        emotion_reported = false;
+                    }
                 }
                 emotion_count = 0;
+                emotion_cry_hits = 0;
             }
 #endif
         }
