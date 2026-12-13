@@ -59,7 +59,20 @@ bool detect(bool *cry) {
     const float score = (static_cast<int>(raw) - output->params.zero_point) * output->params.scale;
     *cry = score >= CRY_MODEL_THRESHOLD;
     const int64_t elapsed_ms = (esp_timer_get_time() - started) / 1000;
-    ESP_LOGI(TAG, "Sound=%s score=%.4f threshold=%.4f processing=%lldms", *cry ? "BABY_CRY" : "NON_CRY", score, CRY_MODEL_THRESHOLD, elapsed_ms);
+    int64_t sum_sq = 0;
+    int32_t peak = 0;
+    int32_t zcr = 0;
+    for (int i = 0; i < CRY_MODEL_SAMPLES; ++i) {
+        const int32_t s = audio_window[i];
+        sum_sq += static_cast<int64_t>(s) * s;
+        const int32_t a = s < 0 ? -s : s;
+        if (a > peak) peak = a;
+        if (i > 0 && ((audio_window[i - 1] < 0) != (s < 0))) ++zcr;
+    }
+    const int32_t rms = static_cast<int32_t>(std::sqrt(static_cast<double>(sum_sq) / CRY_MODEL_SAMPLES));
+    ESP_LOGI(TAG, "Sound=%s score=%.4f threshold=%.4f processing=%lldms mic(rms=%ld peak=%ld zcr=%ld)",
+             *cry ? "BABY_CRY" : "NON_CRY", score, CRY_MODEL_THRESHOLD, elapsed_ms,
+             static_cast<long>(rms), static_cast<long>(peak), static_cast<long>(zcr));
     if (elapsed_ms >= 1000) ESP_LOGW(TAG, "Inference exceeds the one-second audio window");
     return true;
 }
